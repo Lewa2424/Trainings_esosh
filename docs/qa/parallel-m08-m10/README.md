@@ -35,7 +35,13 @@
 
 ## Coverage (Phase 1 matrix)
 
-Див. підсумок у `01-check-matrix.md` (total / PASS / FAIL / NOT RUN).
+| Total | PASS | FAIL | NOT RUN |
+|---:|---:|---:|---:|
+| **186** | **7** | **38** | **141** |
+
+Деталі: `01-check-matrix.md`. FAIL = baseline gaps на `13c932f`, не вердикт після merge авторів.
+
+Skeleton runner (окремо): `PASS=16` · `NOT RUN=28` Phase2 stubs · commit `4628159`.
 
 ## Не робити зараз
 
