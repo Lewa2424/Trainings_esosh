@@ -100,7 +100,6 @@ export function HazardDetect({
         <span>
           Знайдено {foundIds.filter((id) => step.requiredHazardIds.includes(id)).length} /{' '}
           {step.requiredHazardIds.length}
-          {step.coordinatesStatus === 'draft' ? ' · координати draft' : ''}
         </span>
         {trainMode && requiredLeft.length > 0 ? (
           <span className="hazard-detect__left">Залишилось: {requiredLeft.length}</span>

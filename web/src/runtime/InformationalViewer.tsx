@@ -16,9 +16,11 @@ export interface InformationalViewerProps {
   progressStore?: ProgressStore
   onBack?: () => void
   onAcknowledged?: (result: AttemptResult) => void
-  /** When embedded in combined modules — hide back, custom CTA handled by parent */
   embedded?: boolean
+  /** Combined: go to practice phase without finishing course step */
   onContinue?: () => void
+  onContinueCourse?: () => void
+  hasNextModule?: boolean
 }
 
 export function InformationalViewer({
@@ -31,10 +33,12 @@ export function InformationalViewer({
   onAcknowledged,
   embedded,
   onContinue,
+  onContinueCourse,
+  hasNextModule,
 }: InformationalViewerProps) {
   const infoContent = scenario.info
   if (!infoContent) {
-    throw new Error(`Scenario ${scenario.id} is informational but has no info block`)
+    throw new Error(`Scenario ${scenario.id} needs an info block`)
   }
   const info = infoContent
 
@@ -44,7 +48,6 @@ export function InformationalViewer({
   )
   const startedAt = useRef(Date.now())
   const [done, setDone] = useState(false)
-  const [ackLabel, setAckLabel] = useState<string | null>(null)
 
   function acknowledge() {
     const result = buildAcknowledgmentResult({
@@ -52,21 +55,23 @@ export function InformationalViewer({
       startedAt: startedAt.current,
       finishedAt: Date.now(),
     })
-    const saved = store.saveAttempt(result)
-    setDone(true)
-    setAckLabel(
-      info.acknowledgmentLabelKey
-        ? t(info.acknowledgmentLabelKey)
-        : t('info.acknowledged'),
-    )
+    store.saveAttempt(result)
     onAcknowledged?.(result)
     void toExternalAttemptPayload(result, {
       courseId,
       moduleId,
       locale: scenario.localeDefault,
     })
-    void saved
-    onContinue?.()
+
+    if (onContinue) {
+      onContinue()
+      return
+    }
+    if (onContinueCourse && hasNextModule) {
+      onContinueCourse()
+      return
+    }
+    setDone(true)
   }
 
   return (
@@ -76,7 +81,7 @@ export function InformationalViewer({
           <div>
             {onBack ? (
               <button type="button" className="btn-back" onClick={onBack}>
-                ← До каталогу
+                ← {t('nav.catalog')}
               </button>
             ) : null}
             <div className="trainer__brand">{t('app.brand')}</div>
@@ -98,7 +103,6 @@ export function InformationalViewer({
             alt=""
             draggable={false}
           />
-          <figcaption>{t('info.heroCaption')}</figcaption>
         </figure>
 
         <div className="info-body">
@@ -119,13 +123,24 @@ export function InformationalViewer({
             </button>
           ) : (
             <div className="info-done" role="status">
-              <strong>{ackLabel ?? t('info.acknowledged')}</strong>
+              <strong>{t(info.acknowledgmentLabelKey ?? 'info.acknowledged')}</strong>
               <p>{t('info.ackHint')}</p>
-              {!embedded && onBack ? (
-                <button type="button" className="btn btn--secondary" onClick={onBack}>
-                  {t('info.backCatalog')}
-                </button>
-              ) : null}
+              <div className="info-done__actions">
+                {onContinueCourse && hasNextModule ? (
+                  <button
+                    type="button"
+                    className="btn btn--primary"
+                    onClick={onContinueCourse}
+                  >
+                    {t('nav.nextModule')}
+                  </button>
+                ) : null}
+                {onBack ? (
+                  <button type="button" className="btn btn--secondary" onClick={onBack}>
+                    {t('nav.finishToCatalog')}
+                  </button>
+                ) : null}
+              </div>
             </div>
           )}
         </div>

@@ -1,7 +1,9 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import {
   firstAidCourse,
   getModuleById,
+  getNextOpenableModule,
+  isModuleOpenable,
   type CourseModule,
 } from './content/course/first-aid-course'
 import { getScenario } from './content/scenarios/registry'
@@ -13,36 +15,43 @@ type View = { name: 'catalog' } | { name: 'module'; module: CourseModule }
 function App() {
   const [view, setView] = useState<View>({ name: 'catalog' })
 
+  const openModule = useCallback((module: CourseModule) => {
+    const current = getModuleById(module.id) ?? module
+    if (isModuleOpenable(current)) {
+      setView({ name: 'module', module: current })
+    }
+  }, [])
+
+  const goCatalog = useCallback(() => setView({ name: 'catalog' }), [])
+
+  const goNext = useCallback(() => {
+    if (view.name !== 'module') return
+    const next = getNextOpenableModule(view.module)
+    if (next) openModule(next)
+    else goCatalog()
+  }, [view, openModule, goCatalog])
+
   if (view.name === 'module' && view.module.scenarioId) {
     const scenario = getScenario(view.module.scenarioId)
     if (scenario) {
       const order = String(view.module.order).padStart(2, '0')
+      const next = getNextOpenableModule(view.module)
       return (
         <ModuleRunner
+          key={view.module.id}
           scenario={scenario}
           courseId={firstAidCourse.id}
           moduleId={view.module.id}
           moduleLabel={`${order} · ${view.module.titleUk}`}
-          onBack={() => setView({ name: 'catalog' })}
+          onBack={goCatalog}
+          onContinueCourse={next ? goNext : undefined}
+          hasNextModule={Boolean(next)}
         />
       )
     }
   }
 
-  return (
-    <CourseCatalog
-      onOpenModule={(module) => {
-        const current = getModuleById(module.id) ?? module
-        const openable = ['ready', 'in-progress', 'skipped-implemented'] as const
-        if (
-          current.scenarioId &&
-          (openable as readonly string[]).includes(current.status)
-        ) {
-          setView({ name: 'module', module: current })
-        }
-      }}
-    />
-  )
+  return <CourseCatalog onOpenModule={openModule} />
 }
 
 export default App

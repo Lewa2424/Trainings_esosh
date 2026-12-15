@@ -47,6 +47,16 @@
   color: #087e69;
 }
 
+.course__demo-note {
+  margin: 28px 0 0;
+  padding: 12px 14px;
+  font-size: 13px;
+  color: #4d6670;
+  background: #edf3f3;
+  border-radius: 10px;
+  max-width: 42rem;
+}
+
 .course__block {
   margin-bottom: 28px;
 }

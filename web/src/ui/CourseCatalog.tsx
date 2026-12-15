@@ -1,21 +1,15 @@
+import { useMemo } from 'react'
 import {
   firstAidCourse,
+  isModuleOpenable,
   type CourseModule,
   type ModuleKind,
-  type ModuleStatus,
 } from '../content/course/first-aid-course'
+import { createLocalProgressStore } from '../progress/localStore'
 import './course.css'
 
 interface Props {
   onOpenModule: (module: CourseModule) => void
-}
-
-const statusLabel: Record<ModuleStatus, string> = {
-  ready: 'Готово',
-  'in-progress': 'В роботі',
-  'blocked-assets': 'Немає ассетів',
-  planned: 'Заплановано',
-  'skipped-implemented': 'Готово',
 }
 
 const kindLabel: Record<ModuleKind, string> = {
@@ -24,44 +18,41 @@ const kindLabel: Record<ModuleKind, string> = {
   combined: 'Ознайомлення + практика',
 }
 
-const openableStatuses: readonly ModuleStatus[] = [
-  'ready',
-  'in-progress',
-  'skipped-implemented',
-]
-
-function statusClass(status: ModuleStatus): string {
-  switch (status) {
-    case 'ready':
-    case 'skipped-implemented':
-      return 'is-ready'
-    case 'blocked-assets':
-      return 'is-blocked'
-    case 'in-progress':
-      return 'is-progress'
-    default:
-      return 'is-planned'
+function progressLabel(
+  mod: CourseModule,
+  awards: string[],
+): { text: string; className: string } {
+  if (!isModuleOpenable(mod)) {
+    return { text: 'Незабаром', className: 'is-planned' }
   }
+  const done =
+    Boolean(mod.awardId) && awards.includes(mod.awardId!)
+  if (done) {
+    return {
+      text: mod.kind === 'informational' ? 'Ознайомлено' : 'Пройдено',
+      className: 'is-ready',
+    }
+  }
+  return { text: 'Не розпочато', className: 'is-progress' }
 }
 
 export function CourseCatalog({ onOpenModule }: Props) {
+  const awards = useMemo(() => createLocalProgressStore().load().awards, [])
   const blocks = ['I', 'II', 'III', 'IV', 'V'] as const
 
   return (
     <main className="course">
       <header className="course__header">
         <div>
-          <div className="course__brand">ESOSH / LAB</div>
+          <div className="course__brand">ESOSH</div>
           <div className="course__tag">КУРС · ДОМЕДИЧНА ДОПОМОГА</div>
         </div>
       </header>
 
       <h1>{firstAidCourse.titleUk}</h1>
       <p className="course__lead">
-        Курс поєднує ознайомчі матеріали та практичні тренажери. Інтерактивність
-        застосовується лише там, де вона має навчальну цінність. Порядок модулів
-        — освітній, не універсальний алгоритм реальної події. Зміст до експертної
-        перевірки — демонстраційний.
+        Курс поєднує короткі ознайомчі матеріали та практичні вправи. Порядок
+        модулів — навчальний.
       </p>
 
       {blocks.map((block) => {
@@ -75,10 +66,10 @@ export function CourseCatalog({ onOpenModule }: Props) {
             </h2>
             <ol className="course__list">
               {modules.map((mod) => {
-                const canOpen =
-                  Boolean(mod.scenarioId) && openableStatuses.includes(mod.status)
+                const canOpen = isModuleOpenable(mod)
+                const progress = progressLabel(mod, awards)
                 return (
-                  <li key={mod.id} className={`course__item ${statusClass(mod.status)}`}>
+                  <li key={mod.id} className={`course__item ${progress.className}`}>
                     <div className="course__item-main">
                       <span className="course__num">
                         {String(mod.order).padStart(2, '0')}
@@ -86,13 +77,11 @@ export function CourseCatalog({ onOpenModule }: Props) {
                       <div>
                         <div className="course__title">{mod.titleUk}</div>
                         <div className="course__kind">{kindLabel[mod.kind]}</div>
-                        {mod.notesUk ? (
-                          <div className="course__note">{mod.notesUk}</div>
-                        ) : null}
+                        <div className="course__note">{mod.summaryUk}</div>
                       </div>
                     </div>
                     <div className="course__item-actions">
-                      <span className="course__status">{statusLabel[mod.status]}</span>
+                      <span className="course__status">{progress.text}</span>
                       <button
                         type="button"
                         className="course__open"
@@ -109,6 +98,11 @@ export function CourseCatalog({ onOpenModule }: Props) {
           </section>
         )
       })}
+
+      <p className="course__demo-note">
+        Демонстраційний навчальний матеріал. Медичний зміст очікує експертної
+        перевірки й не є офіційним допуском чи сертифікатом.
+      </p>
     </main>
   )
 }

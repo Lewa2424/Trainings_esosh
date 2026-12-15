@@ -12,12 +12,10 @@ export interface CombinedModuleRunnerProps {
   progressStore?: ProgressStore
   onBack?: () => void
   onComplete?: (result: AttemptResult) => void
+  onContinueCourse?: () => void
+  hasNextModule?: boolean
 }
 
-/**
- * Reading block first, then interactive steps — used by combined modules.
- * Informational-only modules use InformationalViewer directly.
- */
 export function CombinedModuleRunner({
   scenario,
   moduleLabel,
@@ -26,6 +24,8 @@ export function CombinedModuleRunner({
   progressStore,
   onBack,
   onComplete,
+  onContinueCourse,
+  hasNextModule,
 }: CombinedModuleRunnerProps) {
   const [phase, setPhase] = useState<'info' | 'practice'>('info')
 
@@ -52,6 +52,8 @@ export function CombinedModuleRunner({
       progressStore={progressStore}
       onBack={onBack}
       onComplete={onComplete}
+      onContinueCourse={onContinueCourse}
+      hasNextModule={hasNextModule}
     />
   )
 }

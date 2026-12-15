@@ -12,6 +12,9 @@ export interface ModuleRunnerProps {
   progressStore?: ProgressStore
   onBack?: () => void
   onComplete?: (result: AttemptResult) => void
+  /** Open next course module after acknowledge / successful practice */
+  onContinueCourse?: () => void
+  hasNextModule?: boolean
 }
 
 /** Routes by scenario.kind so the course can mix reading and practice modules. */

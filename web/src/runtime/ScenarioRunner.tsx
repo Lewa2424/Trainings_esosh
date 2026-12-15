@@ -32,6 +32,8 @@ export interface ScenarioRunnerProps {
   onBack?: () => void
   onComplete?: (result: AttemptResult) => void
   onDispose?: () => void
+  onContinueCourse?: () => void
+  hasNextModule?: boolean
 }
 
 export function ScenarioRunner({
@@ -45,6 +47,8 @@ export function ScenarioRunner({
   onBack,
   onComplete,
   onDispose,
+  onContinueCourse,
+  hasNextModule,
 }: ScenarioRunnerProps) {
   const store = useMemo(
     () => progressStore ?? createLocalProgressStore(),
@@ -69,7 +73,6 @@ export function ScenarioRunner({
   const [timeLeft, setTimeLeft] = useState(15)
   const [progress, setProgress] = useState(0)
   const [result, setResult] = useState<AttemptResult | null>(null)
-  const [awards, setAwards] = useState(() => store.load().awards)
 
   const startedAt = useRef(0)
   const stepResults = useRef<StepResult[]>([])
@@ -147,9 +150,8 @@ export function ScenarioRunner({
       startedAt: startedAt.current,
       finishedAt: Date.now(),
     })
-    const saved = store.saveAttempt(attempt)
+    store.saveAttempt(attempt)
     store.queueRemoteVerification?.(attempt)
-    setAwards(saved.awards)
     setResult(attempt)
     setRunning(false)
     setStatus(attempt.passed ? t('result.pass') : t('result.fail'))
@@ -396,7 +398,7 @@ export function ScenarioRunner({
         <div>
           {onBack ? (
             <button type="button" className="btn-back" onClick={onBack}>
-              ← До каталогу
+              ← {t('nav.catalog')}
             </button>
           ) : null}
           <div className="trainer__brand">{t('app.brand')}</div>
@@ -578,18 +580,37 @@ export function ScenarioRunner({
                   : t('result.fail')}
               </strong>
               <ul>
-                {result.steps.map((s) => (
-                  <li key={s.stepId}>
-                    {s.stepId}: {s.passed ? 'OK' : 'FAIL'}
-                    {s.criticalError ? ` · ${t('result.critical')}` : ''}
-                  </li>
-                ))}
+                {result.steps.map((s) => {
+                  const stepDef = scenario.steps.find((x) => x.id === s.stepId)
+                  const label = stepDef ? t(stepDef.titleKey) : s.stepId
+                  return (
+                    <li key={s.stepId}>
+                      {label}: {s.passed ? '✓' : '✗'}
+                      {s.criticalError ? ` · ${t('result.critical')}` : ''}
+                    </li>
+                  )
+                })}
               </ul>
-              {awards.length > 0 && (
-                <p className="award__bag">
-                  {t('result.awardsList')}: {awards.join(', ')}
-                </p>
-              )}
+              <div className="award__actions">
+                {result.passed && onContinueCourse && hasNextModule ? (
+                  <button
+                    type="button"
+                    className="btn btn--primary"
+                    onClick={onContinueCourse}
+                  >
+                    {t('nav.nextModule')}
+                  </button>
+                ) : null}
+                {onBack ? (
+                  <button
+                    type="button"
+                    className="btn btn--secondary"
+                    onClick={onBack}
+                  >
+                    {t('nav.finishToCatalog')}
+                  </button>
+                ) : null}
+              </div>
             </div>
           )}
         </aside>

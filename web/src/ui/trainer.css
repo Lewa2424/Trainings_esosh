@@ -344,6 +344,13 @@ body {
   color: var(--ink-soft);
 }
 
+.award__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
 .trainer__footer {
   margin-top: 18px;
   font-size: 12px;
@@ -731,6 +738,13 @@ body {
   margin: 8px 0 12px;
   color: var(--ink-soft);
   font-size: 0.95rem;
+}
+
+.info-done__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
 }
 
 @media (max-width: 860px) {
