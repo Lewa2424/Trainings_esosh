@@ -633,8 +633,15 @@ body {
 .choice-select {
   display: grid;
   gap: 16px;
-  padding: 16px;
+  /* Clear absolute .scene-panel__head so context text is never covered */
+  padding: 52px 16px 16px;
   align-content: start;
+}
+
+/* Visual scenes: badge may sit on the image; no extra top gap needed */
+.choice-select:has(.choice-select__scene),
+.choice-select:has(.choice-select__frame) {
+  padding-top: 16px;
 }
 
 .choice-select__frame {
@@ -798,9 +805,13 @@ body {
 .choice-reveal {
   display: grid;
   gap: 14px;
-  padding: 16px;
+  padding: 52px 16px 16px;
   justify-items: center;
   text-align: center;
+}
+
+.choice-reveal:has(img) {
+  padding-top: 16px;
 }
 
 .choice-reveal img {
@@ -834,7 +845,8 @@ body {
 }
 
 .completion-panel {
-  padding: 18px;
+  /* Clear absolute .scene-panel__head */
+  padding: 52px 18px 18px;
   display: grid;
   gap: 12px;
 }
