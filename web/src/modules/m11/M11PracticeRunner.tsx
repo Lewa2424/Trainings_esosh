@@ -451,13 +451,11 @@ export function M11PracticeRunner({
     const correctId = CORRECT[phase]
     if (!correctId) return
     const opts =
-      phase === 'near-arm'
-        ? NEAR_ARM_OPTS
-        : phase === 'far-leg'
-          ? FAR_LEG_OPTS
-          : phase === 'airway'
-            ? AIRWAY_OPTS
-            : []
+      phase === 'far-leg'
+        ? FAR_LEG_OPTS
+        : phase === 'airway'
+          ? AIRWAY_OPTS
+          : []
     if (opts.length) onPick(phase, correctId, opts, correctId)
   }
 
@@ -555,11 +553,7 @@ export function M11PracticeRunner({
                   }}
                   onPointerDown={(e) => {
                     if (!e.isPrimary || e.button !== 0) return
-                    if (
-                      phase !== 'near-arm' &&
-                      phase !== 'far-leg' &&
-                      phase !== 'airway'
-                    ) {
+                    if (phase !== 'far-leg' && phase !== 'airway') {
                       return
                     }
                     onHotspotTap(e.clientX, e.clientY)

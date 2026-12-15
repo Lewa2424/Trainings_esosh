@@ -56,16 +56,6 @@ export const M11_SCENE_NATURAL: Record<string, { w: number; h: number }> = {
 
 /** Soft hotspot hints on current scene (train only). Draft — verify after asset upgrades. */
 export const M11_HOTSPOTS: Partial<Record<M11Phase, SceneHotspot[]>> = {
-  'near-arm': [
-    {
-      id: 'near-arm',
-      shape: 'ellipse',
-      cx: 0.28,
-      cy: 0.72,
-      rx: 0.12,
-      ry: 0.22,
-    },
-  ],
   'far-leg': [
     {
       id: 'far-knee',
