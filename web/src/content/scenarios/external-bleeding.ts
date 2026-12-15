@@ -1,15 +1,14 @@
 import type { Scenario } from '../../engine/types'
 
 /**
- * Module 04 — Зупинка зовнішньої кровотечі.
- * DRAFT — educational pressure / dressing sequence. Not a clinical protocol substitute.
- * Wound visuals use reference-frames as scene drafts (opaque); interactive sprites for tools.
+ * Module 04 — Зупинка зовнішньої кровотечі (interactive).
+ * Asset gaps: docs/dev-module-notes.md
  */
 export const externalBleedingScenario: Scenario = {
   id: 'external-bleeding',
-  version: '0.1.0-draft',
-  contentVersion: '0.1.0-draft',
-  scoringVersion: '0.1.0-draft',
+  version: '0.2.0-draft',
+  contentVersion: '0.2.0-draft',
+  scoringVersion: '0.2.0-draft',
   assetKitVersion: 'library@0.2.0',
   localeDefault: 'uk',
   kind: 'interactive',
@@ -19,10 +18,7 @@ export const externalBleedingScenario: Scenario = {
   modes: ['train', 'exam'],
   reviewStatus: 'draft',
   ui: {
-    previewAssetIds: [
-      'wound-open',
-      'casualty-arm-injury',
-    ],
+    previewAssetIds: ['casualty-arm-injury', 'wound-open'],
     showStepProgress: true,
     showRhythmMetrics: false,
   },
@@ -34,6 +30,7 @@ export const externalBleedingScenario: Scenario = {
       instructionKey: 'm04.wound.instruction',
       hintKey: 'm04.wound.hint',
       criticalOnFail: true,
+      contextSceneAssetId: 'casualty-arm-injury',
       options: [
         {
           id: 'bleeding',
@@ -54,12 +51,35 @@ export const externalBleedingScenario: Scenario = {
       correctOptionId: 'bleeding',
     },
     {
+      id: 'pressure-zone',
+      mechanic: 'hotspot',
+      titleKey: 'm04.zone.title',
+      instructionKey: 'm04.zone.instruction',
+      hintKey: 'm04.zone.hint',
+      criticalOnFail: true,
+      sceneAssetId: 'casualty-arm-injury',
+      allowRetryInTrain: true,
+      regions: [
+        {
+          id: 'wound-site',
+          shape: 'ellipse',
+          cx: 0.48,
+          cy: 0.55,
+          rx: 0.12,
+          ry: 0.1,
+          labelKey: 'm04.zone.label',
+        },
+      ],
+      correctRegionIds: ['wound-site'],
+    },
+    {
       id: 'direct-pressure',
       mechanic: 'image-select',
       titleKey: 'm04.pressure.title',
       instructionKey: 'm04.pressure.instruction',
       hintKey: 'm04.pressure.hint',
       criticalOnFail: true,
+      contextSceneAssetId: 'casualty-arm-injury',
       options: [
         {
           id: 'press',
@@ -86,6 +106,7 @@ export const externalBleedingScenario: Scenario = {
       instructionKey: 'm04.dressing.instruction',
       hintKey: 'm04.dressing.hint',
       criticalOnFail: false,
+      contextSceneAssetId: 'casualty-arm-injury',
       options: [
         {
           id: 'covered',
@@ -105,32 +126,11 @@ export const externalBleedingScenario: Scenario = {
       ],
       correctOptionId: 'covered',
     },
-    {
-      id: 'pressure-zone',
-      mechanic: 'hotspot',
-      titleKey: 'm04.zone.title',
-      instructionKey: 'm04.zone.instruction',
-      hintKey: 'm04.zone.hint',
-      criticalOnFail: true,
-      sceneAssetId: 'casualty-arm-injury',
-      allowRetryInTrain: true,
-      regions: [
-        {
-          id: 'wound-site',
-          shape: 'ellipse',
-          cx: 0.48,
-          cy: 0.55,
-          rx: 0.12,
-          ry: 0.1,
-          labelKey: 'm04.zone.label',
-        },
-      ],
-      correctRegionIds: ['wound-site'],
-    },
   ],
   scoring: {
-    version: '0.1.0-draft',
+    version: '0.2.0-draft',
     awardId: 'badge-external-bleeding',
+    awardLabelKey: 'm04.award',
     passRequiresNoCritical: true,
   },
 }
