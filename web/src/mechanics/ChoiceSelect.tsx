@@ -1,6 +1,7 @@
 import { resolveAssetSrc } from '../assets/characterKit'
 import { t } from '../content/i18n'
 import type { ChoiceSelectStep } from '../engine/types'
+import { ChokingFigure } from './ChokingFigure'
 import { TourniquetLimbStage } from './TourniquetLimbStage'
 import { WoundCavityStage } from './WoundCavityStage'
 
@@ -30,6 +31,10 @@ export function ChoiceSelect({
         <div className="choice-select__scene choice-select__scene--limb">
           <TourniquetLimbStage phase={step.contextLimbPhase} />
         </div>
+      ) : step.contextChokingState ? (
+        <div className="choice-select__scene choice-select__scene--choking">
+          <ChokingFigure state={step.contextChokingState} />
+        </div>
       ) : typeof step.contextPackFill === 'number' ? (
         <div className="choice-select__scene choice-select__scene--cavity">
           <WoundCavityStage
@@ -47,7 +52,13 @@ export function ChoiceSelect({
           />
         </div>
       ) : step.contextSceneAssetId ? (
-        <div className="choice-select__scene">
+        <div
+          className={
+            step.contextSceneAssetId === 'recovery-supine-reference'
+              ? 'choice-select__scene choice-select__scene--wide'
+              : 'choice-select__scene'
+          }
+        >
           <img
             src={resolveAssetSrc(step.contextSceneAssetId)}
             alt=""

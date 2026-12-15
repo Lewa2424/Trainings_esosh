@@ -575,6 +575,12 @@ body {
   border-radius: 12px;
   display: block;
   margin: 0 auto;
+  background: #f4f7f9;
+}
+
+.choice-select__scene--wide img {
+  max-width: min(100%, 420px);
+  max-height: min(28vh, 168px);
 }
 
 .layered-scene__bg {
@@ -1559,6 +1565,241 @@ body {
 .choice-select__scene--cavity .wound-cavity__frame {
   width: min(100%, 240px);
   max-height: min(36vh, 240px);
+}
+
+.choice-select__scene--choking {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.choking-figure {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+
+.choking-figure__svg {
+  width: min(160px, 42vw);
+  height: auto;
+  max-height: min(28vh, 200px);
+  background: #eef2f5;
+  border-radius: 14px;
+}
+
+.choking-figure__body {
+  fill: #5b7c8a;
+}
+
+.choking-figure__head {
+  fill: #d4b39a;
+}
+
+.choking-figure__arm,
+.choking-figure__support {
+  stroke: #5b7c8a;
+}
+
+.choking-figure__hand {
+  fill: #d4b39a;
+}
+
+.choking-figure__cough {
+  stroke: #1976d2;
+}
+
+.choking-figure__x {
+  fill: #c62828;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.choking-figure__ok {
+  stroke: #2e7d32;
+}
+
+.choking-figure__floor {
+  fill: #cfd6de;
+}
+
+.choking-figure__caption {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+/* Full-width comparison on top — avoids empty left column when body scrolls */
+.info-layout--airway {
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.info-airway {
+  margin: 0;
+  max-width: 560px;
+  width: 100%;
+}
+
+.info-airway__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.info-airway__card {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  background: #f4f7f9;
+  border: 1px solid #d5dde5;
+  border-radius: 12px;
+  padding: 12px 10px;
+  text-align: center;
+}
+
+.info-airway__card .choking-figure__svg {
+  width: 120px;
+  max-height: 150px;
+}
+
+.info-airway__name {
+  font-size: 0.95rem;
+  color: #173039;
+}
+
+.info-airway__points {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.35;
+  color: #3d5560;
+}
+
+.series-tap,
+.thrust-gesture {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+
+.series-tap__frame,
+.thrust-gesture__frame {
+  position: relative;
+  width: min(100%, 260px);
+  aspect-ratio: 5 / 6;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #e8ebf0;
+  touch-action: none;
+  user-select: none;
+  cursor: pointer;
+}
+
+.series-tap__frame.is-miss,
+.thrust-gesture__frame.is-miss {
+  box-shadow: inset 0 0 0 3px rgba(198, 40, 40, 0.55);
+}
+
+.series-tap__frame.is-pulse,
+.thrust-gesture__frame.is-pulse {
+  box-shadow: inset 0 0 0 3px rgba(46, 125, 50, 0.45);
+}
+
+.series-tap__svg,
+.thrust-gesture__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.series-tap__torso,
+.thrust-gesture__torso {
+  fill: #c49a80;
+}
+
+.series-tap__head,
+.thrust-gesture__head {
+  fill: #d4b39a;
+}
+
+.series-tap__scapula {
+  fill: #b0846c;
+}
+
+.series-tap__spine,
+.thrust-gesture__ribs {
+  stroke: #8d6e63;
+}
+
+.series-tap__impact {
+  fill: rgba(25, 118, 210, 0.35);
+}
+
+.series-tap__cleared {
+  stroke: #2e7d32;
+}
+
+.series-tap__target {
+  position: absolute;
+  border: 2px dashed rgba(46, 125, 50, 0.7);
+  border-radius: 50%;
+  background: rgba(46, 125, 50, 0.12);
+  pointer-events: none;
+  animation: drag-target-pulse 1.6s ease-in-out infinite;
+}
+
+.series-tap__counter,
+.thrust-gesture__counter,
+.thrust-gesture__cue {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--ink);
+  text-align: center;
+}
+
+.thrust-gesture__zone {
+  fill: rgba(46, 125, 50, 0.12);
+  stroke: rgba(46, 125, 50, 0.65);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 2;
+}
+
+.thrust-gesture__arm {
+  stroke: #5b7c8a;
+}
+
+.thrust-gesture__fist {
+  fill: #64b5f6;
+  stroke: #1565c0;
+  stroke-width: 1;
+}
+
+.thrust-gesture__arrow {
+  stroke: #1976d2;
+}
+
+.thrust-gesture__navel {
+  fill: #6d4c41;
+  font-size: 16px;
+}
+
+.thrust-gesture__frame.is-dragging {
+  cursor: grabbing;
+}
+
+@media (max-width: 768px) {
+  .info-airway__list {
+    grid-template-columns: 1fr;
+  }
+
+  .series-tap__frame,
+  .thrust-gesture__frame {
+    width: min(100%, 220px);
+  }
 }
 
 .drag-place {

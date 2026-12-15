@@ -70,6 +70,9 @@ export const assetSrc: Record<string, string> = {
   // Pack m07 / 09–11 — reference frames
   'choking-bent-forward': '/assets/reference-frames/choking-bent-forward.png',
   'choking-rescuer-pose': '/assets/reference-frames/choking-rescuer-pose.png',
+  'abd-hands-correct': '/assets/ui/abd-hands-correct.svg',
+  'abd-hands-ribs': '/assets/ui/abd-hands-ribs.svg',
+  'abd-hands-low': '/assets/ui/abd-hands-low.svg',
   'gloved-open-hand-side': '/assets/reference-frames/gloved-open-hand-side.png',
   'gloved-hand-grip': '/assets/reference-frames/gloved-hand-grip.png',
   'airway-head-hands': '/assets/reference-frames/airway-head-hands.png',

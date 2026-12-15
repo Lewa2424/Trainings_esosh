@@ -21,6 +21,8 @@ import type {
   TimeMarkStep,
   TrainerMode,
   WindlassTurnStep,
+  SeriesTapStep,
+  ThrustGestureStep,
   WoundPackStep,
 } from '../engine/types'
 import { BreathingObserve } from '../mechanics/BreathingObserve'
@@ -34,6 +36,8 @@ import { ImageSelect } from '../mechanics/ImageSelect'
 import { StrapTighten } from '../mechanics/StrapTighten'
 import { TimeMark } from '../mechanics/TimeMark'
 import { WindlassTurn } from '../mechanics/WindlassTurn'
+import { SeriesTap } from '../mechanics/SeriesTap'
+import { ThrustGesture } from '../mechanics/ThrustGesture'
 import { WoundPack } from '../mechanics/WoundPack'
 import type { ProgressStore } from '../progress/localStore'
 import { createLocalProgressStore } from '../progress/localStore'
@@ -624,6 +628,60 @@ export function ScenarioRunner({
     }
   }
 
+  function onSeriesTap(
+    ok: boolean,
+    metrics: { count: number; cleared: boolean },
+  ) {
+    if (!running || step?.mechanic !== 'series-tap') return
+    const ss = step as SeriesTapStep
+    if (ok) {
+      setStatusTone('good')
+      completeStep({
+        stepId: ss.id,
+        passed: true,
+        criticalError: false,
+        metrics: { ...metrics, ok: true },
+      })
+      return
+    }
+    setStatusTone('bad')
+    if (mode === 'exam') {
+      completeStep({
+        stepId: ss.id,
+        passed: false,
+        criticalError: Boolean(ss.criticalOnFail),
+        metrics: { ...metrics, ok: false },
+      })
+    }
+  }
+
+  function onThrustGesture(
+    ok: boolean,
+    metrics: { count: number; cleared: boolean },
+  ) {
+    if (!running || step?.mechanic !== 'thrust-gesture') return
+    const ts = step as ThrustGestureStep
+    if (ok) {
+      setStatusTone('good')
+      completeStep({
+        stepId: ts.id,
+        passed: true,
+        criticalError: false,
+        metrics: { ...metrics, ok: true },
+      })
+      return
+    }
+    setStatusTone('bad')
+    if (mode === 'exam') {
+      completeStep({
+        stepId: ts.id,
+        passed: false,
+        criticalError: Boolean(ts.criticalOnFail),
+        metrics: { ...metrics, ok: false },
+      })
+    }
+  }
+
   function onDragPlace(ok: boolean) {
     if (!running || step?.mechanic !== 'drag-place') return
     const ds = step as DragPlaceStep
@@ -1050,6 +1108,22 @@ export function ScenarioRunner({
             />
           )}
 
+          {running && step?.mechanic === 'series-tap' && (
+            <SeriesTap
+              step={step}
+              trainMode={trainMode}
+              onComplete={onSeriesTap}
+            />
+          )}
+
+          {running && step?.mechanic === 'thrust-gesture' && (
+            <ThrustGesture
+              step={step}
+              trainMode={trainMode}
+              onComplete={onThrustGesture}
+            />
+          )}
+
           {running && step?.mechanic === 'drag-place' && (
             <DragPlace
               step={step}
@@ -1105,6 +1179,8 @@ export function ScenarioRunner({
             step &&
             (step.mechanic === 'hold-pressure' ||
               step.mechanic === 'wound-pack' ||
+              step.mechanic === 'series-tap' ||
+              step.mechanic === 'thrust-gesture' ||
               step.mechanic === 'drag-place' ||
               step.mechanic === 'strap-tighten' ||
               step.mechanic === 'windlass-turn' ||

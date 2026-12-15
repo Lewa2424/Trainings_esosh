@@ -114,11 +114,11 @@ export const firstAidCourse = {
       blockTitleUk: 'Дихання та реанімація',
       titleUk: 'Стороннє тіло в дихальних шляхах',
       kind: 'combined',
-      status: 'planned',
+      status: 'ready',
       scenarioId: 'airway-obstruction',
       awardId: 'badge-airway-obstruction',
       summaryUk:
-        'Дізнаєтесь ознаки ядухи та основні дії допомоги при обструкції дихальних шляхів.',
+        'Коротке ознайомлення, потім практика: часткова/повна обструкція, поштовхи по спині та абдомінальні поштовхи.',
     },
     {
       order: 8,

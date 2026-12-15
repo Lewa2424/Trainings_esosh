@@ -7,6 +7,7 @@ import type { ProgressStore } from '../progress/localStore'
 import { createLocalProgressStore } from '../progress/localStore'
 import { EmergencyCallVisual } from '../ui/EmergencyCallVisual'
 import { TourniquetPartsVisual } from '../ui/TourniquetPartsVisual'
+import { AirwayObstructionVisual } from '../ui/AirwayObstructionVisual'
 import { WoundPackingMaterialsVisual } from '../ui/WoundPackingMaterialsVisual'
 import '../ui/trainer.css'
 import { toExternalAttemptPayload } from './exportTypes'
@@ -107,7 +108,9 @@ export function InformationalViewer({
               ? 'info-layout info-layout--tq'
               : info.visual === 'wound-packing-materials'
                 ? 'info-layout info-layout--materials'
-                : 'info-layout'
+                : info.visual === 'airway-obstruction'
+                  ? 'info-layout info-layout--airway'
+                  : 'info-layout'
         }
       >
         {info.visual === 'emergency-call' ? (
@@ -116,6 +119,8 @@ export function InformationalViewer({
           <TourniquetPartsVisual />
         ) : info.visual === 'wound-packing-materials' ? (
           <WoundPackingMaterialsVisual />
+        ) : info.visual === 'airway-obstruction' ? (
+          <AirwayObstructionVisual />
         ) : info.heroAssetId ? (
           <figure className="info-hero">
             <img

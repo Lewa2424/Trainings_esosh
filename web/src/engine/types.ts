@@ -27,6 +27,8 @@ export type MechanicType =
   | 'device-secure'
   | 'time-mark'
   | 'wound-pack'
+  | 'series-tap'
+  | 'thrust-gesture'
 
 /** Observed breathing pattern in primary survey */
 export type BreathingPattern = 'normal' | 'absent' | 'abnormal'
@@ -120,6 +122,13 @@ export interface ChoiceSelectStep extends StepBase {
   contextPackBleedOutcome?: 'stopped' | 'ongoing' | 'active'
   /** Packing material look from prior kit choice */
   contextPackMaterial?: 'gauze' | 'hemostatic'
+  /** Educational choking casualty state for M07 continuity */
+  contextChokingState?:
+    | 'partial'
+    | 'full'
+    | 'bent'
+    | 'recovered'
+    | 'unconscious'
   /** Compact equipment tray (display only — not multi-select) */
   equipmentAssetIds?: string[]
   /** Preferred: labeled kit items (same size cards, UA captions) */
@@ -403,6 +412,49 @@ export interface WoundPackStep extends StepBase {
   baseSceneAssetId?: string
 }
 
+/**
+ * Sequential taps in an anatomical zone (e.g. back blows between scapulae).
+ * Count is a trainer parameter — not a clinical force measure.
+ */
+export interface SeriesTapStep extends StepBase {
+  mechanic: 'series-tap'
+  /** Built-in educational schematic */
+  schematic: 'back-blows'
+  regions: SceneHotspot[]
+  correctRegionIds: string[]
+  maxCount: number
+  /** Optional early clearance after N correct taps */
+  clearAfterCount?: number
+  /** State after finishing the series without early clear */
+  endState: 'cleared' | 'obstructed'
+  allowRetryInTrain?: boolean
+  awaitContinue?: boolean
+  counterLabelKey?: string
+  wrongPlaceKey?: string
+  successResultKey?: string
+  clearedResultKey?: string
+  obstructedResultKey?: string
+}
+
+/**
+ * Inward-and-upward gesture series for abdominal thrusts (schematic).
+ */
+export interface ThrustGestureStep extends StepBase {
+  mechanic: 'thrust-gesture'
+  schematic: 'abdominal'
+  maxCount: number
+  clearAfterCount?: number
+  endState: 'cleared' | 'obstructed'
+  allowRetryInTrain?: boolean
+  awaitContinue?: boolean
+  counterLabelKey?: string
+  trainCueKey?: string
+  controlHintKey?: string
+  successResultKey?: string
+  clearedResultKey?: string
+  obstructedResultKey?: string
+}
+
 export type ScenarioStep =
   | ImageSelectStep
   | ChoiceSelectStep
@@ -417,6 +469,8 @@ export type ScenarioStep =
   | DeviceSecureStep
   | TimeMarkStep
   | WoundPackStep
+  | SeriesTapStep
+  | ThrustGestureStep
 
 export interface ScenarioOverlay {
   assetId: string
@@ -462,7 +516,11 @@ export interface InformationalContent {
    * Built-in informational illustration (HTML/CSS/SVG).
    * Used when a static asset would be an empty frame or unsuitable.
    */
-  visual?: 'emergency-call' | 'tourniquet-parts' | 'wound-packing-materials'
+  visual?:
+    | 'emergency-call'
+    | 'tourniquet-parts'
+    | 'wound-packing-materials'
+    | 'airway-obstruction'
   sections: InfoSection[]
   /** i18n key for the acknowledge CTA */
   acknowledgeKey?: string
