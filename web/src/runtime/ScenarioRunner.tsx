@@ -1112,7 +1112,14 @@ export function ScenarioRunner({
           ) : null}
 
           {!running && !completed ? (
-            <div className="scene-idle">
+            <div
+              className={[
+                'scene-idle',
+                previews.length === 1 ? 'scene-idle--single' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+            >
               {previews.map((id) => (
                 <img key={id} src={resolveAssetSrc(id)} alt="" />
               ))}
@@ -1354,60 +1361,59 @@ export function ScenarioRunner({
             </button>
           </div>
 
-          <div className="metrics">
-            {showStepProgress ? (
-              <div className="metric">
-                <small>{t('metric.step')}</small>
-                <strong>
-                  {stepDisplay}
-                  <span className="unit"> / {stepTotal}</span>
-                </strong>
-              </div>
-            ) : null}
-            {showHazards ? (
-              <div className="metric">
-                <small>{t('metric.hazards')}</small>
-                <strong>{running ? hazardsFound : '—'}</strong>
-              </div>
-            ) : null}
-            {showRhythm ? (
-              <>
-                {trainMode && running && step?.mechanic === 'rhythm' ? (
-                  <div className="metric">
-                    <small>{t('metric.rate')}</small>
-                    <strong>{rate ?? '—'}</strong>
-                    <span className="unit">/ хв</span>
-                  </div>
-                ) : null}
-                {running &&
-                step?.mechanic === 'rhythm' &&
-                (step as RhythmStep).targetPressCount != null ? (
-                  <div className="metric">
-                    <small>{t('metric.remaining')}</small>
-                    <strong>{timeLeft}</strong>
-                  </div>
-                ) : (
-                  <div className="metric">
-                    <small>{t('metric.time')}</small>
-                    <strong>{timeLeft}</strong>
-                    <span className="unit">с</span>
-                  </div>
-                )}
+          {/* Metrics only while running/complete — avoid idle 0/3 · fake timer · presses */}
+          {running || completed ? (
+            <div className="metrics">
+              {showStepProgress ? (
                 <div className="metric">
-                  <small>{t('metric.count')}</small>
-                  <strong>{count}</strong>
-                  {running &&
-                  step?.mechanic === 'rhythm' &&
-                  (step as RhythmStep).targetPressCount != null ? (
-                    <span className="unit">
-                      {' '}
-                      / {(step as RhythmStep).targetPressCount}
-                    </span>
-                  ) : null}
+                  <small>{t('metric.step')}</small>
+                  <strong>
+                    {stepDisplay}
+                    <span className="unit"> / {stepTotal}</span>
+                  </strong>
                 </div>
-              </>
-            ) : null}
-          </div>
+              ) : null}
+              {showHazards && running ? (
+                <div className="metric">
+                  <small>{t('metric.hazards')}</small>
+                  <strong>{hazardsFound}</strong>
+                </div>
+              ) : null}
+              {showRhythm && running && step?.mechanic === 'rhythm' ? (
+                <>
+                  {trainMode ? (
+                    <div className="metric">
+                      <small>{t('metric.rate')}</small>
+                      <strong>{rate ?? '—'}</strong>
+                      <span className="unit">/ хв</span>
+                    </div>
+                  ) : null}
+                  {(step as RhythmStep).targetPressCount != null ? (
+                    <div className="metric">
+                      <small>{t('metric.remaining')}</small>
+                      <strong>{timeLeft}</strong>
+                    </div>
+                  ) : (
+                    <div className="metric">
+                      <small>{t('metric.time')}</small>
+                      <strong>{timeLeft}</strong>
+                      <span className="unit">с</span>
+                    </div>
+                  )}
+                  <div className="metric">
+                    <small>{t('metric.count')}</small>
+                    <strong>{count}</strong>
+                    {(step as RhythmStep).targetPressCount != null ? (
+                      <span className="unit">
+                        {' '}
+                        / {(step as RhythmStep).targetPressCount}
+                      </span>
+                    ) : null}
+                  </div>
+                </>
+              ) : null}
+            </div>
+          ) : null}
 
           {showRhythm && trainMode && running && step?.mechanic === 'rhythm' ? (
             <div className="meter" aria-hidden>
@@ -1427,39 +1433,41 @@ export function ScenarioRunner({
             </div>
           ) : null}
 
-          <div className={`status status--${statusTone}`} role="status">
-            {status}
-            {trainMode &&
-            running &&
-            step?.hintKey &&
-            !hotspotFeedback &&
-            !choiceReveal &&
-            statusTone !== 'bad' ? (
-              <div className="status__hint">{t(step.hintKey)}</div>
-            ) : null}
-            {!trainMode &&
-            running &&
-            step?.mechanic === 'drag-place' &&
-            step.controlHintKey &&
-            statusTone !== 'bad' ? (
-              <div className="status__hint">{t(step.controlHintKey)}</div>
-            ) : null}
-            {trainMode &&
-            running &&
-            step?.hintKey &&
-            !hotspotFeedback &&
-            !choiceReveal &&
-            statusTone === 'bad' &&
-            !(
-              step.mechanic === 'choice-select' &&
-              selectedOption &&
-              step.options.find((o) => o.id === selectedOption)?.wrongExplainKey
-            ) ? (
-              <div className="status__hint">
-                {t('feedback.tryInstead')}: {t(step.hintKey)}
-              </div>
-            ) : null}
-          </div>
+          {running || completed ? (
+            <div className={`status status--${statusTone}`} role="status">
+              {status}
+              {trainMode &&
+              running &&
+              step?.hintKey &&
+              !hotspotFeedback &&
+              !choiceReveal &&
+              statusTone !== 'bad' ? (
+                <div className="status__hint">{t(step.hintKey)}</div>
+              ) : null}
+              {!trainMode &&
+              running &&
+              step?.mechanic === 'drag-place' &&
+              step.controlHintKey &&
+              statusTone !== 'bad' ? (
+                <div className="status__hint">{t(step.controlHintKey)}</div>
+              ) : null}
+              {trainMode &&
+              running &&
+              step?.hintKey &&
+              !hotspotFeedback &&
+              !choiceReveal &&
+              statusTone === 'bad' &&
+              !(
+                step.mechanic === 'choice-select' &&
+                selectedOption &&
+                step.options.find((o) => o.id === selectedOption)?.wrongExplainKey
+              ) ? (
+                <div className="status__hint">
+                  {t('feedback.tryInstead')}: {t(step.hintKey)}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
 
           {!running ? (
             <button type="button" className="btn btn--primary" onClick={start}>

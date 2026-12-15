@@ -143,6 +143,10 @@ body {
   padding: 16px;
 }
 
+.scene-idle--single {
+  gap: 0;
+}
+
 .scene-idle img {
   max-width: min(100%, 720px);
   width: auto;
@@ -151,6 +155,11 @@ body {
   object-fit: contain;
   border-radius: 12px;
   filter: drop-shadow(0 12px 24px rgba(23, 48, 57, 0.18));
+}
+
+.scene-idle--single img {
+  max-width: min(100%, 640px);
+  max-height: min(48vh, 400px);
 }
 
 .scene-idle img:nth-child(n + 2) {
@@ -464,6 +473,17 @@ body {
   max-height: min(48vh, 380px);
   object-fit: contain;
   filter: drop-shadow(0 14px 28px rgba(23, 48, 57, 0.22));
+  transform-origin: center 45%;
+  transition: transform 90ms ease-out;
+}
+
+/* Conditional press cue on rhythm/hotspot — not a depth measurement */
+.hotspot-scene__frame.is-pressing .hotspot-scene__img {
+  transform: scale(0.972) translateY(1.5%);
+}
+
+.hotspot-scene__frame.is-press-miss .hotspot-scene__img {
+  transform: none;
 }
 
 .hotspot-scene__overlay {

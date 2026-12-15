@@ -37,7 +37,13 @@ export function HotspotScene({
   return (
     <div className="hotspot-scene">
       <div
-        className="hotspot-scene__frame"
+        className={[
+          'hotspot-scene__frame',
+          pulse ? 'is-pressing' : '',
+          pulse?.ok === false ? 'is-press-miss' : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
         ref={frameRef}
         onPointerDown={handlePointer}
         role="button"
