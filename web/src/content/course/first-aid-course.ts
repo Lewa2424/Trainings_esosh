@@ -18,13 +18,14 @@ export interface CourseModule {
   status: ModuleStatus
   scenarioId?: string
   awardId?: string
-  notesUk?: string
+  /** Short learner-facing summary — what the user will learn */
+  summaryUk: string
 }
 
 /** Educational sequence for course «Домедична допомога» — not a real-incident algorithm. */
 export const firstAidCourse = {
   id: 'first-aid',
-  version: '0.1.0',
+  version: '0.3.0',
   titleUk: 'Домедична допомога',
   localeDefault: 'uk' as const,
   modules: [
@@ -38,8 +39,8 @@ export const firstAidCourse = {
       status: 'ready',
       scenarioId: 'scene-assessment',
       awardId: 'ack-scene-assessment',
-      notesUk:
-        'Informational: сцена ДТП + текст. Без оцінки/hotspot. hazard-detect збережено в бібліотеці.',
+      summaryUk:
+        'Дізнаєтесь, чому спочатку оцінюють місце події та як дбати про власну безпеку.',
     },
     {
       order: 2,
@@ -48,11 +49,11 @@ export const firstAidCourse = {
       blockTitleUk: 'Первинна оцінка',
       titleUk: 'Первинний огляд постраждалого',
       kind: 'combined',
-      status: 'planned',
+      status: 'ready',
       scenarioId: 'primary-survey',
       awardId: 'badge-primary-survey',
-      notesUk:
-        'Реакція → дихальні шляхи → дихання → виклик. Hotspot-координати draft; без ортогонального top-down.',
+      summaryUk:
+        'Навчитесь перевіряти реакцію, дихальні шляхи й дихання та вирішувати, що робити далі.',
     },
     {
       order: 3,
@@ -61,11 +62,11 @@ export const firstAidCourse = {
       blockTitleUk: 'Первинна оцінка',
       titleUk: 'Виклик екстреної допомоги',
       kind: 'informational',
-      status: 'planned',
+      status: 'ready',
       scenarioId: 'emergency-call',
-      awardId: 'badge-emergency-call',
-      notesUk:
-        'Телефон + choice-select діалог (місце / факти / лінія). Номери служб — draft.',
+      awardId: 'ack-emergency-call',
+      summaryUk:
+        'Дізнаєтесь, що важливо повідомити диспетчеру та як тримати зв’язок під час виклику.',
     },
     {
       order: 4,
@@ -74,11 +75,11 @@ export const firstAidCourse = {
       blockTitleUk: 'Критичні кровотечі',
       titleUk: 'Зупинка зовнішньої кровотечі',
       kind: 'interactive',
-      status: 'planned',
+      status: 'ready',
       scenarioId: 'external-bleeding',
       awardId: 'badge-external-bleeding',
-      notesUk:
-        'Розпізнавання → тиск → пов’язка → hotspot зони. Ref-кадри ран — draft.',
+      summaryUk:
+        'Потренуєтесь розпізнати кровотечу, застосувати прямий тиск і закрити рану пов’язкою.',
     },
     {
       order: 5,
@@ -87,11 +88,11 @@ export const firstAidCourse = {
       blockTitleUk: 'Критичні кровотечі',
       titleUk: 'Накладання турнікета',
       kind: 'interactive',
-      status: 'planned',
+      status: 'ready',
       scenarioId: 'tourniquet',
       awardId: 'badge-tourniquet',
-      notesUk:
-        'Показання → пристрій → hotspot зони → вороток (ref). Стани пряжки incomplete.',
+      summaryUk:
+        'Навчитесь, коли потрібен турнікет, де його розміщувати та як контролювати затягування.',
     },
     {
       order: 6,
@@ -100,10 +101,11 @@ export const firstAidCourse = {
       blockTitleUk: 'Критичні кровотечі',
       titleUk: 'Тампонування рани',
       kind: 'interactive',
-      status: 'planned',
+      status: 'ready',
       scenarioId: 'wound-packing',
       awardId: 'badge-wound-packing',
-      notesUk: 'Показання → марля → заповнення → тиск. Packing — reference draft.',
+      summaryUk:
+        'Потренуєтесь обирати матеріал і послідовність тампонування з подальшим тиском.',
     },
     {
       order: 7,
@@ -115,7 +117,8 @@ export const firstAidCourse = {
       status: 'planned',
       scenarioId: 'airway-obstruction',
       awardId: 'badge-airway-obstruction',
-      notesUk: 'Розпізнавання → кашель → удари → поштовхи. Draft sequence.',
+      summaryUk:
+        'Дізнаєтесь ознаки ядухи та основні дії допомоги при обструкції дихальних шляхів.',
     },
     {
       order: 8,
@@ -127,7 +130,8 @@ export const firstAidCourse = {
       status: 'in-progress',
       scenarioId: 'cpr-compressions',
       awardId: 'badge-cpr-rhythm',
-      notesUk: 'Реалізовано раніше; закріплено як №8 без переробки.',
+      summaryUk:
+        'Потренуєтесь обрати положення рук, зону компресій і утримувати потрібний темп.',
     },
     {
       order: 9,
@@ -139,7 +143,8 @@ export const firstAidCourse = {
       status: 'planned',
       scenarioId: 'rescue-breaths-cpr-cycle',
       awardId: 'badge-cpr-cycle',
-      notesUk: 'Шляхи → маска → герметичність → 30:2. Маска draft.',
+      summaryUk:
+        'Навчитесь відкривати дихальні шляхи, використовувати бар’єр і пам’ятати цикл допомоги.',
     },
     {
       order: 10,
@@ -151,7 +156,8 @@ export const firstAidCourse = {
       status: 'planned',
       scenarioId: 'aed',
       awardId: 'badge-aed',
-      notesUk: 'Увімкнення → електрод → hotspot зон → безпека розряду.',
+      summaryUk:
+        'Потренуєтесь увімкнути AED, підготувати електроди та дотримуватись безпеки розряду.',
     },
     {
       order: 11,
@@ -163,7 +169,8 @@ export const firstAidCourse = {
       status: 'planned',
       scenarioId: 'recovery-position',
       awardId: 'badge-recovery-position',
-      notesUk: 'Показання → рука → коліно → бокове. Кадри ≠ повний алгоритм.',
+      summaryUk:
+        'Навчитесь, коли потрібне бокове положення та ключові кроки укладання.',
     },
     {
       order: 12,
@@ -174,8 +181,9 @@ export const firstAidCourse = {
       kind: 'informational',
       status: 'planned',
       scenarioId: 'spinal-injury',
-      awardId: 'badge-spinal-injury',
-      notesUk: 'Механізм → нерухомість → покривало → без DIY-коміра.',
+      awardId: 'ack-spinal-injury',
+      summaryUk:
+        'Дізнаєтесь, коли підозрювати травму хребта і як обмежити зайві рухи.',
     },
     {
       order: 13,
@@ -187,7 +195,8 @@ export const firstAidCourse = {
       status: 'planned',
       scenarioId: 'fractures-immobilization',
       awardId: 'badge-fractures',
-      notesUk: 'Травма → шина → косинка → принцип іммобілізації.',
+      summaryUk:
+        'Потренуєтесь розпізнати травму кінцівки та обрати засоби іммобілізації.',
     },
     {
       order: 14,
@@ -198,8 +207,9 @@ export const firstAidCourse = {
       kind: 'informational',
       status: 'planned',
       scenarioId: 'burns',
-      awardId: 'badge-burns',
-      notesUk: 'Охолодження → пов’язка → не проколювати пухирі.',
+      awardId: 'ack-burns',
+      summaryUk:
+        'Дізнаєтесь базові кроки: охолодження, пов’язка та чого уникати при опіках.',
     },
     {
       order: 15,
@@ -211,7 +221,8 @@ export const firstAidCourse = {
       status: 'planned',
       scenarioId: 'electrical-injury',
       awardId: 'badge-electrical-injury',
-      notesUk: 'Hazard-detect → ізолятор → не торкатися → виклик.',
+      summaryUk:
+        'Навчитесь спочатку знеструмлювати місце події й лише потім надавати допомогу.',
     },
     {
       order: 16,
@@ -223,8 +234,8 @@ export const firstAidCourse = {
       status: 'planned',
       scenarioId: 'comprehensive-exam',
       awardId: 'badge-first-aid-course',
-      notesUk:
-        'Кейс складу: небезпеки → пріоритет → тиск → аптечка. Не replay 01–15.',
+      summaryUk:
+        'Перевірите рішення в ситуаційному кейсі: безпека місця, пріоритети та базова допомога.',
     },
   ] satisfies CourseModule[],
 }
@@ -235,4 +246,21 @@ export function getModuleByOrder(order: number): CourseModule | undefined {
 
 export function getModuleById(id: string): CourseModule | undefined {
   return firstAidCourse.modules.find((m) => m.id === id)
+}
+
+export function isModuleOpenable(mod: CourseModule): boolean {
+  return (
+    Boolean(mod.scenarioId) &&
+    (mod.status === 'ready' ||
+      mod.status === 'in-progress' ||
+      mod.status === 'skipped-implemented')
+  )
+}
+
+export function getNextOpenableModule(
+  current: CourseModule,
+): CourseModule | undefined {
+  return firstAidCourse.modules
+    .filter((m) => m.order > current.order && isModuleOpenable(m))
+    .sort((a, b) => a.order - b.order)[0]
 }

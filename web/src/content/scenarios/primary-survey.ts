@@ -1,34 +1,35 @@
 import type { Scenario } from '../../engine/types'
 
 /**
- * Module 02 — Первинний огляд постраждалого.
- * DRAFT medical criteria — educational primary check (response → airway/breathing awareness).
- * Verify against МОЗ №441 / local protocols before certification use.
- * Hotspot coordinates: draft.
+ * Module 02 — Первинний огляд постраждалого (combined).
+ * Medical criteria: draft until expert review (МОЗ №441) — see docs/dev-module-notes.md.
  */
 export const primarySurveyScenario: Scenario = {
   id: 'primary-survey',
-  version: '0.1.0-draft',
-  contentVersion: '0.1.0-draft',
-  scoringVersion: '0.1.0-draft',
+  version: '0.2.0-draft',
+  contentVersion: '0.2.0-draft',
+  scoringVersion: '0.2.0-draft',
   assetKitVersion: 'library@0.2.0',
   localeDefault: 'uk',
   kind: 'combined',
-  info: {
-    heroAssetId: 'standing',
-    sections: [],
-    acknowledgeKey: 'info.acknowledge',
-  },
   titleKey: 'm02.title',
   subtitleKey: 'm02.subtitle',
   disclaimerKey: 'm02.disclaimer',
   modes: ['train', 'exam'],
   reviewStatus: 'draft',
-  ui: {
-    previewAssetIds: [
-      'supine-side',
-      'chest-closeup',
+  info: {
+    heroAssetId: 'supine-side',
+    acknowledgeKey: 'nav.continuePractice',
+    acknowledgmentId: 'ack-primary-survey-read',
+    acknowledgmentLabelKey: 'm02.ackLabel',
+    sections: [
+      { titleKey: 'm02.sec.why.title', bodyKey: 'm02.sec.why.body' },
+      { titleKey: 'm02.sec.abc.title', bodyKey: 'm02.sec.abc.body' },
+      { titleKey: 'm02.sec.practice.title', bodyKey: 'm02.sec.practice.body' },
     ],
+  },
+  ui: {
+    previewAssetIds: ['supine-side', 'chest-closeup'],
     showStepProgress: true,
     showRhythmMetrics: false,
   },
@@ -62,6 +63,7 @@ export const primarySurveyScenario: Scenario = {
       instructionKey: 'm02.airway.instruction',
       hintKey: 'm02.airway.hint',
       criticalOnFail: true,
+      contextSceneAssetId: 'supine-side',
       options: [
         {
           id: 'tilt',
@@ -131,8 +133,9 @@ export const primarySurveyScenario: Scenario = {
     },
   ],
   scoring: {
-    version: '0.1.0-draft',
+    version: '0.2.0-draft',
     awardId: 'badge-primary-survey',
+    awardLabelKey: 'm02.award',
     passRequiresNoCritical: true,
   },
 }
