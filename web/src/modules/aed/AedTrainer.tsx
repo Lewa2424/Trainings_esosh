@@ -80,7 +80,7 @@ export function AedTrainer({
   const [running, setRunning] = useState(false)
   const [powered, setPowered] = useState(false)
   const [screen, setScreen] = useState<AedDeviceScreen>('off')
-  const [contactClear, setContactClear] = useState(true)
+  const [contactClear, setContactClearState] = useState(true)
   const [shockArmed, setShockArmed] = useState(false)
   const [status, setStatus] = useState(t('status.ready'))
   const [statusTone, setStatusTone] = useState<'neutral' | 'good' | 'warn' | 'bad'>(
@@ -95,6 +95,13 @@ export function AedTrainer({
   const stepResults = useRef<StepResult[]>([])
   const analysisTimer = useRef<number | null>(null)
   const analysisRaf = useRef<number | null>(null)
+  /** Avoid stale contactClear inside analysis setTimeout (same-tick setState). */
+  const contactClearRef = useRef(true)
+
+  function setContactClear(next: boolean) {
+    contactClearRef.current = next
+    setContactClearState(next)
+  }
 
   const trainMode = mode === 'train'
   const completed = Boolean(result)
@@ -161,17 +168,37 @@ export function AedTrainer({
     stepId: string,
     metrics: Record<string, number | string | boolean>,
   ) {
-    recordStep({
-      stepId,
-      passed: false,
-      criticalError: true,
-      metrics,
-    })
     if (!trainMode) {
+      recordStep({
+        stepId,
+        passed: false,
+        criticalError: true,
+        metrics,
+      })
       finishAttempt(stepResults.current)
       return
     }
+    // Train must not freeze and must not lock a critical fail into the attempt.
+    clearAnalysisTimers()
+    setShockArmed(false)
     setStatusTone('bad')
+    if (stepId === 'analysis' || stepId === 'clear-before-analysis') {
+      setContactClear(false)
+      setChoiceWrong(
+        stepId === 'clear-before-analysis' && typeof metrics.choice === 'string'
+          ? metrics.choice
+          : 'touch',
+      )
+      setScreen('stand-clear')
+      setPhase('clear-before-analysis')
+      setStatus(t('m10.analysis.contactInterrupted'))
+      return
+    }
+    if (stepId === 'shock') {
+      setContactClear(false)
+      setStatus(t('m10.shock.contactBlock'))
+      return
+    }
     setStatus(t('m10.feedback.criticalTrain'))
   }
 
@@ -307,6 +334,9 @@ export function AedTrainer({
 
   function beginAnalysis() {
     clearAnalysisTimers()
+    // Analysis starts only after a clear scene; pin ref before the timeout closes.
+    setContactClear(true)
+    setChoiceWrong(null)
     setPhase('analysis')
     setScreen('analyzing')
     setStatus(t('m10.analysis.instruction'))
@@ -320,7 +350,7 @@ export function AedTrainer({
     analysisTimer.current = window.setTimeout(() => {
       clearAnalysisTimers()
       setAnalysisProgress(100)
-      if (!contactClear) {
+      if (!contactClearRef.current) {
         failCritical('analysis', { contactDuringAnalysis: true })
         return
       }
@@ -351,18 +381,19 @@ export function AedTrainer({
   function onContactDuringAnalysis(touching: boolean) {
     if (!running || phase !== 'analysis') return
     setContactClear(!touching)
-    if (touching) {
-      clearAnalysisTimers()
+    if (!touching) return
+    clearAnalysisTimers()
+    setAnalysisProgress(0)
+    if (trainMode) {
+      // Recoverable: explain and return to the clear step so analysis can restart.
+      setChoiceWrong('touch')
       setScreen('stand-clear')
-      if (trainMode) {
-        setStatusTone('bad')
-        setStatus(t('m10.analysis.contactInterrupted'))
-        // Train: allow retry without locking a permanent fail into the attempt
-        setPhase('clear-before-analysis')
-        return
-      }
-      failCritical('analysis', { contactDuringAnalysis: true })
+      setStatusTone('bad')
+      setStatus(t('m10.analysis.contactInterrupted'))
+      setPhase('clear-before-analysis')
+      return
     }
+    failCritical('analysis', { contactDuringAnalysis: true })
   }
 
   function onShock() {
@@ -709,7 +740,11 @@ export function AedTrainer({
                       </button>
                       {choiceWrong && trainMode ? (
                         <p className="aed-choice__explain">
-                          {t(`m10.clear.why.${choiceWrong}`)}
+                          {t(
+                            choiceWrong === 'touch'
+                              ? 'm10.analysis.why.touch'
+                              : `m10.clear.why.${choiceWrong}`,
+                          )}
                         </p>
                       ) : null}
                     </div>
