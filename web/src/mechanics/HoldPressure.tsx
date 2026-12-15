@@ -3,6 +3,7 @@ import { resolveAssetSrc } from '../assets/characterKit'
 import { clientPointToNormalized, pointInHotspot } from '../engine/geometry'
 import type { HoldPressureStep } from '../engine/types'
 import { t } from '../content/i18n'
+import { WoundCavityStage } from './WoundCavityStage'
 
 interface Props {
   step: HoldPressureStep
@@ -22,6 +23,7 @@ export function HoldPressure({ step, trainMode, disabled, onComplete }: Props) {
   const [progress, setProgress] = useState(0)
   const [releasedEarly, setReleasedEarly] = useState(false)
   const [missPulse, setMissPulse] = useState(false)
+  const [succeeded, setSucceeded] = useState(false)
   const heldRef = useRef(0)
   const activeRef = useRef(false)
   const inZoneRef = useRef(false)
@@ -29,6 +31,8 @@ export function HoldPressure({ step, trainMode, disabled, onComplete }: Props) {
   const lastTs = useRef(0)
   const onCompleteRef = useRef(onComplete)
   onCompleteRef.current = onComplete
+  const holdMs = step.holdMs
+  const useCavity = typeof step.cavityFill === 'number'
 
   useEffect(() => {
     return () => {
@@ -45,18 +49,25 @@ export function HoldPressure({ step, trainMode, disabled, onComplete }: Props) {
       .some((r) => pointInHotspot(p.x, p.y, r))
   }
 
+  function finishSuccess() {
+    activeRef.current = false
+    setHolding(false)
+    setSucceeded(true)
+    if (!step.awaitContinue) {
+      onCompleteRef.current(true, heldRef.current)
+    }
+  }
+
   function tick(ts: number) {
     if (!activeRef.current) return
     if (lastTs.current === 0) lastTs.current = ts
     const dt = ts - lastTs.current
     lastTs.current = ts
     if (inZoneRef.current) {
-      heldRef.current = Math.min(step.holdMs, heldRef.current + dt)
-      setProgress(heldRef.current / step.holdMs)
-      if (heldRef.current >= step.holdMs) {
-        activeRef.current = false
-        setHolding(false)
-        onCompleteRef.current(true, heldRef.current)
+      heldRef.current = Math.min(holdMs, heldRef.current + dt)
+      setProgress(heldRef.current / holdMs)
+      if (heldRef.current >= holdMs) {
+        finishSuccess()
         return
       }
     }
@@ -64,7 +75,7 @@ export function HoldPressure({ step, trainMode, disabled, onComplete }: Props) {
   }
 
   function startHold(clientX: number, clientY: number) {
-    if (disabled || activeRef.current) return
+    if (disabled || activeRef.current || succeeded) return
     const ok = pointOk(clientX, clientY)
     inZoneRef.current = ok
     setInZone(ok)
@@ -98,7 +109,7 @@ export function HoldPressure({ step, trainMode, disabled, onComplete }: Props) {
     setHolding(false)
     if (rafRef.current != null) cancelAnimationFrame(rafRef.current)
     const held = heldRef.current
-    if (held < step.holdMs) {
+    if (held < holdMs) {
       setReleasedEarly(true)
       setProgress(0)
       heldRef.current = 0
@@ -110,20 +121,52 @@ export function HoldPressure({ step, trainMode, disabled, onComplete }: Props) {
 
   const showPressing = holding && inZone && step.pressingAssetId
   const bleedLevel = holding && inZone ? 1 - progress * 0.85 : releasedEarly ? 1 : 0.9
+  const zoneHint =
+    trainMode && !succeeded
+      ? step.regions
+          .filter((r) => step.correctRegionIds.includes(r.id))
+          .map((r) =>
+            r.shape === 'ellipse' ? (
+              <span
+                key={r.id}
+                className="hold-pressure__zone"
+                style={{
+                  left: `${(r.cx - r.rx) * 100}%`,
+                  top: `${(r.cy - r.ry) * 100}%`,
+                  width: `${r.rx * 200}%`,
+                  height: `${r.ry * 200}%`,
+                }}
+              />
+            ) : null,
+          )
+      : null
 
   return (
     <div className="hold-pressure">
+      {step.timeScaleNoticeKey ? (
+        <p className="hold-pressure__notice" role="note">
+          {t(step.timeScaleNoticeKey)}
+        </p>
+      ) : null}
+      {step.realDurationLabelKey ? (
+        <p className="hold-pressure__real-time" role="status">
+          {t(step.realDurationLabelKey)}
+        </p>
+      ) : null}
+
       <div
         className={[
           'hold-pressure__frame',
+          useCavity ? 'hold-pressure__frame--cavity' : '',
           missPulse ? 'is-miss' : '',
           holding && inZone ? 'is-holding' : '',
+          succeeded ? 'is-done' : '',
         ]
           .filter(Boolean)
           .join(' ')}
         ref={frameRef}
         onPointerDown={(e) => {
-          if (!e.isPrimary) return
+          if (succeeded || !e.isPrimary) return
           e.currentTarget.setPointerCapture(e.pointerId)
           startHold(e.clientX, e.clientY)
         }}
@@ -133,59 +176,84 @@ export function HoldPressure({ step, trainMode, disabled, onComplete }: Props) {
         role="application"
         aria-label={t(step.instructionKey)}
       >
-        <img
-          className="hold-pressure__img"
-          src={resolveAssetSrc(step.sceneAssetId)}
-          alt=""
-          draggable={false}
-        />
-        <div
-          className="hold-pressure__bleed"
-          style={{ opacity: bleedLevel }}
-          aria-hidden
-        />
-        {showPressing ? (
-          <img
-            className="hold-pressure__hand"
-            src={resolveAssetSrc(step.pressingAssetId!)}
-            alt=""
-            draggable={false}
-          />
-        ) : null}
-        {trainMode ? (
-          <div className="hold-pressure__hint-zone" aria-hidden>
-            {step.regions
-              .filter((r) => step.correctRegionIds.includes(r.id))
-              .map((r) =>
-                r.shape === 'ellipse' ? (
-                  <span
-                    key={r.id}
-                    className="hold-pressure__zone"
-                    style={{
-                      left: `${(r.cx - r.rx) * 100}%`,
-                      top: `${(r.cy - r.ry) * 100}%`,
-                      width: `${r.rx * 200}%`,
-                      height: `${r.ry * 200}%`,
-                    }}
-                  />
-                ) : null,
-              )}
-          </div>
-        ) : null}
+        {useCavity ? (
+          <WoundCavityStage
+            fillLevel={step.cavityFill!}
+            fillCount={step.cavityFillCount ?? 4}
+            showBleed={!succeeded}
+            bleedOpacity={succeeded ? 0.1 : bleedLevel * 0.7}
+            className="hold-pressure__cavity"
+            hideCaption
+          >
+            {showPressing ? (
+              <img
+                className="hold-pressure__hand"
+                src={resolveAssetSrc(step.pressingAssetId!)}
+                alt=""
+                draggable={false}
+              />
+            ) : null}
+            <div className="hold-pressure__hint-zone" aria-hidden>
+              {zoneHint}
+            </div>
+          </WoundCavityStage>
+        ) : (
+          <>
+            <img
+              className="hold-pressure__img"
+              src={resolveAssetSrc(step.sceneAssetId)}
+              alt=""
+              draggable={false}
+            />
+            <div
+              className="hold-pressure__bleed"
+              style={{ opacity: bleedLevel }}
+              aria-hidden
+            />
+            {showPressing ? (
+              <img
+                className="hold-pressure__hand"
+                src={resolveAssetSrc(step.pressingAssetId!)}
+                alt=""
+                draggable={false}
+              />
+            ) : null}
+            <div className="hold-pressure__hint-zone" aria-hidden>
+              {zoneHint}
+            </div>
+          </>
+        )}
       </div>
 
-      <div className="hold-pressure__bar" role="status">
-        <div className="timebar">
-          <div style={{ width: `${Math.round(progress * 100)}%` }} />
+      {!succeeded ? (
+        <div className="hold-pressure__bar" role="status">
+          <div className="timebar">
+            <div style={{ width: `${Math.round(progress * 100)}%` }} />
+          </div>
+          <span>
+            {holding && inZone
+              ? t(step.holdHintKey ?? 'm04.pressure.holding')
+              : releasedEarly
+                ? t(step.releaseWarnKey ?? 'm04.pressure.released')
+                : t('m04.pressure.statusIdle')}
+          </span>
         </div>
-        <span>
-          {holding && inZone
-            ? t(step.holdHintKey ?? 'm04.pressure.holding')
-            : releasedEarly
-              ? t(step.releaseWarnKey ?? 'm04.pressure.released')
-              : t('m04.pressure.statusIdle')}
-        </span>
-      </div>
+      ) : (
+        <div className="op-result" role="status">
+          <p className="op-result__text">
+            {t(step.successResultKey ?? 'm04.pressure.holding')}
+          </p>
+          {step.awaitContinue ? (
+            <button
+              type="button"
+              className="btn btn--primary"
+              onClick={() => onCompleteRef.current(true, heldRef.current)}
+            >
+              {t('action.next')}
+            </button>
+          ) : null}
+        </div>
+      )}
     </div>
   )
 }

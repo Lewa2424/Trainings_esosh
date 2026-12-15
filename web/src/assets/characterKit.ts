@@ -49,6 +49,8 @@ export const assetSrc: Record<string, string> = {
   'packing-hand': '/assets/reference-frames/packing-hand.png',
   'packing-filled': '/assets/reference-frames/packing-filled.png',
   'packing-covered': '/assets/reference-frames/packing-covered.png',
+  /** Conditional packaging icon — not a real product photo */
+  'hemostatic-pack': '/assets/ui/hemostatic-pack.svg',
   'casualty-arm-injury': '/assets/reference-frames/casualty-arm-injury.png',
   'casualty-leg-injury': '/assets/reference-frames/casualty-leg-injury.png',
   'time-label': '/assets/ui/time-label.svg',

@@ -26,6 +26,7 @@ export type MechanicType =
   | 'windlass-turn'
   | 'device-secure'
   | 'time-mark'
+  | 'wound-pack'
 
 /** Observed breathing pattern in primary survey */
 export type BreathingPattern = 'normal' | 'absent' | 'abnormal'
@@ -75,6 +76,8 @@ export interface ImageSelectStep extends StepBase {
   options: ImageSelectOption[]
   /** Correctness comes only from scenario config */
   correctOptionId: string
+  /** Optional: several acceptable picks (e.g. hemostatic or gauze) */
+  correctOptionIds?: string[]
   /** Optional working scene shown behind / above the option strip */
   contextSceneAssetId?: string
 }
@@ -97,11 +100,17 @@ export interface ChoiceSelectStep extends StepBase {
   contextSceneAssetId?: string
   /** Banner above options (situation message) */
   contextMessageKey?: string
+  /** Hide context banner in exam (avoids spoiling visual assessment) */
+  examHideContextMessage?: boolean
   /**
    * Layered TQ limb context (wound base + proximal device).
    * Prefer this over a reference frame that covers the wound.
    */
   contextLimbPhase?: 'bare' | 'placed' | 'tight' | 'secured' | 'bleeding'
+  /** Educational wound-cavity fill level 0..fillCount for packing continuity */
+  contextPackFill?: number
+  /** Show residual bleeding cue on packing cavity context */
+  contextPackBleeding?: boolean
   /** Compact equipment tray (display only — not multi-select) */
   equipmentAssetIds?: string[]
   /** Preferred: labeled kit items (same size cards, UA captions) */
@@ -162,9 +171,39 @@ export interface HoldPressureStep extends StepBase {
   correctRegionIds: string[]
   /** Technical hold duration for the exercise UI */
   holdMs: number
+  /**
+   * Resolve holdMs from a prior step option (e.g. packing material).
+   * Simulation ms are trainer parameters; real labels are shown separately.
+   */
+  holdMsFromPrior?: {
+    stepId: string
+    metricKey: string
+    map: Record<string, number>
+    fallbackMs: number
+  }
+  /** Real-world duration labels keyed by prior option id */
+  realDurationFromPrior?: {
+    stepId: string
+    metricKey: string
+    map: Record<string, string>
+    fallbackKey: string
+  }
+  /** Resolved real-duration i18n key (set by runner or static) */
+  realDurationLabelKey?: string
+  /** Notice that trainer time is accelerated (i18n key) */
+  timeScaleNoticeKey?: string
+  /**
+   * When set, render educational wound cavity instead of scene photo.
+   * 0..N fill level for packing continuity.
+   */
+  cavityFill?: number
+  cavityFillCount?: number
+  /** Require «Далі» after success so the learner can inspect the result */
+  awaitContinue?: boolean
   allowRetryInTrain?: boolean
   holdHintKey?: string
   releaseWarnKey?: string
+  successResultKey?: string
 }
 
 /** Drag a dressing/bandage onto the wound target zone. */
@@ -305,6 +344,27 @@ export interface RhythmStep extends StepBase {
   minRhythmRatio: number
 }
 
+/**
+ * Sequential wound-cavity packing (drag / tap-to-place strips).
+ * Fill count is a simulator parameter — not a clinical norm.
+ */
+export interface WoundPackStep extends StepBase {
+  mechanic: 'wound-pack'
+  /** How many successful placements fill the cavity */
+  fillCount: number
+  itemAssetId: string
+  itemLabelKey: string
+  target: SceneHotspot
+  allowRetryInTrain?: boolean
+  wrongPlaceKey?: string
+  controlHintKey?: string
+  trainCueKey?: string
+  awaitContinue?: boolean
+  successResultKey?: string
+  /** Optional photo under the educational SVG cavity */
+  baseSceneAssetId?: string
+}
+
 export type ScenarioStep =
   | ImageSelectStep
   | ChoiceSelectStep
@@ -318,6 +378,7 @@ export type ScenarioStep =
   | WindlassTurnStep
   | DeviceSecureStep
   | TimeMarkStep
+  | WoundPackStep
 
 export interface ScenarioOverlay {
   assetId: string
@@ -363,7 +424,7 @@ export interface InformationalContent {
    * Built-in informational illustration (HTML/CSS/SVG).
    * Used when a static asset would be an empty frame or unsuitable.
    */
-  visual?: 'emergency-call' | 'tourniquet-parts'
+  visual?: 'emergency-call' | 'tourniquet-parts' | 'wound-packing-materials'
   sections: InfoSection[]
   /** i18n key for the acknowledge CTA */
   acknowledgeKey?: string

@@ -100,12 +100,12 @@ export const firstAidCourse = {
       block: 'II',
       blockTitleUk: 'Критичні кровотечі',
       titleUk: 'Тампонування рани',
-      kind: 'interactive',
+      kind: 'combined',
       status: 'ready',
       scenarioId: 'wound-packing',
       awardId: 'badge-wound-packing',
       summaryUk:
-        'Потренуєтесь обирати матеріал і послідовність тампонування з подальшим тиском.',
+        'Коротке ознайомлення, потім практика: показання, матеріал, тампонування та прямий тиск.',
     },
     {
       order: 7,

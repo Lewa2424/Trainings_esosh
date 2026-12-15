@@ -2,6 +2,7 @@ import { resolveAssetSrc } from '../assets/characterKit'
 import { t } from '../content/i18n'
 import type { ChoiceSelectStep } from '../engine/types'
 import { TourniquetLimbStage } from './TourniquetLimbStage'
+import { WoundCavityStage } from './WoundCavityStage'
 
 interface Props {
   step: ChoiceSelectStep
@@ -29,6 +30,14 @@ export function ChoiceSelect({
         <div className="choice-select__scene choice-select__scene--limb">
           <TourniquetLimbStage phase={step.contextLimbPhase} />
         </div>
+      ) : typeof step.contextPackFill === 'number' ? (
+        <div className="choice-select__scene choice-select__scene--cavity">
+          <WoundCavityStage
+            fillLevel={step.contextPackFill}
+            showBleed={Boolean(step.contextPackBleeding)}
+            bleedOpacity={step.contextPackBleeding ? 0.75 : 0.12}
+          />
+        </div>
       ) : step.contextSceneAssetId ? (
         <div className="choice-select__scene">
           <img
@@ -47,7 +56,8 @@ export function ChoiceSelect({
           />
         </div>
       ) : null}
-      {step.contextMessageKey ? (
+      {step.contextMessageKey &&
+      (trainMode || !step.examHideContextMessage) ? (
         <p className="choice-select__message" role="status">
           {t(step.contextMessageKey)}
         </p>

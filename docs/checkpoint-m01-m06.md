@@ -14,7 +14,7 @@
 | 03 | ознайомчий | ready | `docs/qa/module-03/` |
 | 04 | combined | **прийнято** (v0.3.2, мед. draft) | `docs/qa/module-04-v03-accept/` |
 | 05 | combined | **прийнято для демо** (v0.3.2, мед. draft) | `docs/qa/module-05-v03/` |
-| 06 | тренажер | ready | `docs/qa/module-06/` |
+| 06 | combined | Готовий до приймання (мед. draft) | `docs/qa/module-06/` · v0.3.0 |
 
 ## Фактичні перевірки
 

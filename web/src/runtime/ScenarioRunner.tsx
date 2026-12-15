@@ -21,6 +21,7 @@ import type {
   TimeMarkStep,
   TrainerMode,
   WindlassTurnStep,
+  WoundPackStep,
 } from '../engine/types'
 import { BreathingObserve } from '../mechanics/BreathingObserve'
 import { ChoiceSelect } from '../mechanics/ChoiceSelect'
@@ -33,6 +34,7 @@ import { ImageSelect } from '../mechanics/ImageSelect'
 import { StrapTighten } from '../mechanics/StrapTighten'
 import { TimeMark } from '../mechanics/TimeMark'
 import { WindlassTurn } from '../mechanics/WindlassTurn'
+import { WoundPack } from '../mechanics/WoundPack'
 import type { ProgressStore } from '../progress/localStore'
 import { createLocalProgressStore } from '../progress/localStore'
 import '../ui/trainer.css'
@@ -75,6 +77,34 @@ function resolveChoiceStep(
     correctOptionId: variant.correctOptionId,
     criticalOnFail: variant.criticalOnFail ?? step.criticalOnFail,
   }
+}
+
+function resolveHoldPressureStep(
+  step: HoldPressureStep,
+  prior: StepResult[],
+): HoldPressureStep {
+  let holdMs = step.holdMs
+  let realDurationLabelKey = step.realDurationLabelKey
+  if (step.holdMsFromPrior) {
+    const priorResult = prior.find((s) => s.stepId === step.holdMsFromPrior!.stepId)
+    const key = String(
+      priorResult?.metrics[step.holdMsFromPrior.metricKey] ?? '',
+    )
+    holdMs =
+      step.holdMsFromPrior.map[key] ?? step.holdMsFromPrior.fallbackMs
+  }
+  if (step.realDurationFromPrior) {
+    const priorResult = prior.find(
+      (s) => s.stepId === step.realDurationFromPrior!.stepId,
+    )
+    const key = String(
+      priorResult?.metrics[step.realDurationFromPrior.metricKey] ?? '',
+    )
+    realDurationLabelKey =
+      step.realDurationFromPrior.map[key] ??
+      step.realDurationFromPrior.fallbackKey
+  }
+  return { ...step, holdMs, realDurationLabelKey }
 }
 
 function errorExplanation(
@@ -161,7 +191,9 @@ export function ScenarioRunner({
   const step: ScenarioStep | undefined =
     rawStep?.mechanic === 'choice-select'
       ? resolveChoiceStep(rawStep, stepResults.current)
-      : rawStep
+      : rawStep?.mechanic === 'hold-pressure'
+        ? resolveHoldPressureStep(rawStep, stepResults.current)
+        : rawStep
 
   const trainMode = mode === 'train'
   const ui = scenario.ui ?? {
@@ -296,7 +328,9 @@ export function ScenarioRunner({
     const next =
       nextRaw.mechanic === 'choice-select'
         ? resolveChoiceStep(nextRaw, nextResults)
-        : nextRaw
+        : nextRaw.mechanic === 'hold-pressure'
+          ? resolveHoldPressureStep(nextRaw, nextResults)
+          : nextRaw
     setStatus(t(next.instructionKey))
     setStatusTone('neutral')
     if (next.mechanic === 'rhythm') {
@@ -484,7 +518,7 @@ export function ScenarioRunner({
         stepId: hs.id,
         passed: true,
         criticalError: false,
-        metrics: { heldMs, ok: true },
+        metrics: { heldMs, holdMs: hs.holdMs, ok: true },
       })
       return
     }
@@ -494,7 +528,31 @@ export function ScenarioRunner({
         stepId: hs.id,
         passed: false,
         criticalError: Boolean(hs.criticalOnFail),
-        metrics: { heldMs, ok: false },
+        metrics: { heldMs, holdMs: hs.holdMs, ok: false },
+      })
+    }
+  }
+
+  function onWoundPack(ok: boolean, fillLevel: number) {
+    if (!running || step?.mechanic !== 'wound-pack') return
+    const ws = step as WoundPackStep
+    if (ok) {
+      setStatusTone('good')
+      completeStep({
+        stepId: ws.id,
+        passed: true,
+        criticalError: false,
+        metrics: { fillLevel, ok: true },
+      })
+      return
+    }
+    setStatusTone('bad')
+    if (mode === 'exam') {
+      completeStep({
+        stepId: ws.id,
+        passed: false,
+        criticalError: Boolean(ws.criticalOnFail),
+        metrics: { fillLevel, ok: false },
       })
     }
   }
@@ -917,6 +975,14 @@ export function ScenarioRunner({
             />
           )}
 
+          {running && step?.mechanic === 'wound-pack' && (
+            <WoundPack
+              step={step}
+              trainMode={trainMode}
+              onComplete={onWoundPack}
+            />
+          )}
+
           {running && step?.mechanic === 'drag-place' && (
             <DragPlace
               step={step}
@@ -971,6 +1037,7 @@ export function ScenarioRunner({
             running &&
             step &&
             (step.mechanic === 'hold-pressure' ||
+              step.mechanic === 'wound-pack' ||
               step.mechanic === 'drag-place' ||
               step.mechanic === 'strap-tighten' ||
               step.mechanic === 'windlass-turn' ||

@@ -31,7 +31,10 @@ export function ImageSelect({
       <div className="image-select" role="listbox" aria-label={t(step.titleKey)}>
         {step.options.map((opt) => {
           const selected = selectedId === opt.id
-          const isCorrect = opt.id === step.correctOptionId
+          const correctIds = step.correctOptionIds?.length
+            ? step.correctOptionIds
+            : [step.correctOptionId]
+          const isCorrect = correctIds.includes(opt.id)
           const showMark = trainMode && selected
           const label = opt.labelKey ? t(opt.labelKey) : `Варіант ${opt.id}`
           return (
