@@ -15,7 +15,7 @@
 | Merge M09 | `d495cbd` | from `4709fdb` |
 | Merge M10 + wiring | `62c64b8` | from `55d67ac` / `c09d320` |
 | Merge QA Phase 1 docs | `41e95cb` | from `qa-m08-m10` |
-| **Final HEAD (report commit)** | *(this commit)* | See `git log -1` after commit |
+| **Final HEAD** | `d34645f` | report commit; product merge tip `62c64b8` |
 
 ## Merge order
 
