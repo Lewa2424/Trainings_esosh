@@ -1,0 +1,28 @@
+{
+  "module": "M08",
+  "step": "hand-position",
+  "medical_status": "draft_pending_expert_review",
+  "assets": [
+    {
+      "file": "m08-hand-correct.png",
+      "variant": "correct_candidate",
+      "label_uk": "П’ятка долоні на нижній половині груднини, друга рука зверху, пальці зчеплені",
+      "width": 494,
+      "height": 1006
+    },
+    {
+      "file": "m08-hand-ribs.png",
+      "variant": "ribs",
+      "label_uk": "Долоні плазом широко на ребрах, пальці притиснуті до грудної клітки",
+      "width": 494,
+      "height": 1006
+    },
+    {
+      "file": "m08-hand-low.png",
+      "variant": "low",
+      "label_uk": "Руки зімкнені на животі нижче груднини",
+      "width": 494,
+      "height": 1006
+    }
+  ]
+}

@@ -77,6 +77,10 @@ export const assetSrc: Record<string, string> = {
   'abd-hands-correct': '/assets/ui/abd-hands-correct.png',
   'abd-hands-ribs': '/assets/ui/abd-hands-ribs.png',
   'abd-hands-low': '/assets/ui/abd-hands-low.png',
+  // M08 step 1 — whole-card CPR hand positions (not M07 abd pack)
+  'm08-hand-correct': '/assets/ui/m08-hand-correct.png',
+  'm08-hand-ribs': '/assets/ui/m08-hand-ribs.png',
+  'm08-hand-low': '/assets/ui/m08-hand-low.png',
   'gloved-open-hand-side': '/assets/reference-frames/gloved-open-hand-side.png',
   'gloved-hand-grip': '/assets/reference-frames/gloved-hand-grip.png',
   'airway-head-hands': '/assets/reference-frames/airway-head-hands.png',

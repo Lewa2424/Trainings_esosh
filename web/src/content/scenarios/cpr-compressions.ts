@@ -9,8 +9,7 @@ import type { Scenario } from '../../engine/types'
  *
  * Graphics (Character Kit only — no geometric human stubs):
  * - Briefing: single supine victim (`supine-side`); never show correct hand pose in exam idle.
- * - Hand position: text cards until three distinct full-body/hand placement photos exist.
- *   Kit `hands-a/b/c` are near-identical correct-pose crops — not usable as three options.
+ * - Hand position: three whole-card PNGs (`m08-hand-*`); draft pending expert review.
  * - Zone: `chest-closeup`. Rhythm: `hands-a` (chest + rescuer hands) + press pulse.
  * - Do not use M07 abdominal-thrust hand packs here.
  *
@@ -18,10 +17,10 @@ import type { Scenario } from '../../engine/types'
  */
 export const cprCompressionsScenario: Scenario = {
   id: 'cpr-compressions',
-  version: '0.2.1-draft',
-  contentVersion: '0.2.1-draft',
+  version: '0.2.2-draft',
+  contentVersion: '0.2.2-draft',
   scoringVersion: '0.2.0-draft',
-  assetKitVersion: 'library@0.2.0+m08-kit-graphics',
+  assetKitVersion: 'library@0.2.0+m08-hand-cards',
   localeDefault: 'uk',
   kind: 'combined',
   titleKey: 'cpr.title',
@@ -50,8 +49,7 @@ export const cprCompressionsScenario: Scenario = {
   steps: [
     {
       id: 'hand-position',
-      // Text cards: kit hands-a/b/c do not differ enough to teach three placements.
-      mechanic: 'choice-select',
+      mechanic: 'image-select',
       titleKey: 'cpr.hands.title',
       instructionKey: 'cpr.hands.instruction',
       hintKey: 'cpr.hands.hint',
@@ -59,17 +57,18 @@ export const cprCompressionsScenario: Scenario = {
       options: [
         {
           id: 'correct',
+          assetId: 'm08-hand-correct',
           labelKey: 'cpr.hands.opt.correct',
         },
         {
           id: 'flat',
+          assetId: 'm08-hand-ribs',
           labelKey: 'cpr.hands.opt.flat',
-          wrongExplainKey: 'cpr.hands.why.flat',
         },
         {
           id: 'abdomen',
+          assetId: 'm08-hand-low',
           labelKey: 'cpr.hands.opt.abdomen',
-          wrongExplainKey: 'cpr.hands.why.abdomen',
         },
       ],
       correctOptionId: 'correct',
