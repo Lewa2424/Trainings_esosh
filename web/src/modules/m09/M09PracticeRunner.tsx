@@ -30,6 +30,8 @@ interface ChoiceOpt {
   id: string
   assetId: string
   labelKey: string
+  /** Train-mode explanation when this incorrect option is chosen */
+  wrongExplainKey?: string
 }
 
 /** Meaningful wrong option instead of mask case — face-forward, no head tilt. */
@@ -43,11 +45,13 @@ const AIRWAY_OPTS: ChoiceOpt[] = [
     id: 'neutral',
     assetId: 'airway-head-profile',
     labelKey: 'm09.airway.opt.neutral',
+    wrongExplainKey: 'm09.airway.why.neutral',
   },
   {
     id: 'face-forward',
     assetId: 'head-front-closed',
     labelKey: 'm09.airway.opt.faceForward',
+    wrongExplainKey: 'm09.airway.why.faceForward',
   },
 ]
 
@@ -61,6 +65,7 @@ const SEAL_OPTS: ChoiceOpt[] = [
     id: 'hands-only',
     assetId: 'airway-head-hands',
     labelKey: 'm09.seal.opt.hands',
+    wrongExplainKey: 'm09.seal.why.hands',
   },
 ]
 
@@ -417,6 +422,11 @@ export function M09PracticeRunner({
                 />
               </span>
               <span className="m09-equip-card__name">{t(o.labelKey)}</span>
+              {showMark && o.id !== correctId && o.wrongExplainKey ? (
+                <span className="m09-equip-card__why">
+                  {t(o.wrongExplainKey)}
+                </span>
+              ) : null}
             </button>
           )
         })}
