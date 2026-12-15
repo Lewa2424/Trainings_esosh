@@ -544,6 +544,7 @@ export function M11PracticeRunner({
 
             {phase !== 'briefing' && phase !== 'result' ? (
               <>
+                <div className="m11-stage">
                 <div
                   className="m11-scene"
                   ref={frameRef}
@@ -602,6 +603,7 @@ export function M11PracticeRunner({
                     })}
                 </div>
                 <p className="m11-scene-caption">{t(`m11.scene.${sceneKey(sceneAsset)}`)}</p>
+                </div>
 
                 {isImageStep(phase) ? (
                   <div className="m11-equip-row">

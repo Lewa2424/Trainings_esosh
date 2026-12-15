@@ -76,10 +76,21 @@
   color: var(--m11-bad);
 }
 
+.m11-stage {
+  align-self: center;
+  width: fit-content;
+  max-width: 100%;
+  padding: 12px 16px;
+  background: #fff;
+  border: 1px solid var(--m11-line);
+  border-radius: 10px;
+  box-sizing: border-box;
+}
+
 /* Scene frame == image aspect; sources are very wide (~250×60–84) — cap 2× */
 .m11-scene {
   position: relative;
-  width: min(100%, calc(var(--m11-scene-h, 168px) * var(--m11-ar-w, 249) / var(--m11-ar-h, 60)));
+  width: calc(var(--m11-scene-h, 168px) * var(--m11-ar-w, 249) / var(--m11-ar-h, 60));
   max-width: 100%;
   aspect-ratio: var(--m11-ar-w, 249) / var(--m11-ar-h, 60);
   margin: 0 auto;
@@ -170,7 +181,7 @@
   height: 88px;
   display: grid;
   place-items: center;
-  background: #eef2f7;
+  background: #fff;
   border-radius: 8px;
   overflow: hidden;
 }
@@ -276,17 +287,24 @@
   color: var(--m11-bad);
 }
 
+/* Recovery frames are opaque RGB on ~#fafafa–#fff: container must be white, sized to the image */
 .m11 .info-hero {
+  justify-self: center;
+  align-self: start;
+  width: fit-content;
+  max-width: 100%;
   margin: 0;
-  text-align: center;
+  padding: 16px 20px;
+  background: #fff;
+  box-sizing: border-box;
 }
 
 .m11 .info-hero img {
-  max-height: min(32vh, 280px);
-  width: auto;
+  width: 486px;
   max-width: 100%;
+  height: auto;
+  max-height: none;
   object-fit: contain;
-  display: inline-block;
 }
 
 @media (max-width: 900px) {
