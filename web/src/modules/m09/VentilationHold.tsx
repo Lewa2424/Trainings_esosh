@@ -24,6 +24,8 @@ export interface VentilationHoldProps {
   maxAttempts: number
   onBreath: (record: BreathAttemptRecord) => void
   onNeedCorrection?: () => void
+  /** Live attempt counter for sidebar. */
+  onLiveStats?: (stats: { attempt: number; maxAttempts: number }) => void
 }
 
 export function VentilationHold({
@@ -35,6 +37,7 @@ export function VentilationHold({
   maxAttempts,
   onBreath,
   onNeedCorrection,
+  onLiveStats,
 }: VentilationHoldProps) {
   const [holding, setHolding] = useState(false)
   const [progress, setProgress] = useState(0)
@@ -49,8 +52,10 @@ export function VentilationHold({
   const rafRef = useRef<number | null>(null)
   const onBreathRef = useRef(onBreath)
   const onNeedCorrectionRef = useRef(onNeedCorrection)
+  const onLiveStatsRef = useRef(onLiveStats)
   onBreathRef.current = onBreath
   onNeedCorrectionRef.current = onNeedCorrection
+  onLiveStatsRef.current = onLiveStats
 
   useEffect(() => {
     activeRef.current = false
@@ -61,7 +66,11 @@ export function VentilationHold({
     setStatusKey(null)
     setStatusTone(null)
     if (rafRef.current != null) cancelAnimationFrame(rafRef.current)
-  }, [resetToken, attemptIndex])
+    onLiveStatsRef.current?.({
+      attempt: Math.min(attemptIndex + 1, maxAttempts),
+      maxAttempts,
+    })
+  }, [resetToken, attemptIndex, maxAttempts])
 
   useEffect(() => {
     return () => {
@@ -90,10 +99,6 @@ export function VentilationHold({
         if (outcome === 'too-long') {
           setStatusKey('m09.vent.feedback.long')
           setStatusTone('warn')
-        } else if (outcome === 'too-short') {
-          // rose but short window shouldn't happen with current thresholds
-          setStatusKey('m09.vent.feedback.ok')
-          setStatusTone('ok')
         } else {
           setStatusKey('m09.vent.feedback.ok')
           setStatusTone('ok')
@@ -120,8 +125,10 @@ export function VentilationHold({
     heldRef.current = ts - startRef.current
     const p = Math.min(1.35, heldRef.current / BREATH_TARGET_MS)
     setProgress(p)
-    // Soft visual cue once past min rise while still holding
-    if (heldRef.current >= BREATH_MIN_RISE_MS && heldRef.current < BREATH_MAX_GOOD_MS + 200) {
+    if (
+      heldRef.current >= BREATH_MIN_RISE_MS &&
+      heldRef.current < BREATH_MAX_GOOD_MS + 200
+    ) {
       setRising(true)
     }
     rafRef.current = requestAnimationFrame(tick)
@@ -158,18 +165,12 @@ export function VentilationHold({
   return (
     <div className="m09-vent">
       <div className="m09-vent__stage">
-        <div className="m09-vent__mask-badge">
-          <img src={resolveAssetSrc('cpr-pocket-mask')} alt="" />
-          <span>{t('m09.vent.maskLabel')}</span>
-        </div>
-        <div className="m09-vent__chest-wrap">
-          <img
-            className={`m09-vent__chest${rising ? ' is-rising' : ''}`}
-            src={resolveAssetSrc('chest-closeup')}
-            alt=""
-            draggable={false}
-          />
-        </div>
+        <img
+          className={`m09-vent__scene${rising ? ' is-rising' : ''}`}
+          src={resolveAssetSrc('airway-mask-hands')}
+          alt=""
+          draggable={false}
+        />
       </div>
 
       <button
@@ -197,10 +198,6 @@ export function VentilationHold({
         <p className="m09-hint">{t('m09.vent.hintExam')}</p>
       )}
       <p className="m09-note">{t('m09.vent.honesty')}</p>
-      <p className="m09-hint">
-        {t('m09.vent.attempt')}: {Math.min(attemptIndex + 1, maxAttempts)}/
-        {maxAttempts}
-      </p>
     </div>
   )
 }

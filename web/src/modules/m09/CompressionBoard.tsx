@@ -32,6 +32,12 @@ export interface CompressionBoardProps {
   resetToken: number
   onEvent: (event: CompressionSessionEvent) => void
   onComplete: (passed: boolean, metrics: CompressionSessionMetrics) => void
+  /** Live counters for sidebar HUD (avoid duplicating meters in the scene). */
+  onLiveStats?: (stats: {
+    presses: number
+    target: number
+    bpm: number | null
+  }) => void
 }
 
 function toM09Metrics(
@@ -56,21 +62,29 @@ export function CompressionBoard({
   resetToken,
   onEvent,
   onComplete,
+  onLiveStats,
 }: CompressionBoardProps) {
   const pauseCountRef = useRef(0)
   const onEventRef = useRef(onEvent)
   const onCompleteRef = useRef(onComplete)
+  const onLiveStatsRef = useRef(onLiveStats)
   onEventRef.current = onEvent
   onCompleteRef.current = onComplete
+  onLiveStatsRef.current = onLiveStats
 
   useEffect(() => {
     pauseCountRef.current = 0
     onEventRef.current({ type: 'reset' })
+    onLiveStatsRef.current?.({
+      presses: 0,
+      target: targetPressCount,
+      bpm: null,
+    })
   }, [resetToken, targetPressCount])
 
   const config = useMemo(
     () => ({
-      sceneAssetId: 'chest-closeup',
+      sceneAssetId: 'hands-a',
       requireRegionId: 'sternum-lower',
       regions: [REGION],
       targetPressCount,
@@ -91,6 +105,11 @@ export function CompressionBoard({
     if (event.type === 'reset') {
       pauseCountRef.current = 0
       onEventRef.current({ type: 'reset' })
+      onLiveStatsRef.current?.({
+        presses: 0,
+        target: targetPressCount,
+        bpm: null,
+      })
       return
     }
     if (event.type === 'pause') {
@@ -99,6 +118,11 @@ export function CompressionBoard({
       return
     }
     if (event.type === 'press') {
+      onLiveStatsRef.current?.({
+        presses: event.count,
+        target: targetPressCount,
+        bpm: event.bpm,
+      })
       onEventRef.current({
         type: 'press',
         ok: event.ok,
@@ -118,14 +142,20 @@ export function CompressionBoard({
   if (disabled) {
     return (
       <div className="m09-comp">
-        <p className="m09-hint">{t('m09.comp.controlHint')}</p>
+        {trainMode ? (
+          <p className="m09-hint">{t('m09.comp.controlHint')}</p>
+        ) : null}
       </div>
     )
   }
 
   return (
     <div className="m09-comp">
-      <p className="m09-hint">{t('m09.comp.controlHint')}</p>
+      {trainMode ? (
+        <p className="m09-hint">{t('m09.comp.controlHint')}</p>
+      ) : (
+        <p className="m09-hint">{t('m09.comp.examMeters')}</p>
+      )}
       <CompressionRhythm
         key={resetToken}
         config={config}

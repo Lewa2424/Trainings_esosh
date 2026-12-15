@@ -60,3 +60,14 @@ export interface M09AttemptMetrics {
   longPauseCount: number
   measuredOnly: string[]
 }
+
+/** Live HUD mirrored into the practice sidebar. */
+export interface M09Hud {
+  phaseLabel: string
+  cycleLabel?: string
+  compressions?: string
+  breaths?: string
+  rate?: string
+  status?: string | null
+  statusTone?: 'ok' | 'warn' | 'bad' | null
+}

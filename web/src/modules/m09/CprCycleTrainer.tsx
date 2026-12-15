@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { t } from '../../content/i18n'
 import { CompressionBoard } from './CompressionBoard'
 import { VentilationHold } from './VentilationHold'
@@ -16,6 +16,7 @@ import type {
   BreathAttemptRecord,
   CompressionSessionMetrics,
   CyclePhaseMetrics,
+  M09Hud,
   M09Path,
 } from './types'
 
@@ -37,12 +38,14 @@ export interface CprCycleTrainerProps {
     longPauseCount: number
     criticalError: boolean
   }) => void
+  onHudChange?: (hud: M09Hud) => void
 }
 
 export function CprCycleTrainer({
   path,
   trainMode,
   onFinished,
+  onHudChange,
 }: CprCycleTrainerProps) {
   const [phase, setPhase] = useState<Phase>(
     path === 'continuous' ? 'continuous' : 'compress',
@@ -54,6 +57,9 @@ export function CprCycleTrainer({
   const [statusTone, setStatusTone] = useState<'ok' | 'warn' | 'bad' | null>(
     null,
   )
+  const [livePresses, setLivePresses] = useState('0')
+  const [liveRate, setLiveRate] = useState<string | undefined>()
+  const [liveBreaths, setLiveBreaths] = useState<string | undefined>()
 
   const phasesRef = useRef<CyclePhaseMetrics[]>([])
   const currentCompressRef = useRef<CompressionSessionMetrics | null>(null)
@@ -64,6 +70,7 @@ export function CprCycleTrainer({
   const resumedFailRef = useRef(false)
   const continuousRef = useRef<CompressionSessionMetrics | null>(null)
   const finishedRef = useRef(false)
+  const roseInCycleRef = useRef(0)
 
   const showRate = trainMode
 
@@ -75,12 +82,43 @@ export function CprCycleTrainer({
     return t('m09.cycle.phase.done')
   }, [path, phase])
 
+  useEffect(() => {
+    onHudChange?.({
+      phaseLabel,
+      cycleLabel:
+        path !== 'continuous'
+          ? `${Math.min(cycleIndex + 1, TARGET_CYCLES)}/${TARGET_CYCLES}`
+          : undefined,
+      compressions:
+        phase === 'compress' || phase === 'continuous' ? livePresses : undefined,
+      breaths:
+        phase === 'ventilate' || phase === 'correct' ? liveBreaths : undefined,
+      rate: showRate ? liveRate : undefined,
+      status,
+      statusTone,
+    })
+  }, [
+    onHudChange,
+    phaseLabel,
+    path,
+    cycleIndex,
+    phase,
+    livePresses,
+    liveBreaths,
+    liveRate,
+    showRate,
+    status,
+    statusTone,
+  ])
+
   function resetBreathSlot() {
     setBreathAttempt(0)
     breathsRef.current = []
     ineffectiveRef.current = 0
     resumedFailRef.current = false
+    roseInCycleRef.current = 0
     ventStartRef.current = performance.now()
+    setLiveBreaths(`0/${BREATHS_PER_CYCLE}`)
     setResetToken((n) => n + 1)
   }
 
@@ -91,9 +129,7 @@ export function CprCycleTrainer({
     onFinished({
       passed,
       cyclesCompleted:
-        path === 'continuous'
-          ? TARGET_CYCLES
-          : phasesRef.current.length,
+        path === 'continuous' ? TARGET_CYCLES : phasesRef.current.length,
       cyclePhases: phasesRef.current,
       continuous: continuousRef.current ?? undefined,
       longPauseCount: longPauseRef.current,
@@ -121,7 +157,6 @@ export function CprCycleTrainer({
           COMPRESSIONS_PER_CYCLE,
           !trainMode,
         )
-        // Train: long pause is measured + warned, not an automatic fail.
         const pauseOk =
           trainMode || !ventilationPauseExceeded(p.ventilationPauseMs)
         const breathOk =
@@ -142,6 +177,8 @@ export function CprCycleTrainer({
     setPhase('compress')
     setStatus(t('m09.cycle.resumeCompress'))
     setStatusTone('ok')
+    setLivePresses(`0/${COMPRESSIONS_PER_CYCLE}`)
+    setLiveRate(undefined)
     setResetToken((n) => n + 1)
   }
 
@@ -188,7 +225,6 @@ export function CprCycleTrainer({
             goodIntervals: 0,
             pauseCount: 0,
           } satisfies CompressionSessionMetrics)
-        // Immediate resume path — commit cycle and go next compressions
         window.setTimeout(() => {
           commitCycleAndContinue({
             compress,
@@ -196,7 +232,7 @@ export function CprCycleTrainer({
             pauseMs,
             resumedAfterFailedBreaths: true,
           })
-        }, trainMode ? 700 : 400)
+        }, trainMode ? 450 : 200)
         return
       }
       setPhase('correct')
@@ -205,6 +241,8 @@ export function CprCycleTrainer({
       return
     }
 
+    roseInCycleRef.current += 1
+    setLiveBreaths(`${roseInCycleRef.current}/${BREATHS_PER_CYCLE}`)
     const effectiveCount = breathsRef.current.filter((b) => b.rose).length
     if (effectiveCount >= BREATHS_PER_CYCLE) {
       const pauseMs = performance.now() - ventStartRef.current
@@ -221,7 +259,7 @@ export function CprCycleTrainer({
           pauseMs,
           resumedAfterFailedBreaths: false,
         })
-      }, trainMode ? 500 : 250)
+      }, trainMode ? 350 : 150)
       return
     }
 
@@ -254,26 +292,11 @@ export function CprCycleTrainer({
     }
   }
 
+  const targetPresses =
+    path === 'continuous' ? CONTINUOUS_TARGET_PRESSES : COMPRESSIONS_PER_CYCLE
+
   return (
     <div className="m09-cycle">
-      <div className="m09-phase-bar" role="status">
-        <span className="m09-phase-bar__ratio">
-          {path === 'continuous' ? t('m09.cycle.ratio.continuous') : '30 : 2'}
-        </span>
-        <span className="m09-phase-bar__meta">
-          {phaseLabel}
-          {path !== 'continuous'
-            ? ` · ${t('m09.cycle.progress')}: ${Math.min(cycleIndex + 1, TARGET_CYCLES)}/${TARGET_CYCLES}`
-            : null}
-        </span>
-        {phase === 'ventilate' || phase === 'correct' ? (
-          <span className="m09-phase-bar__meta">
-            {t('m09.cycle.pauseBudget')}: ≤{Math.round(VENTILATION_PAUSE_BUDGET_MS / 1000)}{' '}
-            {t('m09.cycle.sec')}
-          </span>
-        ) : null}
-      </div>
-
       <p className="m09-instruction">
         {path === 'continuous'
           ? t('m09.cycle.instruction.continuous')
@@ -286,19 +309,9 @@ export function CprCycleTrainer({
                 : t('m09.cycle.instruction.done')}
       </p>
 
-      {status ? (
-        <p className={`m09-status${statusTone ? ` is-${statusTone}` : ''}`}>
-          {status}
-        </p>
-      ) : null}
-
       {(phase === 'compress' || phase === 'continuous') && (
         <CompressionBoard
-          targetPressCount={
-            path === 'continuous'
-              ? CONTINUOUS_TARGET_PRESSES
-              : COMPRESSIONS_PER_CYCLE
-          }
+          targetPressCount={targetPresses}
           trainMode={trainMode}
           showRateFeedback={showRate}
           resetToken={resetToken}
@@ -306,6 +319,14 @@ export function CprCycleTrainer({
             /* metrics aggregated on complete */
           }}
           onComplete={onCompressComplete}
+          onLiveStats={({ presses, target, bpm }) => {
+            setLivePresses(`${presses}/${target}`)
+            setLiveRate(
+              bpm != null && Number.isFinite(bpm)
+                ? `${Math.round(bpm)}/хв`
+                : undefined,
+            )
+          }}
         />
       )}
 
@@ -317,6 +338,9 @@ export function CprCycleTrainer({
           attemptIndex={breathAttempt}
           maxAttempts={BREATHS_PER_CYCLE}
           onBreath={onBreath}
+          onLiveStats={({ attempt, maxAttempts }) => {
+            setLiveBreaths(`${Math.min(attempt, maxAttempts)}/${maxAttempts}`)
+          }}
         />
       )}
 
@@ -342,6 +366,13 @@ export function CprCycleTrainer({
             {t('action.reset')}
           </button>
         </div>
+      ) : null}
+
+      {(phase === 'ventilate' || phase === 'correct') && trainMode ? (
+        <p className="m09-note">
+          {t('m09.cycle.pauseBudget')}: ≤
+          {Math.round(VENTILATION_PAUSE_BUDGET_MS / 1000)} {t('m09.cycle.sec')}
+        </p>
       ) : null}
     </div>
   )

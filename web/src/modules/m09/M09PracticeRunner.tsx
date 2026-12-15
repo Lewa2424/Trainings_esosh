@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { resolveAssetSrc } from '../../assets/characterKit'
 import { t } from '../../content/i18n'
 import { buildAttemptResult } from '../../engine/scoring'
@@ -13,15 +13,16 @@ import { toExternalAttemptPayload } from '../../runtime/exportTypes'
 import { CprCycleTrainer } from './CprCycleTrainer'
 import { VentilationHold } from './VentilationHold'
 import { BREATHS_PER_CYCLE } from './cycleLogic'
-import type { BreathAttemptRecord, M09Path } from './types'
+import type { BreathAttemptRecord, M09Hud, M09Path } from './types'
 import './m09.css'
 
 type PracticePhase =
   | 'briefing'
+  | 'path'
   | 'airway'
   | 'seal'
-  | 'path'
   | 'breath-practice'
+  | 'cycle-intro'
   | 'cycle'
   | 'result'
 
@@ -31,6 +32,7 @@ interface ChoiceOpt {
   labelKey: string
 }
 
+/** Meaningful wrong option instead of mask case — face-forward, no head tilt. */
 const AIRWAY_OPTS: ChoiceOpt[] = [
   {
     id: 'tilt',
@@ -43,9 +45,9 @@ const AIRWAY_OPTS: ChoiceOpt[] = [
     labelKey: 'm09.airway.opt.neutral',
   },
   {
-    id: 'case',
-    assetId: 'mask-case-reference',
-    labelKey: 'm09.airway.opt.case',
+    id: 'face-forward',
+    assetId: 'head-front-closed',
+    labelKey: 'm09.airway.opt.faceForward',
   },
 ]
 
@@ -119,6 +121,27 @@ export interface M09PracticeRunnerProps {
   hasNextModule?: boolean
 }
 
+function phaseTitle(phase: PracticePhase): string {
+  switch (phase) {
+    case 'briefing':
+      return t('scene.briefing')
+    case 'path':
+      return t('m09.path.title')
+    case 'airway':
+      return t('m09.airway.title')
+    case 'seal':
+      return t('m09.seal.title')
+    case 'breath-practice':
+      return t('m09.vent.practiceTitle')
+    case 'cycle-intro':
+      return t('m09.cycle.introTitle')
+    case 'cycle':
+      return t('m09.cycle.title')
+    case 'result':
+      return t('scene.complete')
+  }
+}
+
 export function M09PracticeRunner({
   scenario,
   moduleLabel,
@@ -143,6 +166,7 @@ export function M09PracticeRunner({
   const [breathPracticeCount, setBreathPracticeCount] = useState(0)
   const [breathReset, setBreathReset] = useState(0)
   const [result, setResult] = useState<AttemptResult | null>(null)
+  const [cycleHud, setCycleHud] = useState<M09Hud | null>(null)
   const prepRef = useRef({
     airwayOk: false,
     sealOk: false,
@@ -151,6 +175,10 @@ export function M09PracticeRunner({
   const stepBagRef = useRef<StepResult[]>([])
 
   const trainMode = mode === 'train'
+
+  const onHudChange = useCallback((hud: M09Hud) => {
+    setCycleHud(hud)
+  }, [])
 
   function pushStep(step: StepResult) {
     const rest = stepBagRef.current.filter((s) => s.stepId !== step.stepId)
@@ -170,7 +198,8 @@ export function M09PracticeRunner({
     setPath(null)
     setBreathPracticeCount(0)
     setResult(null)
-    setPhase('airway')
+    setCycleHud(null)
+    setPhase('path')
   }
 
   function pickOption(
@@ -227,24 +256,55 @@ export function M09PracticeRunner({
       metrics: { path: p },
     })
     if (p === 'continuous') {
-      // Skip breath practice — continuous compressions branch
+      // Skip airway / mask / breath practice — not an error
+      prepRef.current.airwayOk = true
+      prepRef.current.sealOk = true
       prepRef.current.breathPracticeOk = true
+      pushStep({
+        stepId: 'airway',
+        passed: true,
+        criticalError: false,
+        metrics: { skipped: true, reason: 'continuous' },
+      })
+      pushStep({
+        stepId: 'seal',
+        passed: true,
+        criticalError: false,
+        metrics: { skipped: true, reason: 'continuous' },
+      })
       pushStep({
         stepId: 'breath-practice',
         passed: true,
         criticalError: false,
         metrics: { skipped: true, reason: 'continuous' },
       })
-      setPhase('cycle')
+      setPhase('cycle-intro')
       return
     }
-    setPhase('breath-practice')
+    setPhase('airway')
+  }
+
+  function afterSeal() {
+    if (trainMode) {
+      setPhase('breath-practice')
+      return
+    }
+    prepRef.current.breathPracticeOk = true
+    pushStep({
+      stepId: 'breath-practice',
+      passed: true,
+      criticalError: false,
+      metrics: { skipped: true, reason: 'exam' },
+    })
+    setPhase('cycle-intro')
   }
 
   function onPracticeBreath(record: BreathAttemptRecord) {
     if (!record.rose) {
       setFeedback(
-        trainMode ? t('m09.vent.feedback.noRise') : t('m09.vent.feedback.noRiseExam'),
+        trainMode
+          ? t('m09.vent.feedback.noRise')
+          : t('m09.vent.feedback.noRiseExam'),
       )
       setBreathReset((n) => n + 1)
       return
@@ -262,7 +322,7 @@ export function M09PracticeRunner({
       })
       window.setTimeout(() => {
         setFeedback(null)
-        setPhase('cycle')
+        setPhase('cycle-intro')
       }, 400)
       return
     }
@@ -277,8 +337,11 @@ export function M09PracticeRunner({
     longPauseCount: number
     criticalError: boolean
   }) {
+    const needsPrep = path === 'cycle-30-2'
     const prepFailed =
-      (!prepRef.current.airwayOk || !prepRef.current.sealOk) && mode === 'exam'
+      needsPrep &&
+      (!prepRef.current.airwayOk || !prepRef.current.sealOk) &&
+      mode === 'exam'
     pushStep({
       stepId: 'cpr-cycle',
       passed: payload.passed && !prepFailed,
@@ -310,6 +373,7 @@ export function M09PracticeRunner({
       locale: scenario.localeDefault,
     })
     setResult(attempt)
+    setCycleHud(null)
     setPhase('result')
     onComplete?.(attempt)
   }
@@ -329,12 +393,20 @@ export function M09PracticeRunner({
               key={o.id}
               type="button"
               className={`m09-equip-card${isSel ? ' is-selected' : ''}${
-                showMark ? (o.id === correctId ? ' is-correct' : ' is-wrong') : ''
+                showMark
+                  ? o.id === correctId
+                    ? ' is-correct'
+                    : ' is-wrong'
+                  : ''
               }`}
               onClick={() => onPick(o.id)}
             >
               <span className="m09-equip-card__thumb">
-                <img src={resolveAssetSrc(o.assetId)} alt="" draggable={false} />
+                <img
+                  src={resolveAssetSrc(o.assetId)}
+                  alt=""
+                  draggable={false}
+                />
               </span>
               <span className="m09-equip-card__name">{t(o.labelKey)}</span>
             </button>
@@ -343,6 +415,34 @@ export function M09PracticeRunner({
       </div>
     )
   }
+
+  const sideTask =
+    phase === 'briefing'
+      ? t('m09.brief.note')
+      : phase === 'path'
+        ? t('m09.path.instruction')
+        : phase === 'airway'
+          ? t('m09.airway.instruction')
+          : phase === 'seal'
+            ? t('m09.seal.instruction')
+            : phase === 'breath-practice'
+              ? t('m09.vent.practiceInstruction')
+              : phase === 'cycle-intro'
+                ? t('m09.cycle.introTitle')
+                : phase === 'cycle' && cycleHud
+                  ? cycleHud.phaseLabel
+                  : phase === 'result'
+                    ? t('scene.complete')
+                    : ''
+
+  const sideHint =
+    trainMode && phase === 'airway'
+      ? t('m09.airway.hint')
+      : trainMode && phase === 'seal'
+        ? t('m09.seal.hint')
+        : trainMode && phase === 'path'
+          ? t('m09.path.hint')
+          : null
 
   return (
     <main className="trainer m09">
@@ -368,44 +468,11 @@ export function M09PracticeRunner({
 
       <div className="trainer__layout">
         <section className="panel scene-panel">
-          <div className="scene-panel__head">
-            {phase === 'briefing'
-              ? t('scene.briefing')
-              : phase === 'result'
-                ? t('scene.complete')
-                : phase === 'airway'
-                  ? t('m09.airway.title')
-                  : phase === 'seal'
-                    ? t('m09.seal.title')
-                    : phase === 'path'
-                      ? t('m09.path.title')
-                      : phase === 'breath-practice'
-                        ? t('m09.vent.practiceTitle')
-                        : t('m09.cycle.title')}
-          </div>
+          <div className="scene-panel__head">{phaseTitle(phase)}</div>
 
           {phase === 'briefing' ? (
             <div className="scene-idle">
-              <p className="m09-instruction">{t(scenario.disclaimerKey)}</p>
               <p className="m09-note">{t('m09.brief.note')}</p>
-              <div className="mode-toggle" role="group" aria-label={t('mode.train')}>
-                <button
-                  type="button"
-                  className={mode === 'train' ? 'active' : ''}
-                  aria-pressed={mode === 'train'}
-                  onClick={() => setMode('train')}
-                >
-                  {t('mode.train')}
-                </button>
-                <button
-                  type="button"
-                  className={mode === 'exam' ? 'active' : ''}
-                  aria-pressed={mode === 'exam'}
-                  onClick={() => setMode('exam')}
-                >
-                  {t('mode.exam')}
-                </button>
-              </div>
               <div className="m09-actions">
                 <button
                   type="button"
@@ -418,40 +485,8 @@ export function M09PracticeRunner({
             </div>
           ) : null}
 
-          {phase === 'airway' ? (
-            <>
-              <p className="m09-instruction">{t('m09.airway.instruction')}</p>
-              {trainMode ? (
-                <p className="m09-hint">{t('m09.airway.hint')}</p>
-              ) : null}
-              {renderChoices(
-                AIRWAY_OPTS,
-                'tilt',
-                pickOption('tilt', 'airway', true, 'seal'),
-              )}
-            </>
-          ) : null}
-
-          {phase === 'seal' ? (
-            <>
-              <p className="m09-instruction">{t('m09.seal.instruction')}</p>
-              {trainMode ? (
-                <p className="m09-hint">{t('m09.seal.hint')}</p>
-              ) : null}
-              {renderChoices(
-                SEAL_OPTS,
-                'sealed',
-                pickOption('sealed', 'seal', true, 'path'),
-              )}
-            </>
-          ) : null}
-
           {phase === 'path' ? (
             <>
-              <p className="m09-instruction">{t('m09.path.instruction')}</p>
-              {trainMode ? (
-                <p className="m09-hint">{t('m09.path.hint')}</p>
-              ) : null}
               <div className="m09-path-list">
                 <button
                   type="button"
@@ -474,10 +509,57 @@ export function M09PracticeRunner({
             </>
           ) : null}
 
+          {phase === 'airway' ? (
+            renderChoices(
+              AIRWAY_OPTS,
+              'tilt',
+              pickOption('tilt', 'airway', true, 'seal'),
+            )
+          ) : null}
+
+          {phase === 'seal'
+            ? renderChoices(SEAL_OPTS, 'sealed', (id) => {
+                const ok = id === 'sealed'
+                setSelected(id)
+                if (ok) {
+                  prepRef.current.sealOk = true
+                  pushStep({
+                    stepId: 'seal',
+                    passed: true,
+                    criticalError: false,
+                    metrics: { optionId: id },
+                  })
+                  setFeedback(trainMode ? t('m09.prep.ok') : null)
+                  window.setTimeout(() => {
+                    setSelected(null)
+                    setFeedback(null)
+                    afterSeal()
+                  }, trainMode ? 450 : 200)
+                  return
+                }
+                if (trainMode) {
+                  setFeedback(t('m09.prep.wrong'))
+                  return
+                }
+                pushStep({
+                  stepId: 'seal',
+                  passed: false,
+                  criticalError: true,
+                  metrics: { optionId: id },
+                })
+                setFeedback(t('m09.prep.wrongExam'))
+                window.setTimeout(() => {
+                  setSelected(null)
+                  setFeedback(null)
+                  afterSeal()
+                }, 350)
+              })
+            : null}
+
           {phase === 'breath-practice' ? (
             <>
-              <p className="m09-instruction">
-                {t('m09.vent.practiceInstruction')}
+              <p className="m09-practice-banner">
+                {t('m09.vent.practiceBanner')}
               </p>
               <VentilationHold
                 trainMode={trainMode}
@@ -489,11 +571,35 @@ export function M09PracticeRunner({
             </>
           ) : null}
 
+          {phase === 'cycle-intro' ? (
+            <div className="scene-idle">
+              <p className="m09-instruction">
+                {path === 'continuous'
+                  ? t('m09.cycle.introContinuous')
+                  : t('m09.cycle.introBody')}
+              </p>
+              <p className="m09-note">{t('m09.cycle.introNote')}</p>
+              <div className="m09-actions">
+                <button
+                  type="button"
+                  className="btn btn--primary"
+                  onClick={() => {
+                    setCycleHud(null)
+                    setPhase('cycle')
+                  }}
+                >
+                  {t('m09.cycle.introCta')}
+                </button>
+              </div>
+            </div>
+          ) : null}
+
           {phase === 'cycle' && path ? (
             <CprCycleTrainer
               path={path}
               trainMode={trainMode}
               onFinished={onCycleFinished}
+              onHudChange={onHudChange}
             />
           ) : null}
 
@@ -508,8 +614,24 @@ export function M09PracticeRunner({
                     ? t('m09.result.examFail')
                     : t('m09.result.trainFail')}
               </p>
+              <p className="m09-note">{t('m09.result.volumeNote')}</p>
               <ul className="completion-panel__steps">
                 {result.steps.map((s) => {
+                  if (
+                    path === 'continuous' &&
+                    (s.stepId === 'airway' ||
+                      s.stepId === 'seal' ||
+                      s.stepId === 'breath-practice')
+                  ) {
+                    return null
+                  }
+                  if (
+                    mode === 'exam' &&
+                    s.stepId === 'breath-practice' &&
+                    s.metrics?.skipped
+                  ) {
+                    return null
+                  }
                   const labelKey =
                     s.stepId === 'airway'
                       ? 'm09.step.airway'
@@ -580,7 +702,81 @@ export function M09PracticeRunner({
             </div>
           ) : null}
 
-          {feedback ? (
+        </section>
+
+        <aside className="panel side-panel">
+          <h2 className="side-panel__title">{t('panel.task')}</h2>
+
+          {phase === 'briefing' ? (
+            <div className="mode-toggle" role="group" aria-label={t('mode.train')}>
+              <button
+                type="button"
+                className={mode === 'train' ? 'active' : ''}
+                aria-pressed={mode === 'train'}
+                onClick={() => setMode('train')}
+              >
+                {t('mode.train')}
+              </button>
+              <button
+                type="button"
+                className={mode === 'exam' ? 'active' : ''}
+                aria-pressed={mode === 'exam'}
+                onClick={() => setMode('exam')}
+              >
+                {t('mode.exam')}
+              </button>
+            </div>
+          ) : null}
+
+          {phase !== 'briefing' && phase !== 'result' ? (
+            <p className="m09-side-step">
+              {t('metric.step')}: <strong>{phaseTitle(phase)}</strong>
+            </p>
+          ) : null}
+
+          {phase === 'cycle' && cycleHud?.cycleLabel ? (
+            <p className="m09-side-step">
+              {t('m09.cycle.progress')}: <strong>{cycleHud.cycleLabel}</strong>
+            </p>
+          ) : null}
+
+          <p className="m09-side-task">{sideTask}</p>
+          {sideHint ? <p className="m09-hint">{sideHint}</p> : null}
+
+          {phase === 'cycle' && cycleHud ? (
+            <dl className="m09-hud">
+              {cycleHud.compressions ? (
+                <>
+                  <dt>{t('m09.comp.count')}</dt>
+                  <dd>{cycleHud.compressions}</dd>
+                </>
+              ) : null}
+              {cycleHud.breaths ? (
+                <>
+                  <dt>{t('m09.vent.attempt')}</dt>
+                  <dd>{cycleHud.breaths}</dd>
+                </>
+              ) : null}
+              {cycleHud.rate ? (
+                <>
+                  <dt>{t('m09.comp.rate')}</dt>
+                  <dd>{cycleHud.rate}</dd>
+                </>
+              ) : null}
+            </dl>
+          ) : null}
+
+          {phase === 'cycle' && cycleHud?.status ? (
+            <p
+              className={`m09-status${
+                cycleHud.statusTone ? ` is-${cycleHud.statusTone}` : ''
+              }`}
+            >
+              {cycleHud.status}
+            </p>
+          ) : null}
+
+          {feedback && phase !== 'cycle' ? (
             <p
               className={`m09-status ${
                 feedback === t('m09.prep.ok') ||
@@ -592,13 +788,28 @@ export function M09PracticeRunner({
               {feedback}
             </p>
           ) : null}
-        </section>
 
-        <aside className="panel side-panel">
-          <p>{t(scenario.disclaimerKey)}</p>
           <p className="m09-note">{t('m09.side.adapter')}</p>
+
+          {phase !== 'briefing' && phase !== 'result' ? (
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                setPhase('briefing')
+                setResult(null)
+                setCycleHud(null)
+                setFeedback(null)
+                setSelected(null)
+              }}
+            >
+              {t('action.reset')}
+            </button>
+          ) : null}
         </aside>
       </div>
+
+      <footer className="trainer__footer">{t(scenario.disclaimerKey)}</footer>
     </main>
   )
 }

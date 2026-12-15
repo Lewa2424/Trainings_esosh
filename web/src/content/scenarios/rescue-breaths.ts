@@ -5,13 +5,18 @@ import type { Scenario } from '../../engine/types'
  * Practice UI lives in modules/m09 (local runner + compression adapter).
  * Medical status: draft. Steps listed for scoring labels / documentation —
  * interactive flow is orchestrated by M09ModuleRunner, not ScenarioRunner.
+ *
+ * Practice order (M09PracticeRunner):
+ * 1) path (30:2 | continuous) → 2) airway+seal only for 30:2 →
+ * 3) breath-practice train-only → 4) cycle intro → 5) cycle (30 then 2)×2
+ * Continuous skips airway/mask/breath prep (not an error).
  */
 export const rescueBreathsScenario: Scenario = {
   id: 'rescue-breaths-cpr-cycle',
-  version: '0.2.0-draft',
-  contentVersion: '0.2.0-draft',
-  scoringVersion: '0.2.0-draft',
-  assetKitVersion: 'library@0.2.0',
+  version: '0.3.0-draft',
+  contentVersion: '0.3.0-draft',
+  scoringVersion: '0.3.0-draft',
+  assetKitVersion: 'library@0.2.0+m09-flow-v03',
   localeDefault: 'uk',
   kind: 'combined',
   titleKey: 'm09.title',
@@ -34,16 +39,24 @@ export const rescueBreathsScenario: Scenario = {
     ],
   },
   ui: {
-    previewAssetIds: ['airway-mask-hands', 'cpr-pocket-mask', 'chest-closeup'],
+    previewAssetIds: ['airway-mask-hands'],
     showStepProgress: true,
     showRhythmMetrics: false,
   },
-  /**
-   * Documented practice phases (executed by M09PracticeRunner).
-   * Placeholder image-select keeps ScenarioStep typing without binding
-   * ScenarioRunner mechanics for the continuous cycle.
-   */
   steps: [
+    {
+      id: 'path',
+      mechanic: 'choice-select',
+      titleKey: 'm09.path.title',
+      instructionKey: 'm09.path.instruction',
+      criticalOnFail: false,
+      options: [
+        { id: 'cycle-30-2', labelKey: 'm09.path.opt.cycle' },
+        { id: 'continuous', labelKey: 'm09.path.opt.continuous' },
+      ],
+      // Both branches are valid; runner marks path as passed for either choice.
+      correctOptionId: 'cycle-30-2',
+    },
     {
       id: 'airway',
       mechanic: 'image-select',
@@ -58,9 +71,9 @@ export const rescueBreathsScenario: Scenario = {
           labelKey: 'm09.airway.opt.neutral',
         },
         {
-          id: 'case',
-          assetId: 'mask-case-reference',
-          labelKey: 'm09.airway.opt.case',
+          id: 'face-forward',
+          assetId: 'head-front-closed',
+          labelKey: 'm09.airway.opt.faceForward',
         },
       ],
       correctOptionId: 'tilt',
@@ -91,18 +104,6 @@ export const rescueBreathsScenario: Scenario = {
       correctOptionId: 'sealed',
     },
     {
-      id: 'path',
-      mechanic: 'choice-select',
-      titleKey: 'm09.path.title',
-      instructionKey: 'm09.path.instruction',
-      criticalOnFail: false,
-      options: [
-        { id: 'cycle-30-2', labelKey: 'm09.path.opt.cycle' },
-        { id: 'continuous', labelKey: 'm09.path.opt.continuous' },
-      ],
-      correctOptionId: 'cycle-30-2',
-    },
-    {
       id: 'breath-practice',
       mechanic: 'choice-select',
       titleKey: 'm09.vent.practiceTitle',
@@ -122,7 +123,7 @@ export const rescueBreathsScenario: Scenario = {
     },
   ],
   scoring: {
-    version: '0.2.0-draft',
+    version: '0.3.0-draft',
     awardId: 'badge-cpr-cycle',
     awardLabelKey: 'm09.result.award',
     passRequiresNoCritical: true,
