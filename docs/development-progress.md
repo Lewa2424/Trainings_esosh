@@ -16,7 +16,7 @@
 |---|---|---|---|
 | **01** | informational | **ready** | Прийнято + UI cleanup |
 | **02** | combined | **ready** | v0.3 переробка; QA `module-02-v03`; очікує приймання |
-| **03** | informational | **готовий до приймання** | v0.3 HTML телефон + діалог; QA `module-03-v03` |
+| **03** | informational | **готовий до приймання** | v0.3.1 телефон + структурована пам’ятка; QA `module-03-v03` |
 | **04** | interactive | **ready** | Зовнішня кровотеча |
 | **05** | interactive | **ready** | Турнікет |
 | **06** | interactive | **ready** | Тампонування |

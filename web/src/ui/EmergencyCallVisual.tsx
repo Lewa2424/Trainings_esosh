@@ -1,12 +1,22 @@
 import { t } from '../content/i18n'
 
+const MEMO_ITEMS = [
+  { titleKey: 'm03.memo.place.title', detailKey: 'm03.memo.place.detail', Icon: PinIcon },
+  { titleKey: 'm03.memo.event.title', detailKey: 'm03.memo.event.detail', Icon: AlertIcon },
+  { titleKey: 'm03.memo.victims.title', detailKey: 'm03.memo.victims.detail', Icon: PeopleIcon },
+  { titleKey: 'm03.memo.condition.title', detailKey: 'm03.memo.condition.detail', Icon: HeartIcon },
+  { titleKey: 'm03.memo.hazards.title', detailKey: 'm03.memo.hazards.detail', Icon: HazardIcon },
+  { titleKey: 'm03.memo.aid.title', detailKey: 'm03.memo.aid.detail', Icon: AidIcon },
+  { titleKey: 'm03.memo.contact.title', detailKey: 'm03.memo.contact.detail', Icon: PhoneIcon },
+] as const
+
 /** Static informational illustration for module 03 — no real telephony. */
 export function EmergencyCallVisual() {
   return (
     <div className="info-emergency">
       <div className="info-emergency__stage">
         <div className="info-emergency__row">
-          <div className="info-emergency__phone" aria-hidden={false}>
+          <div className="info-emergency__phone">
             <div className="info-emergency__bezel">
               <div className="info-emergency__notch" aria-hidden />
               <div className="info-emergency__screen">
@@ -48,74 +58,22 @@ export function EmergencyCallVisual() {
               {t('m03.memo.title')}
             </h2>
             <ul className="info-emergency__memo-list">
-              <li>
-                <PinIcon />
-                <span>{t('m03.memo.where')}</span>
-              </li>
-              <li>
-                <AlertIcon />
-                <span>{t('m03.memo.what')}</span>
-              </li>
-              <li>
-                <PeopleIcon />
-                <span>{t('m03.memo.count')}</span>
-              </li>
-              <li>
-                <HeartIcon />
-                <span>{t('m03.memo.state')}</span>
-              </li>
-              <li>
-                <HazardIcon />
-                <span>{t('m03.memo.hazards')}</span>
-              </li>
-              <li>
-                <PhoneIcon />
-                <span>{t('m03.memo.contact')}</span>
-              </li>
+              {MEMO_ITEMS.map(({ titleKey, detailKey, Icon }) => (
+                <li key={titleKey}>
+                  <Icon />
+                  <div className="info-emergency__memo-text">
+                    <strong>{t(titleKey)}</strong>
+                    <span>{t(detailKey)}</span>
+                  </div>
+                </li>
+              ))}
             </ul>
+            <p className="info-emergency__memo-warn">
+              <strong>{t('m03.memo.warn.lead')}</strong>{' '}
+              {t('m03.memo.warn.body')}
+            </p>
           </aside>
         </div>
-
-        <section
-          className="info-emergency__dialog"
-          aria-labelledby="m03-dialog-title"
-        >
-          <h2 id="m03-dialog-title" className="info-emergency__dialog-title">
-            {t('m03.dialog.title')}
-          </h2>
-          <ol className="info-emergency__dialog-list">
-            <li>
-              <span className="info-emergency__role">
-                {t('m03.dialog.role.dispatcher')}
-              </span>
-              <p>{t('m03.dialog.t1')}</p>
-            </li>
-            <li>
-              <span className="info-emergency__role info-emergency__role--caller">
-                {t('m03.dialog.role.caller')}
-              </span>
-              <p>{t('m03.dialog.t2')}</p>
-            </li>
-            <li>
-              <span className="info-emergency__role">
-                {t('m03.dialog.role.dispatcher')}
-              </span>
-              <p>{t('m03.dialog.t3')}</p>
-            </li>
-            <li>
-              <span className="info-emergency__role info-emergency__role--caller">
-                {t('m03.dialog.role.caller')}
-              </span>
-              <p>{t('m03.dialog.t4')}</p>
-            </li>
-            <li>
-              <span className="info-emergency__role">
-                {t('m03.dialog.role.dispatcher')}
-              </span>
-              <p>{t('m03.dialog.t5')}</p>
-            </li>
-          </ol>
-        </section>
 
         <p className="info-emergency__stay">
           <HeadsetIcon />
@@ -198,6 +156,7 @@ function HeartIcon() {
         strokeWidth="1.6"
         strokeLinejoin="round"
       />
+      <path d="M8.5 12.5h3l1 2 2-4 1.5 2H16" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }
@@ -206,13 +165,26 @@ function HazardIcon() {
   return (
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden>
       <path
-        d="M4 19h16L12 4 4 19Z"
+        d="M12 3 5 6v5c0 4.5 3 7.8 7 9 4-1.2 7-4.5 7-9V6l-7-3Z"
         stroke="currentColor"
         strokeWidth="1.6"
         strokeLinejoin="round"
       />
-      <path d="M12 10v4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-      <circle cx="12" cy="16.2" r="0.9" fill="currentColor" />
+      <path d="M12 9v4M12 15.5h.01" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function AidIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden>
+      <path
+        d="M12 19s-6.5-4.1-8.5-7.2C1.8 9.5 3 6.5 6 6c1.7-.3 3.2.5 4 1.7C10.8 6.5 12.3 5.7 14 6c3 .5 4.2 3.5 2.5 5.8C14.5 14.9 12 19 12 19Z"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <path d="M9.5 14.5c1 .8 2.2 1.3 2.5 1.3s1.5-.5 2.5-1.3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
     </svg>
   )
 }

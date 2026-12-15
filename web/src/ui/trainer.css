@@ -864,51 +864,33 @@ body {
   color: var(--teal-deep);
 }
 
-.info-emergency__dialog {
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 14px 16px;
-}
-
-.info-emergency__dialog-title {
-  margin: 0 0 12px;
-  font-family: var(--font-display);
-  font-size: 1.05rem;
-}
-
-.info-emergency__dialog-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.info-emergency__memo-text {
   display: grid;
-  gap: 10px;
+  gap: 2px;
 }
 
-.info-emergency__dialog-list li {
-  display: grid;
-  gap: 4px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: #f3f7f7;
-}
-
-.info-emergency__dialog-list p {
-  margin: 0;
+.info-emergency__memo-text strong {
+  font-size: 0.95rem;
   color: var(--ink);
+}
+
+.info-emergency__memo-text span {
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+
+.info-emergency__memo-warn {
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 0.92rem;
   line-height: 1.45;
+  color: var(--ink);
 }
 
-.info-emergency__role {
-  font-size: 0.75rem;
+.info-emergency__memo-warn strong {
   font-weight: 700;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: var(--teal-deep);
-}
-
-.info-emergency__role--caller {
-  color: #2f5f7a;
 }
 
 .info-emergency__stay {
