@@ -102,9 +102,9 @@ const correctMaterialIds = KIT_HAS_HEMOSTATIC
 
 export const woundPackingScenario: Scenario = {
   id: 'wound-packing',
-  version: '0.3.0-draft',
-  contentVersion: '0.3.0-draft',
-  scoringVersion: '0.3.0-draft',
+  version: '0.3.1-draft',
+  contentVersion: '0.3.1-draft',
+  scoringVersion: '0.3.1-draft',
   assetKitVersion: 'library@0.2.0',
   localeDefault: 'uk',
   kind: 'combined',
@@ -143,6 +143,7 @@ export const woundPackingScenario: Scenario = {
       criticalOnFail: true,
       contextPackFill: 0,
       contextPackBleeding: true,
+      contextPackBleedOutcome: 'active',
       contextMessageKey: 'm06.need.context',
       options: [
         { id: 'pack-pressure', labelKey: 'm06.need.opt.pack' },
@@ -183,6 +184,7 @@ export const woundPackingScenario: Scenario = {
       contextMessageKey: 'm06.prep.context',
       contextPackFill: 0,
       contextPackBleeding: true,
+      contextPackBleedOutcome: 'active',
       equipmentLabelKey: 'm06.prep.kit',
       equipmentItems: [
         { assetId: 'gloves-pair', labelKey: 'm06.equip.gloves' },
@@ -233,6 +235,33 @@ export const woundPackingScenario: Scenario = {
       fillCount: FILL_COUNT,
       itemAssetId: 'gauze-roll',
       itemLabelKey: 'm06.pack.item',
+      itemFromPrior: {
+        stepId: 'pick-material',
+        metricKey: 'optionId',
+        map: {
+          hemostatic: {
+            assetId: 'hemostatic-pack',
+            labelKey: 'm06.equip.hemo',
+            material: 'hemostatic',
+          },
+          gauze: {
+            assetId: 'gauze-roll',
+            labelKey: 'm06.equip.gauze',
+            material: 'gauze',
+          },
+        },
+        fallback: KIT_HAS_HEMOSTATIC
+          ? {
+              assetId: 'hemostatic-pack',
+              labelKey: 'm06.equip.hemo',
+              material: 'hemostatic',
+            }
+          : {
+              assetId: 'gauze-roll',
+              labelKey: 'm06.equip.gauze',
+              material: 'gauze',
+            },
+      },
       target: PACK_TARGET,
       allowRetryInTrain: true,
       awaitContinue: true,
@@ -267,14 +296,26 @@ export const woundPackingScenario: Scenario = {
         stepId: 'pick-material',
         metricKey: 'optionId',
         map: {
-          hemostatic: 'm06.pressure1.real.hemo',
-          gauze: 'm06.pressure1.real.gauze',
+          hemostatic: 'hemostatic',
+          gauze: 'gauze',
         },
-        fallbackKey: KIT_HAS_HEMOSTATIC
-          ? 'm06.pressure1.real.hemo'
-          : 'm06.pressure1.real.gauze',
+        fallbackKey: KIT_HAS_HEMOSTATIC ? 'hemostatic' : 'gauze',
       },
-      timeScaleNoticeKey: 'm06.pressure1.timescale',
+      durationPanel: {
+        titleKey: 'm06.pressure1.durationTitle',
+        noteKey: 'm06.pressure1.durationNote',
+        fallbackVariant: KIT_HAS_HEMOSTATIC ? 'hemostatic' : 'gauze',
+        variants: {
+          hemostatic: {
+            realValueKey: 'm06.pressure1.val.3min',
+            simValueKey: 'm06.pressure1.val.3s',
+          },
+          gauze: {
+            realValueKey: 'm06.pressure1.val.10min',
+            simValueKey: 'm06.pressure1.val.10s',
+          },
+        },
+      },
       awaitContinue: true,
       allowRetryInTrain: true,
       holdHintKey: 'm06.pressure.holding',
@@ -286,13 +327,14 @@ export const woundPackingScenario: Scenario = {
     {
       id: 'assess-stopped',
       mechanic: 'choice-select',
-      titleKey: 'm06.assessA.title',
+      titleKey: 'm06.assess.title',
       instructionKey: 'm06.assessA.instruction',
-      hintKey: 'm06.assessA.hint',
-      contextMessageKey: 'm06.assessA.context',
+      /** Train-only non-spoiling cue; exam shows no bleed spoilers */
+      hintKey: 'm06.assess.hint.observe',
       examHideContextMessage: true,
       contextPackFill: FILL_COUNT,
       contextPackBleeding: false,
+      contextPackBleedOutcome: 'stopped',
       criticalOnFail: true,
       options: [
         { id: 'stopped', labelKey: 'm06.assess.opt.stopped' },
@@ -313,6 +355,7 @@ export const woundPackingScenario: Scenario = {
       contextMessageKey: 'm06.nextA.context',
       contextPackFill: FILL_COUNT,
       contextPackBleeding: false,
+      contextPackBleedOutcome: 'stopped',
       criticalOnFail: true,
       options: [
         { id: 'monitor', labelKey: 'm06.nextA.opt.monitor' },
@@ -332,13 +375,14 @@ export const woundPackingScenario: Scenario = {
     {
       id: 'assess-continues',
       mechanic: 'choice-select',
-      titleKey: 'm06.assessB.title',
+      titleKey: 'm06.assess.title',
       instructionKey: 'm06.assessB.instruction',
-      hintKey: 'm06.assessB.hint',
-      contextMessageKey: 'm06.assessB.context',
+      hintKey: 'm06.assess.hint.observe',
+      introMessageKey: 'm06.assess.bridge',
       examHideContextMessage: true,
       contextPackFill: FILL_COUNT,
       contextPackBleeding: true,
+      contextPackBleedOutcome: 'ongoing',
       criticalOnFail: true,
       options: [
         { id: 'continues', labelKey: 'm06.assess.opt.continues' },
@@ -359,6 +403,7 @@ export const woundPackingScenario: Scenario = {
       contextMessageKey: 'm06.nextB.context',
       contextPackFill: FILL_COUNT,
       contextPackBleeding: true,
+      contextPackBleedOutcome: 'ongoing',
       criticalOnFail: true,
       options: [
         { id: 'repack-or-pressure', labelKey: 'm06.nextB.opt.repack' },
@@ -377,7 +422,7 @@ export const woundPackingScenario: Scenario = {
     },
   ],
   scoring: {
-    version: '0.3.0-draft',
+    version: '0.3.1-draft',
     awardId: 'badge-wound-packing',
     awardLabelKey: 'm06.award',
     passRequiresNoCritical: true,

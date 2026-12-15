@@ -131,7 +131,9 @@ export function WoundPack({ step, trainMode, disabled, onComplete }: Props) {
       <WoundCavityStage
         fillLevel={fill}
         fillCount={need}
-        showBleed
+        packingMaterial={step.packingMaterial ?? 'gauze'}
+        bleedOutcome={fill >= need ? 'stopped' : 'active'}
+        showBleed={fill < need}
         showTarget={trainMode && !done}
         targetStyle={targetStyle}
         baseSceneAssetId={step.baseSceneAssetId}

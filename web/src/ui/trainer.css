@@ -1023,6 +1023,18 @@ body {
   }
 }
 
+.choice-select__intro {
+  margin: 0;
+  padding: 12px 14px;
+  background: #eef5fb;
+  border: 1px solid #b7c9da;
+  border-radius: 10px;
+  color: #173039;
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
 .choice-select__message {
   margin: 0;
   padding: 12px 14px;
@@ -1228,6 +1240,48 @@ body {
   border-color: #b7c9da;
 }
 
+.hold-pressure__duration {
+  margin: 0;
+  max-width: 22rem;
+  width: 100%;
+  display: grid;
+  gap: 6px;
+  text-align: left;
+  background: #f4f7f9;
+  border: 1px solid #c5d0da;
+  border-radius: 12px;
+  padding: 12px 14px;
+  color: #173039;
+  box-shadow: 0 1px 0 rgba(23, 48, 57, 0.04);
+}
+
+.hold-pressure__duration-title {
+  display: block;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #10242c;
+  margin-bottom: 2px;
+}
+
+.hold-pressure__duration-row {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.35;
+  color: #243942;
+}
+
+.hold-pressure__duration-row strong {
+  font-variant-numeric: tabular-nums;
+  color: #0f1f26;
+}
+
+.hold-pressure__duration-note {
+  margin: 4px 0 0;
+  font-size: 0.88rem;
+  line-height: 1.35;
+  color: #3d5560;
+}
+
 .hold-pressure__frame--cavity {
   width: min(100%, 280px);
   background: #eef2f5;
@@ -1308,13 +1362,92 @@ body {
   stroke-width: 0.6;
 }
 
+.wound-cavity__gauze--gauze {
+  fill: #f2f0ea;
+}
+
+.wound-cavity__gauze--hemo {
+  fill: #f7ebe4;
+  stroke: #c9a090;
+}
+
 .wound-cavity__gauze--full {
   fill: #ebe7de;
+}
+
+.wound-cavity__gauze--full.wound-cavity__gauze--hemo {
+  fill: #f3ddd2;
 }
 
 .wound-cavity__gauze-edge {
   stroke: #b0aa9c;
   stroke-width: 1.2;
+}
+
+.wound-cavity__dry {
+  fill: rgba(255, 255, 255, 0.35);
+  stroke: none;
+}
+
+.wound-cavity__stain {
+  fill: #8e1a1a;
+  opacity: 0.5;
+}
+
+.wound-cavity__stain--grow {
+  opacity: 0.35;
+  animation: wound-stain-grow 2.4s ease-in-out infinite;
+}
+
+.wound-cavity__seep {
+  fill: #9b1c1c;
+  opacity: 0.65;
+  animation: wound-seep 2.8s ease-in-out infinite;
+}
+
+.wound-cavity__seep-drop {
+  fill: #7a1515;
+  opacity: 0.7;
+  animation: wound-seep-drop 2.8s ease-in-out infinite;
+}
+
+@keyframes wound-stain-grow {
+  0%,
+  100% {
+    opacity: 0.22;
+  }
+  50% {
+    opacity: 0.78;
+  }
+}
+
+@keyframes wound-seep {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@keyframes wound-seep-drop {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  55% {
+    opacity: 0.95;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wound-cavity__stain--grow,
+  .wound-cavity__seep,
+  .wound-cavity__seep-drop {
+    animation: none;
+    opacity: 0.75;
+  }
 }
 
 .wound-cavity__target {

@@ -34,8 +34,16 @@ export function ChoiceSelect({
         <div className="choice-select__scene choice-select__scene--cavity">
           <WoundCavityStage
             fillLevel={step.contextPackFill}
-            showBleed={Boolean(step.contextPackBleeding)}
-            bleedOpacity={step.contextPackBleeding ? 0.75 : 0.12}
+            packingMaterial={step.contextPackMaterial ?? 'gauze'}
+            bleedOutcome={
+              step.contextPackBleedOutcome ??
+              (step.contextPackBleeding ? 'ongoing' : 'stopped')
+            }
+            showBleed={
+              (step.contextPackBleedOutcome ??
+                (step.contextPackBleeding ? 'ongoing' : 'stopped')) !==
+              'stopped'
+            }
           />
         </div>
       ) : step.contextSceneAssetId ? (
@@ -55,6 +63,11 @@ export function ChoiceSelect({
             draggable={false}
           />
         </div>
+      ) : null}
+      {step.introMessageKey ? (
+        <p className="choice-select__intro" role="note">
+          {t(step.introMessageKey)}
+        </p>
       ) : null}
       {step.contextMessageKey &&
       (trainMode || !step.examHideContextMessage) ? (

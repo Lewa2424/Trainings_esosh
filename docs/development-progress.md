@@ -19,7 +19,7 @@
 | **03** | informational | **ready** | Прийнято |
 | **04** | combined | **ready** | **Прийнято** · v0.3.2; QA `module-04-v03-accept`; мед. draft |
 | **05** | combined | **ready** | **Прийнято для демо** · v0.3.2; QA `module-05-v03`; мед. draft |
-| **06** | combined | **ready** | **Готовий до приймання** · v0.3.0-draft: info + практика, `wound-pack`, таймери ×60; QA `module-06/`; мед. **draft** |
+| **06** | combined | **ready** | **Готовий до приймання** · v0.3.1-draft: розрізнення кровотечі A/B, компактний таймер, матеріал з аптечки; QA `module-06/`; мед. **draft** |
 | 07, 09–16 | за класифікацією | planned | — |
 | **08** | interactive | in-progress | CPR; поза контрольною точкою |
 

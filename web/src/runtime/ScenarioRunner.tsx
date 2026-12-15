@@ -79,12 +79,19 @@ function resolveChoiceStep(
   }
 }
 
+function packingMaterialFromPrior(prior: StepResult[]): 'gauze' | 'hemostatic' {
+  const priorResult = prior.find((s) => s.stepId === 'pick-material')
+  const id = String(priorResult?.metrics.optionId ?? '')
+  return id === 'hemostatic' ? 'hemostatic' : 'gauze'
+}
+
 function resolveHoldPressureStep(
   step: HoldPressureStep,
   prior: StepResult[],
 ): HoldPressureStep {
   let holdMs = step.holdMs
   let realDurationLabelKey = step.realDurationLabelKey
+  let durationPanelVariant = step.durationPanelVariant
   if (step.holdMsFromPrior) {
     const priorResult = prior.find((s) => s.stepId === step.holdMsFromPrior!.stepId)
     const key = String(
@@ -103,8 +110,64 @@ function resolveHoldPressureStep(
     realDurationLabelKey =
       step.realDurationFromPrior.map[key] ??
       step.realDurationFromPrior.fallbackKey
+    if (step.durationPanel) {
+      durationPanelVariant =
+        key in step.durationPanel.variants
+          ? key
+          : step.durationPanel.fallbackVariant
+    }
+  } else if (step.durationPanel && !durationPanelVariant) {
+    durationPanelVariant = step.durationPanel.fallbackVariant
   }
-  return { ...step, holdMs, realDurationLabelKey }
+  const cavityMaterial =
+    step.cavityMaterial ??
+    (typeof step.cavityFill === 'number'
+      ? packingMaterialFromPrior(prior)
+      : undefined)
+  return {
+    ...step,
+    holdMs,
+    realDurationLabelKey,
+    durationPanelVariant,
+    cavityMaterial,
+  }
+}
+
+function resolveWoundPackStep(
+  step: WoundPackStep,
+  prior: StepResult[],
+): WoundPackStep {
+  if (!step.itemFromPrior) {
+    return {
+      ...step,
+      packingMaterial: step.packingMaterial ?? packingMaterialFromPrior(prior),
+    }
+  }
+  const priorResult = prior.find((s) => s.stepId === step.itemFromPrior!.stepId)
+  const key = String(
+    priorResult?.metrics[step.itemFromPrior.metricKey] ?? '',
+  )
+  const picked =
+    step.itemFromPrior.map[key] ?? step.itemFromPrior.fallback
+  return {
+    ...step,
+    itemAssetId: picked.assetId,
+    itemLabelKey: picked.labelKey,
+    packingMaterial: picked.material,
+  }
+}
+
+function resolvePackingChoiceStep(
+  step: ChoiceSelectStep,
+  prior: StepResult[],
+): ChoiceSelectStep {
+  const branched = resolveChoiceStep(step, prior)
+  if (typeof branched.contextPackFill !== 'number') return branched
+  return {
+    ...branched,
+    contextPackMaterial:
+      branched.contextPackMaterial ?? packingMaterialFromPrior(prior),
+  }
 }
 
 function errorExplanation(
@@ -190,10 +253,12 @@ export function ScenarioRunner({
   const rawStep = scenario.steps[stepIndex] as ScenarioStep | undefined
   const step: ScenarioStep | undefined =
     rawStep?.mechanic === 'choice-select'
-      ? resolveChoiceStep(rawStep, stepResults.current)
+      ? resolvePackingChoiceStep(rawStep, stepResults.current)
       : rawStep?.mechanic === 'hold-pressure'
         ? resolveHoldPressureStep(rawStep, stepResults.current)
-        : rawStep
+        : rawStep?.mechanic === 'wound-pack'
+          ? resolveWoundPackStep(rawStep, stepResults.current)
+          : rawStep
 
   const trainMode = mode === 'train'
   const ui = scenario.ui ?? {
@@ -327,10 +392,12 @@ export function ScenarioRunner({
     const nextRaw = scenario.steps[nextIndex]
     const next =
       nextRaw.mechanic === 'choice-select'
-        ? resolveChoiceStep(nextRaw, nextResults)
+        ? resolvePackingChoiceStep(nextRaw, nextResults)
         : nextRaw.mechanic === 'hold-pressure'
           ? resolveHoldPressureStep(nextRaw, nextResults)
-          : nextRaw
+          : nextRaw.mechanic === 'wound-pack'
+            ? resolveWoundPackStep(nextRaw, nextResults)
+            : nextRaw
     setStatus(t(next.instructionKey))
     setStatusTone('neutral')
     if (next.mechanic === 'rhythm') {
@@ -1155,7 +1222,12 @@ export function ScenarioRunner({
             step?.hintKey &&
             !hotspotFeedback &&
             !choiceReveal &&
-            statusTone === 'bad' ? (
+            statusTone === 'bad' &&
+            !(
+              step.mechanic === 'choice-select' &&
+              selectedOption &&
+              step.options.find((o) => o.id === selectedOption)?.wrongExplainKey
+            ) ? (
               <div className="status__hint">
                 {t('feedback.tryInstead')}: {t(step.hintKey)}
               </div>

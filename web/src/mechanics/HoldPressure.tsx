@@ -143,16 +143,47 @@ export function HoldPressure({ step, trainMode, disabled, onComplete }: Props) {
 
   return (
     <div className="hold-pressure">
-      {step.timeScaleNoticeKey ? (
-        <p className="hold-pressure__notice" role="note">
-          {t(step.timeScaleNoticeKey)}
-        </p>
-      ) : null}
-      {step.realDurationLabelKey ? (
-        <p className="hold-pressure__real-time" role="status">
-          {t(step.realDurationLabelKey)}
-        </p>
-      ) : null}
+      {step.durationPanel && step.durationPanelVariant ? (
+        <div className="hold-pressure__duration" role="note">
+          <strong className="hold-pressure__duration-title">
+            {t(step.durationPanel.titleKey)}
+          </strong>
+          {(() => {
+            const variant =
+              step.durationPanel.variants[step.durationPanelVariant!] ??
+              step.durationPanel.variants[step.durationPanel.fallbackVariant]
+            if (!variant) return null
+            return (
+              <>
+                <p className="hold-pressure__duration-row">
+                  <span>{t('m06.pressure1.realPrefix')}</span>{' '}
+                  <strong>{t(variant.realValueKey)}</strong>
+                </p>
+                <p className="hold-pressure__duration-row">
+                  <span>{t('m06.pressure1.simPrefix')}</span>{' '}
+                  <strong>{t(variant.simValueKey)}</strong>
+                </p>
+              </>
+            )
+          })()}
+          <p className="hold-pressure__duration-note">
+            {t(step.durationPanel.noteKey)}
+          </p>
+        </div>
+      ) : (
+        <>
+          {step.timeScaleNoticeKey ? (
+            <p className="hold-pressure__notice" role="note">
+              {t(step.timeScaleNoticeKey)}
+            </p>
+          ) : null}
+          {step.realDurationLabelKey ? (
+            <p className="hold-pressure__real-time" role="status">
+              {t(step.realDurationLabelKey)}
+            </p>
+          ) : null}
+        </>
+      )}
 
       <div
         className={[
@@ -180,8 +211,14 @@ export function HoldPressure({ step, trainMode, disabled, onComplete }: Props) {
           <WoundCavityStage
             fillLevel={step.cavityFill!}
             fillCount={step.cavityFillCount ?? 4}
-            showBleed={!succeeded}
-            bleedOpacity={succeeded ? 0.1 : bleedLevel * 0.7}
+            packingMaterial={step.cavityMaterial ?? 'gauze'}
+            bleedOutcome={
+              step.cavityFill! >= (step.cavityFillCount ?? 4)
+                ? 'stopped'
+                : 'active'
+            }
+            showBleed={step.cavityFill! < (step.cavityFillCount ?? 4)}
+            bleedOpacity={bleedLevel * 0.7}
             className="hold-pressure__cavity"
             hideCaption
           >

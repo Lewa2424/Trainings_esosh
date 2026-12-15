@@ -103,6 +103,11 @@ export interface ChoiceSelectStep extends StepBase {
   /** Hide context banner in exam (avoids spoiling visual assessment) */
   examHideContextMessage?: boolean
   /**
+   * Always-visible bridge text (train + exam), e.g. before an alternate outcome.
+   * Must not spoil the correct answer.
+   */
+  introMessageKey?: string
+  /**
    * Layered TQ limb context (wound base + proximal device).
    * Prefer this over a reference frame that covers the wound.
    */
@@ -111,6 +116,10 @@ export interface ChoiceSelectStep extends StepBase {
   contextPackFill?: number
   /** Show residual bleeding cue on packing cavity context */
   contextPackBleeding?: boolean
+  /** Distinct packing outcome: stopped vs ongoing (schematic) */
+  contextPackBleedOutcome?: 'stopped' | 'ongoing' | 'active'
+  /** Packing material look from prior kit choice */
+  contextPackMaterial?: 'gauze' | 'hemostatic'
   /** Compact equipment tray (display only — not multi-select) */
   equipmentAssetIds?: string[]
   /** Preferred: labeled kit items (same size cards, UA captions) */
@@ -193,11 +202,29 @@ export interface HoldPressureStep extends StepBase {
   /** Notice that trainer time is accelerated (i18n key) */
   timeScaleNoticeKey?: string
   /**
+   * Compact duration panel (real + sim). Prefer over separate notice blocks.
+   * Keys resolve via realDurationFromPrior map to panel variant ids.
+   */
+  durationPanel?: {
+    titleKey: string
+    noteKey: string
+    /** variant id → real / sim value keys */
+    variants: Record<
+      string,
+      { realValueKey: string; simValueKey: string }
+    >
+    fallbackVariant: string
+  }
+  /** Resolved duration panel variant (set by runner) */
+  durationPanelVariant?: string
+  /**
    * When set, render educational wound cavity instead of scene photo.
    * 0..N fill level for packing continuity.
    */
   cavityFill?: number
   cavityFillCount?: number
+  /** Packing material look inside cavity during pressure */
+  cavityMaterial?: 'gauze' | 'hemostatic'
   /** Require «Далі» after success so the learner can inspect the result */
   awaitContinue?: boolean
   allowRetryInTrain?: boolean
@@ -354,6 +381,17 @@ export interface WoundPackStep extends StepBase {
   fillCount: number
   itemAssetId: string
   itemLabelKey: string
+  /**
+   * Resolve packing item from prior kit choice (hemostatic vs gauze).
+   */
+  itemFromPrior?: {
+    stepId: string
+    metricKey: string
+    map: Record<string, { assetId: string; labelKey: string; material: 'gauze' | 'hemostatic' }>
+    fallback: { assetId: string; labelKey: string; material: 'gauze' | 'hemostatic' }
+  }
+  /** Visual packing material inside the cavity schematic */
+  packingMaterial?: 'gauze' | 'hemostatic'
   target: SceneHotspot
   allowRetryInTrain?: boolean
   wrongPlaceKey?: string
