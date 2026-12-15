@@ -19,6 +19,10 @@ export type MechanicType =
   | 'hotspot'
   | 'hazard-detect'
   | 'rhythm'
+  | 'breathing-observe'
+
+/** Observed breathing pattern in primary survey */
+export type BreathingPattern = 'normal' | 'absent' | 'abnormal'
 
 export interface EllipseHotspot {
   id: string
@@ -83,6 +87,34 @@ export interface ChoiceSelectStep extends StepBase {
   frameAssetId?: string
   /** Optional working scene behind choices */
   contextSceneAssetId?: string
+  /** Banner above options (situation message) */
+  contextMessageKey?: string
+  /**
+   * After a correct pick, briefly show this asset (e.g. airway head-tilt result)
+   * before advancing — never use unsuitable substitute art as the option itself.
+   */
+  successRevealAssetId?: string
+  successRevealKey?: string
+  /**
+   * Resolve instruction/options/correctness from a prior step metric
+   * (e.g. next action depends on breathing classification).
+   */
+  branchOn?: {
+    stepId: string
+    metricKey: string
+    fallback: string
+    variants: Record<
+      string,
+      {
+        instructionKey?: string
+        hintKey?: string
+        contextMessageKey?: string
+        options: ChoiceOption[]
+        correctOptionId: string
+        criticalOnFail?: boolean
+      }
+    >
+  }
 }
 
 export interface HotspotStep extends StepBase {
@@ -91,6 +123,29 @@ export interface HotspotStep extends StepBase {
   regions: SceneHotspot[]
   correctRegionIds: string[]
   allowRetryInTrain?: boolean
+  /** Spoken / on-screen address after a correct shoulder tap */
+  successCalloutKey?: string
+  /** Outcome after the check (e.g. no response) */
+  successDetailKey?: string
+}
+
+/**
+ * Observe chest motion ≤10s, then classify breathing.
+ * User evaluates the casualty — not a chest hotspot tap.
+ */
+export interface BreathingObserveStep extends StepBase {
+  mechanic: 'breathing-observe'
+  sceneAssetId: string
+  /** Hard cap for the observation window */
+  durationMs: number
+  /** Pattern shown in exam (and default in train) */
+  examPattern: BreathingPattern
+  /** Train may switch demos among these */
+  trainPatterns?: BreathingPattern[]
+  options: ChoiceOption[]
+  explainKeys?: Partial<Record<BreathingPattern, string>>
+  demoBadgeKey?: string
+  checkButtonKey?: string
 }
 
 /** Find all required hazards on a scene (multi-select). Distractors optional. */
@@ -124,6 +179,7 @@ export type ScenarioStep =
   | HotspotStep
   | HazardDetectStep
   | RhythmStep
+  | BreathingObserveStep
 
 export interface ScenarioOverlay {
   assetId: string
@@ -140,6 +196,8 @@ export interface ScenarioScoring {
   /** i18n key for demo award label (not CPR-specific) */
   awardLabelKey?: string
   passRequiresNoCritical: boolean
+  /** If true, train practice never grants the catalog award */
+  awardOnlyInExam?: boolean
 }
 
 /** Per-scenario chrome — never inherit CPR defaults silently */

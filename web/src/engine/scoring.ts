@@ -23,6 +23,9 @@ export function buildAttemptResult(input: {
   const allPassed = input.stepResults.every((s) => s.passed)
   const passed =
     allPassed && (!scoring.passRequiresNoCritical || criticalErrors === 0)
+  const grantAward =
+    passed &&
+    (!scoring.awardOnlyInExam || input.mode === 'exam')
 
   return {
     scenarioId: input.scenario.id,
@@ -33,7 +36,7 @@ export function buildAttemptResult(input: {
     passed,
     criticalErrors,
     steps: input.stepResults,
-    awardId: passed ? scoring.awardId : undefined,
+    awardId: grantAward ? scoring.awardId : undefined,
     startedAt: input.startedAt,
     finishedAt: input.finishedAt,
   }

@@ -5,13 +5,18 @@ import { buildAttemptResult, summarizeRhythm } from '../engine/scoring'
 import type {
   AssessmentEvent,
   AttemptResult,
+  BreathingObserveStep,
+  BreathingPattern,
+  ChoiceSelectStep,
   HazardDetectStep,
   HotspotStep,
   RhythmStep,
   Scenario,
+  ScenarioStep,
   StepResult,
   TrainerMode,
 } from '../engine/types'
+import { BreathingObserve } from '../mechanics/BreathingObserve'
 import { ChoiceSelect } from '../mechanics/ChoiceSelect'
 import { HazardDetect } from '../mechanics/HazardDetect'
 import { HotspotScene } from '../mechanics/HotspotScene'
@@ -34,6 +39,60 @@ export interface ScenarioRunnerProps {
   onDispose?: () => void
   onContinueCourse?: () => void
   hasNextModule?: boolean
+}
+
+function resolveChoiceStep(
+  step: ChoiceSelectStep,
+  prior: StepResult[],
+): ChoiceSelectStep {
+  if (!step.branchOn) return step
+  const priorResult = prior.find((s) => s.stepId === step.branchOn!.stepId)
+  const key = String(
+    priorResult?.metrics[step.branchOn.metricKey] ?? step.branchOn.fallback,
+  )
+  const variant =
+    step.branchOn.variants[key] ??
+    step.branchOn.variants[step.branchOn.fallback]
+  if (!variant) return step
+  return {
+    ...step,
+    instructionKey: variant.instructionKey ?? step.instructionKey,
+    hintKey: variant.hintKey ?? step.hintKey,
+    contextMessageKey: variant.contextMessageKey ?? step.contextMessageKey,
+    options: variant.options,
+    correctOptionId: variant.correctOptionId,
+    criticalOnFail: variant.criticalOnFail ?? step.criticalOnFail,
+  }
+}
+
+function errorExplanation(
+  scenario: Scenario,
+  stepResult: StepResult,
+): string | null {
+  if (stepResult.passed) return null
+  if (scenario.id === 'primary-survey') {
+    if (stepResult.stepId === 'assess-breathing') {
+      return t('m02.result.err.breathing')
+    }
+    if (stepResult.stepId === 'next-action') {
+      const shown = String(
+        stepResult.metrics.shownBreathing ?? stepResult.metrics.shown ?? '',
+      )
+      const chosen = String(stepResult.metrics.optionId ?? '')
+      if (
+        (shown === 'absent' || shown === 'abnormal') &&
+        chosen !== 'start-cpr'
+      ) {
+        return t('m02.result.err.cprNeeded')
+      }
+      if (shown === 'normal' && chosen === 'start-cpr') {
+        return t('m02.result.err.cprWrong')
+      }
+    }
+    return t('m02.result.err.generic')
+  }
+  const stepDef = scenario.steps.find((x) => x.id === stepResult.stepId)
+  return stepDef ? t(stepDef.titleKey) : stepResult.stepId
 }
 
 export function ScenarioRunner({
@@ -73,6 +132,9 @@ export function ScenarioRunner({
   const [timeLeft, setTimeLeft] = useState(15)
   const [progress, setProgress] = useState(0)
   const [result, setResult] = useState<AttemptResult | null>(null)
+  const [hotspotFeedback, setHotspotFeedback] = useState(false)
+  const [choiceReveal, setChoiceReveal] = useState(false)
+  const lastBreathingShown = useRef<BreathingPattern | null>(null)
 
   const startedAt = useRef(0)
   const stepResults = useRef<StepResult[]>([])
@@ -81,7 +143,12 @@ export function ScenarioRunner({
   const rhythmTimer = useRef<number | null>(null)
   const rhythmStarted = useRef(0)
 
-  const step = scenario.steps[stepIndex]
+  const rawStep = scenario.steps[stepIndex] as ScenarioStep | undefined
+  const step: ScenarioStep | undefined =
+    rawStep?.mechanic === 'choice-select'
+      ? resolveChoiceStep(rawStep, stepResults.current)
+      : rawStep
+
   const trainMode = mode === 'train'
   const ui = scenario.ui ?? {
     previewAssetIds: [],
@@ -97,6 +164,7 @@ export function ScenarioRunner({
     Boolean(ui.showHazardMetrics) &&
     (running ? step?.mechanic === 'hazard-detect' : true)
   const showStepProgress = ui.showStepProgress !== false
+  const completed = Boolean(result)
 
   useEffect(() => () => onDispose?.(), [onDispose])
 
@@ -121,11 +189,14 @@ export function ScenarioRunner({
     setTimeLeft(15)
     setProgress(0)
     setResult(null)
+    setHotspotFeedback(false)
+    setChoiceReveal(false)
     setStatus(t('status.ready'))
     setStatusTone('neutral')
     stepResults.current = []
     rhythmEvents.current = []
     rhythmState.current = 'idle'
+    lastBreathingShown.current = null
   }
 
   function start() {
@@ -154,8 +225,23 @@ export function ScenarioRunner({
     store.queueRemoteVerification?.(attempt)
     setResult(attempt)
     setRunning(false)
-    setStatus(attempt.passed ? t('result.pass') : t('result.fail'))
-    setStatusTone(attempt.passed ? 'good' : 'warn')
+    setHotspotFeedback(false)
+    setChoiceReveal(false)
+    if (scenario.id === 'primary-survey') {
+      if (attempt.passed && mode === 'exam') {
+        setStatus(t('m02.result.examPass'))
+        setStatusTone('good')
+      } else if (attempt.passed && mode === 'train') {
+        setStatus(t('m02.result.trainPass'))
+        setStatusTone('good')
+      } else {
+        setStatus(t('m02.result.examFail'))
+        setStatusTone('warn')
+      }
+    } else {
+      setStatus(attempt.passed ? t('result.pass') : t('result.fail'))
+      setStatusTone(attempt.passed ? 'good' : 'warn')
+    }
     onComplete?.(attempt)
     void toExternalAttemptPayload(attempt, {
       courseId,
@@ -167,6 +253,8 @@ export function ScenarioRunner({
   function completeStep(stepResult: StepResult) {
     const nextResults = [...stepResults.current, stepResult]
     stepResults.current = nextResults
+    setHotspotFeedback(false)
+    setChoiceReveal(false)
 
     if (!stepResult.passed && mode === 'exam') {
       finishAttempt(nextResults)
@@ -188,7 +276,11 @@ export function ScenarioRunner({
     setRate(null)
     setCount(0)
     setProgress(0)
-    const next = scenario.steps[nextIndex]
+    const nextRaw = scenario.steps[nextIndex]
+    const next =
+      nextRaw.mechanic === 'choice-select'
+        ? resolveChoiceStep(nextRaw, nextResults)
+        : nextRaw
     setStatus(t(next.instructionKey))
     setStatusTone('neutral')
     if (next.mechanic === 'rhythm') {
@@ -203,15 +295,28 @@ export function ScenarioRunner({
     optionId: string,
     ok: boolean,
   ) {
-    if (!running || step.mechanic !== mechanic) return
+    if (!running || !step || step.mechanic !== mechanic) return
     setSelectedOption(optionId)
     if (ok) {
       setStatusTone('good')
+      if (
+        mechanic === 'choice-select' &&
+        step.mechanic === 'choice-select' &&
+        (step.successRevealAssetId || step.successRevealKey)
+      ) {
+        setChoiceReveal(true)
+        setStatus(t(step.successRevealKey ?? step.instructionKey))
+        return
+      }
       completeStep({
         stepId: step.id,
         passed: true,
         criticalError: false,
-        metrics: { optionId, ok: true },
+        metrics: {
+          optionId,
+          ok: true,
+          shownBreathing: lastBreathingShown.current ?? '',
+        },
       })
       return
     }
@@ -222,13 +327,31 @@ export function ScenarioRunner({
         stepId: step.id,
         passed: false,
         criticalError: Boolean(step.criticalOnFail),
-        metrics: { optionId, ok: false },
+        metrics: {
+          optionId,
+          ok: false,
+          shownBreathing: lastBreathingShown.current ?? '',
+        },
       })
     }
   }
 
+  function confirmChoiceReveal() {
+    if (!step || step.mechanic !== 'choice-select' || !selectedOption) return
+    completeStep({
+      stepId: step.id,
+      passed: true,
+      criticalError: false,
+      metrics: {
+        optionId: selectedOption,
+        ok: true,
+        shownBreathing: lastBreathingShown.current ?? '',
+      },
+    })
+  }
+
   function onHazardMark(regionId: string | null, _point: { x: number; y: number }) {
-    if (!running || step.mechanic !== 'hazard-detect') return
+    if (!running || step?.mechanic !== 'hazard-detect') return
     const hs = step as HazardDetectStep
     if (!regionId) {
       setFalseMarks((n) => n + 1)
@@ -258,7 +381,7 @@ export function ScenarioRunner({
   }
 
   function onHazardConfirm() {
-    if (!running || step.mechanic !== 'hazard-detect') return
+    if (!running || step?.mechanic !== 'hazard-detect') return
     const hs = step as HazardDetectStep
     const foundRequired = hs.requiredHazardIds.filter((id) =>
       foundHazards.includes(id),
@@ -278,13 +401,24 @@ export function ScenarioRunner({
   }
 
   function onHotspotTap(point: { x: number; y: number }, hitIds: string[]) {
-    if (!running) return
+    if (!running || !step) return
     if (step.mechanic === 'hotspot') {
+      if (hotspotFeedback) return
       const hs = step as HotspotStep
       const ok = hs.correctRegionIds.some((id) => hitIds.includes(id))
       setMarker(point)
       if (ok) {
         setStatusTone('good')
+        setPulse({ x: point.x, y: point.y, ok: true })
+        if (hs.successCalloutKey || hs.successDetailKey) {
+          setHotspotFeedback(true)
+          setStatus(
+            [hs.successCalloutKey && t(hs.successCalloutKey), hs.successDetailKey && t(hs.successDetailKey)]
+              .filter(Boolean)
+              .join(' '),
+          )
+          return
+        }
         completeStep({
           stepId: hs.id,
           passed: true,
@@ -294,6 +428,7 @@ export function ScenarioRunner({
         return
       }
       setStatusTone('bad')
+      setPulse({ x: point.x, y: point.y, ok: false })
       if (mode === 'exam' || !hs.allowRetryInTrain) {
         completeStep({
           stepId: hs.id,
@@ -305,6 +440,46 @@ export function ScenarioRunner({
       return
     }
     if (step.mechanic === 'rhythm') handleRhythmTap(point, hitIds)
+  }
+
+  function confirmHotspotFeedback() {
+    if (!step || step.mechanic !== 'hotspot' || !marker) return
+    completeStep({
+      stepId: step.id,
+      passed: true,
+      criticalError: false,
+      metrics: { x: marker.x, y: marker.y, ok: true },
+    })
+  }
+
+  function onBreathingClassified(
+    shown: BreathingPattern,
+    chosen: BreathingPattern,
+    ok: boolean,
+  ) {
+    if (!running || step?.mechanic !== 'breathing-observe') return
+    const bs = step as BreathingObserveStep
+    lastBreathingShown.current = shown
+    setSelectedOption(chosen)
+    if (ok) {
+      setStatusTone('good')
+      completeStep({
+        stepId: bs.id,
+        passed: true,
+        criticalError: false,
+        metrics: { shown, chosen, ok: true },
+      })
+      return
+    }
+    setStatusTone('bad')
+    if (mode === 'exam') {
+      completeStep({
+        stepId: bs.id,
+        passed: false,
+        criticalError: Boolean(bs.criticalOnFail),
+        metrics: { shown, chosen, ok: false },
+      })
+    }
   }
 
   function handleRhythmTap(point: { x: number; y: number }, hitIds: string[]) {
@@ -392,6 +567,13 @@ export function ScenarioRunner({
       : true,
   ).length
 
+  const stepTotal = scenario.steps.length
+  const stepDisplay = completed
+    ? stepTotal
+    : running
+      ? stepIndex + 1
+      : 0
+
   return (
     <main className="trainer">
       <header className="trainer__header">
@@ -410,23 +592,59 @@ export function ScenarioRunner({
       </header>
 
       <h1>{t(scenario.titleKey)}</h1>
-      <p className="trainer__lead">{t(scenario.subtitleKey)}</p>
+      {!completed ? (
+        <p className="trainer__lead">{t(scenario.subtitleKey)}</p>
+      ) : null}
 
       <div className="trainer__layout">
         <section className="panel scene-panel">
           <div className="scene-panel__head">
-            {running ? t(step.titleKey) : t('scene.briefing')}
+            {completed
+              ? t('scene.complete')
+              : running && step
+                ? t(step.titleKey)
+                : t('scene.briefing')}
           </div>
 
-          {!running && (
+          {completed && result ? (
+            <div className="completion-panel">
+              <p className="completion-panel__progress">
+                {t('result.progressDone')}: {stepTotal}/{stepTotal}
+              </p>
+              <ul className="completion-panel__steps">
+                {result.steps.map((s) => {
+                  const stepDef = scenario.steps.find((x) => x.id === s.stepId)
+                  const label = stepDef ? t(stepDef.titleKey) : s.stepId
+                  return (
+                    <li key={s.stepId} className={s.passed ? 'is-ok' : 'is-bad'}>
+                      <span>
+                        {label}: {s.passed ? '✓' : '✗'}
+                        {s.criticalError ? ` · ${t('result.critical')}` : ''}
+                      </span>
+                      {!s.passed ? (
+                        <small>{errorExplanation(scenario, s)}</small>
+                      ) : null}
+                    </li>
+                  )
+                })}
+              </ul>
+              {result.steps.some((s) => !s.passed) ? (
+                <div className="completion-panel__errors">
+                  <strong>{t('m02.result.errors')}</strong>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+
+          {!running && !completed ? (
             <div className="scene-idle">
               {previews.map((id) => (
                 <img key={id} src={resolveAssetSrc(id)} alt="" />
               ))}
             </div>
-          )}
+          ) : null}
 
-          {running && step.mechanic === 'image-select' && (
+          {running && step?.mechanic === 'image-select' && (
             <ImageSelect
               step={step}
               trainMode={trainMode}
@@ -435,7 +653,7 @@ export function ScenarioRunner({
             />
           )}
 
-          {running && step.mechanic === 'choice-select' && (
+          {running && step?.mechanic === 'choice-select' && !choiceReveal && (
             <ChoiceSelect
               step={step}
               trainMode={trainMode}
@@ -444,7 +662,29 @@ export function ScenarioRunner({
             />
           )}
 
-          {running && step.mechanic === 'hazard-detect' && (
+          {running && step?.mechanic === 'choice-select' && choiceReveal && (
+            <div className="choice-reveal">
+              {step.successRevealAssetId ? (
+                <img
+                  src={resolveAssetSrc(step.successRevealAssetId)}
+                  alt=""
+                  draggable={false}
+                />
+              ) : null}
+              {step.successRevealKey ? (
+                <p>{t(step.successRevealKey)}</p>
+              ) : null}
+              <button
+                type="button"
+                className="btn btn--primary"
+                onClick={confirmChoiceReveal}
+              >
+                {t('action.continue')}
+              </button>
+            </div>
+          )}
+
+          {running && step?.mechanic === 'hazard-detect' && (
             <HazardDetect
               step={step}
               trainMode={trainMode}
@@ -454,20 +694,57 @@ export function ScenarioRunner({
             />
           )}
 
-          {running && (step.mechanic === 'hotspot' || step.mechanic === 'rhythm') && (
-            <HotspotScene
-              sceneAssetId={step.sceneAssetId}
-              regions={step.regions}
-              showHintRegion={trainMode && step.mechanic === 'hotspot'}
-              marker={marker}
-              pulse={pulse}
-              onTap={onHotspotTap}
+          {running &&
+            step &&
+            (step.mechanic === 'hotspot' || step.mechanic === 'rhythm') && (
+              <div className="hotspot-with-feedback">
+                <HotspotScene
+                  sceneAssetId={step.sceneAssetId}
+                  regions={step.regions}
+                  showHintRegion={
+                    trainMode && step.mechanic === 'hotspot' && !hotspotFeedback
+                  }
+                  marker={marker}
+                  pulse={pulse}
+                  onTap={onHotspotTap}
+                />
+                {hotspotFeedback && step.mechanic === 'hotspot' ? (
+                  <div className="hotspot-feedback" role="status">
+                    {step.successCalloutKey ? (
+                      <p className="hotspot-feedback__callout">
+                        {t(step.successCalloutKey)}
+                      </p>
+                    ) : null}
+                    {step.successDetailKey ? (
+                      <p className="hotspot-feedback__detail">
+                        {t(step.successDetailKey)}
+                      </p>
+                    ) : null}
+                    <button
+                      type="button"
+                      className="btn btn--primary"
+                      onClick={confirmHotspotFeedback}
+                    >
+                      {t('action.continue')}
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+            )}
+
+          {running && step?.mechanic === 'breathing-observe' && (
+            <BreathingObserve
+              step={step}
+              trainMode={trainMode}
+              onClassified={onBreathingClassified}
             />
           )}
 
-          <div className="scene-panel__foot">
-            {running ? t(step.instructionKey) : t('status.ready')}
-          </div>
+          {!completed ? (
+            <div className="scene-panel__foot">
+              {running && step ? t(step.instructionKey) : t('status.ready')}
+            </div>
+          ) : null}
         </section>
 
         <aside className="panel side-panel">
@@ -504,8 +781,8 @@ export function ScenarioRunner({
               <div className="metric">
                 <small>{t('metric.step')}</small>
                 <strong>
-                  {running ? stepIndex + 1 : 0}
-                  <span className="unit"> / {scenario.steps.length}</span>
+                  {stepDisplay}
+                  <span className="unit"> / {stepTotal}</span>
                 </strong>
               </div>
             ) : null}
@@ -535,7 +812,7 @@ export function ScenarioRunner({
             ) : null}
           </div>
 
-          {showRhythm && trainMode && running && step.mechanic === 'rhythm' ? (
+          {showRhythm && trainMode && running && step?.mechanic === 'rhythm' ? (
             <div className="meter" aria-hidden>
               <div
                 className="meter__needle"
@@ -547,7 +824,7 @@ export function ScenarioRunner({
             </div>
           ) : null}
 
-          {showRhythm && running && step.mechanic === 'rhythm' ? (
+          {showRhythm && running && step?.mechanic === 'rhythm' ? (
             <div className="timebar">
               <div style={{ width: `${progress}%` }} />
             </div>
@@ -555,7 +832,7 @@ export function ScenarioRunner({
 
           <div className={`status status--${statusTone}`} role="status">
             {status}
-            {trainMode && running && step.hintKey ? (
+            {trainMode && running && step?.hintKey && !hotspotFeedback && !choiceReveal ? (
               <div className="status__hint">{t(step.hintKey)}</div>
             ) : null}
           </div>
@@ -564,11 +841,11 @@ export function ScenarioRunner({
             <button type="button" className="btn btn--primary" onClick={start}>
               {result ? t('action.retry') : t('action.start')}
             </button>
-          ) : (
+          ) : !hotspotFeedback && !choiceReveal ? (
             <button type="button" className="btn btn--secondary" onClick={resetAll}>
               {t('action.reset')}
             </button>
-          )}
+          ) : null}
 
           {result && (
             <div className="award" aria-live="polite">
@@ -576,21 +853,11 @@ export function ScenarioRunner({
                 {result.passed
                   ? result.awardId
                     ? awardLabel
-                    : t('result.pass')
+                    : scenario.id === 'primary-survey' && mode === 'train'
+                      ? t('m02.result.trainPass')
+                      : t('result.pass')
                   : t('result.fail')}
               </strong>
-              <ul>
-                {result.steps.map((s) => {
-                  const stepDef = scenario.steps.find((x) => x.id === s.stepId)
-                  const label = stepDef ? t(stepDef.titleKey) : s.stepId
-                  return (
-                    <li key={s.stepId}>
-                      {label}: {s.passed ? '✓' : '✗'}
-                      {s.criticalError ? ` · ${t('result.critical')}` : ''}
-                    </li>
-                  )
-                })}
-              </ul>
               <div className="award__actions">
                 {result.passed && onContinueCourse && hasNextModule ? (
                   <button

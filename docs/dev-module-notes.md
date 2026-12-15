@@ -3,7 +3,7 @@
 | № | kind | Технічні зауваження |
 |---|---|---|
 | 01 | informational | Готово. hazard-detect у бібліотеці, не в UI. |
-| 02 | combined | Hotspot-координати provisional; немає top-down плечей. |
+| 02 | combined | v0.3: breathing-observe; award лише exam; top-down candidate + CSS breath demo; див. medical.md + asset-backlog. |
 | 03 | informational | Формулювання 103/112 — перевірити локально. Hero = phone-frame. |
 | 04 | interactive | Ref-кадри ран opaque; бракує alpha-шарів і matched pressure scene. |
 | 05 | interactive | Немає окремих інтерактивних станів пряжки/воротка на одній сцені. |

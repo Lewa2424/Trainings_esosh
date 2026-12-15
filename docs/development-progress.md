@@ -15,7 +15,7 @@
 | № | kind | Каталог | Примітка |
 |---|---|---|---|
 | **01** | informational | **ready** | Прийнято + UI cleanup |
-| **02** | combined | **ready** | Info + практика ABC |
+| **02** | combined | **ready** | v0.3 переробка; QA `module-02-v03`; очікує приймання |
 | **03** | informational | **ready** | Виклик допомоги |
 | **04** | interactive | **ready** | Зовнішня кровотеча |
 | **05** | interactive | **ready** | Турнікет |

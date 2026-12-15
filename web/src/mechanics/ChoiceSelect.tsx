@@ -37,6 +37,11 @@ export function ChoiceSelect({
           />
         </div>
       ) : null}
+      {step.contextMessageKey ? (
+        <p className="choice-select__message" role="status">
+          {t(step.contextMessageKey)}
+        </p>
+      ) : null}
       <div
         className="choice-select__list"
         role="listbox"

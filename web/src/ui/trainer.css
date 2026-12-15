@@ -752,3 +752,230 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+.choice-select__message {
+  margin: 0;
+  padding: 12px 14px;
+  background: #edf3f3;
+  border-radius: 10px;
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.choice-reveal {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  justify-items: center;
+  text-align: center;
+}
+
+.choice-reveal img {
+  width: min(100%, 420px);
+  height: auto;
+}
+
+.hotspot-feedback {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.hotspot-feedback__callout {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.hotspot-feedback__detail {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.completion-panel {
+  padding: 18px;
+  display: grid;
+  gap: 12px;
+}
+
+.completion-panel__progress {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.completion-panel__steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+
+.completion-panel__steps li {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f5f8f8;
+  display: grid;
+  gap: 4px;
+}
+
+.completion-panel__steps li.is-ok {
+  border-left: 4px solid var(--good);
+}
+
+.completion-panel__steps li.is-bad {
+  border-left: 4px solid var(--bad);
+}
+
+.completion-panel__steps small {
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+
+.breathing-observe {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+}
+
+.breathing-observe__scene {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 280px;
+}
+
+.breathing-observe__img {
+  display: block;
+  width: min(100%, 520px);
+  height: auto;
+}
+
+.breathing-observe__chest {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  width: 18%;
+  height: 14%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: transparent;
+  pointer-events: none;
+}
+
+.breathing-observe__chest.is-normal {
+  animation: breath-normal 1.6s ease-in-out infinite;
+  box-shadow: inset 0 0 0 2px rgba(47, 138, 78, 0.45);
+  background: rgba(47, 138, 78, 0.12);
+}
+
+.breathing-observe__chest.is-absent {
+  box-shadow: inset 0 0 0 2px rgba(77, 102, 112, 0.35);
+  background: rgba(77, 102, 112, 0.08);
+}
+
+.breathing-observe__chest.is-abnormal {
+  animation: breath-abnormal 2.8s ease-in-out infinite;
+  box-shadow: inset 0 0 0 2px rgba(194, 120, 40, 0.5);
+  background: rgba(194, 120, 40, 0.14);
+}
+
+@keyframes breath-normal {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.18);
+    opacity: 0.95;
+  }
+}
+
+@keyframes breath-abnormal {
+  0%,
+  70%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.25;
+  }
+  78% {
+    transform: translate(-50%, -50%) scale(1.22);
+    opacity: 0.9;
+  }
+  88% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.3;
+  }
+}
+
+.breathing-observe__demo {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(23, 48, 57, 0.75);
+  color: #fff;
+  border-radius: 6px;
+}
+
+.breathing-observe__patterns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.breathing-observe__pattern {
+  border: 1px solid #d8d2c8;
+  background: #fff;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.breathing-observe__pattern.is-active {
+  border-color: var(--teal, #087e69);
+  background: #e7f5ee;
+  font-weight: 700;
+}
+
+.breathing-observe__check {
+  width: auto;
+  justify-self: start;
+}
+
+.breathing-observe__timer {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.breathing-observe__classify {
+  display: grid;
+  gap: 12px;
+}
+
+.breathing-observe__ask {
+  margin: 0;
+  font-weight: 700;
+}
+
+.breathing-observe__explain {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.45;
+}
