@@ -62,11 +62,6 @@ const SEAL_OPTS: ChoiceOpt[] = [
     assetId: 'airway-head-hands',
     labelKey: 'm09.seal.opt.hands',
   },
-  {
-    id: 'mask-only',
-    assetId: 'cpr-pocket-mask',
-    labelKey: 'm09.seal.opt.maskOnly',
-  },
 ]
 
 function createM09ProgressStore(): ProgressStore {
