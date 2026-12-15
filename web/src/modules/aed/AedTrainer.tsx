@@ -92,6 +92,7 @@ export function AedTrainer({
   const analysisRaf = useRef<number | null>(null)
 
   const trainMode = mode === 'train'
+  const completed = Boolean(result)
   const stepsForProgress = useMemo(() => {
     if (deviceOutcome === 'no-shock') {
       return PHASE_ORDER.filter((p) => p !== 'shock')
@@ -100,6 +101,7 @@ export function AedTrainer({
   }, [deviceOutcome])
 
   const stepDisplay = (() => {
+    if (completed) return stepsForProgress.length
     if (!running || phase === 'briefing' || phase === 'result') return 0
     const idx = stepsForProgress.indexOf(phase)
     return idx >= 0 ? idx + 1 : stepsForProgress.length
@@ -260,6 +262,8 @@ export function AedTrainer({
       failCritical('pads', meta)
       return
     }
+    // Guard against duplicate pointer/click completion in the same tick.
+    if (stepResults.current.some((s) => s.stepId === 'pads')) return
     recordStep({
       stepId: 'pads',
       passed: true,
@@ -482,9 +486,47 @@ export function AedTrainer({
 
       <div className="trainer__layout">
         <section className="scene-panel panel">
-          <div className="scene-panel__head">{t('scene.briefing')}</div>
+          <div className="scene-panel__head">
+            {completed
+              ? t('scene.complete')
+              : running
+                ? aedPhaseTitle(phase)
+                : t('scene.briefing')}
+          </div>
           <div className="scene-panel__body">
-            {!running ? (
+            {completed && result ? (
+              <div className="completion-panel">
+                <p className="completion-panel__progress">
+                  {result.passed
+                    ? mode === 'exam'
+                      ? t('m10.result.examPass')
+                      : t('m10.result.trainPass')
+                    : mode === 'exam'
+                      ? t('m10.result.examFail')
+                      : t('m10.result.trainFail')}
+                </p>
+                <p className="completion-panel__progress">
+                  {t('result.progressDone')}: {stepsForProgress.length}/
+                  {stepsForProgress.length}
+                </p>
+                <ul className="completion-panel__steps">
+                  {result.steps.map((s) => (
+                    <li
+                      key={`${s.stepId}-${s.metrics?.from ?? ''}`}
+                      className={s.passed ? 'is-ok' : 'is-bad'}
+                    >
+                      <span>
+                        {aedStepLabel(s.stepId)}: {s.passed ? '✓' : '✗'}
+                        {s.criticalError ? ` · ${t('result.critical')}` : ''}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="completion-panel__note">{t('m10.result.summary')}</p>
+              </div>
+            ) : null}
+
+            {!running && !completed ? (
               <div className="aed-stage aed-stage--single">
                 <AedDevicePanel
                   screen="off"
@@ -744,9 +786,11 @@ export function AedTrainer({
               </div>
             ) : null}
           </div>
-          <div className="scene-panel__foot">
-            {running ? status : t('status.ready')}
-          </div>
+          {!completed ? (
+            <div className="scene-panel__foot">
+              {running ? status : t('status.ready')}
+            </div>
+          ) : null}
         </section>
 
         <aside className="panel side-panel">
@@ -778,7 +822,7 @@ export function AedTrainer({
             </button>
           </div>
 
-          {!running ? (
+          {!running && !completed ? (
             <div className="aed-outcome-pick">
               <p className="aed-outcome-pick__label">{t('m10.outcome.pick')}</p>
               <button
@@ -839,7 +883,7 @@ export function AedTrainer({
 
           {!running ? (
             <button type="button" className="btn btn--primary" onClick={start}>
-              {result ? t('action.retry') : t('action.start')}
+              {completed ? t('action.retry') : t('action.start')}
             </button>
           ) : (
             <button
@@ -860,7 +904,6 @@ export function AedTrainer({
                     : t('result.pass')
                   : t('result.fail')}
               </strong>
-              <p className="aed-pads__scheme-note">{t('m10.result.summary')}</p>
               <div className="award__actions">
                 {result.passed && onContinueCourse && hasNextModule ? (
                   <button
@@ -909,5 +952,53 @@ function hintForPhase(phase: AedPhase): string {
       return t('m10.cpr.hint')
     default:
       return ''
+  }
+}
+
+function aedPhaseTitle(phase: AedPhase): string {
+  switch (phase) {
+    case 'power':
+      return t('m10.power.title')
+    case 'chest-prep':
+      return t('m10.step.chest')
+    case 'pads':
+      return t('m10.pads.title')
+    case 'clear-before-analysis':
+      return t('m10.step.clear')
+    case 'analysis':
+    case 'decision':
+      return t('m10.step.analysis')
+    case 'shock':
+      return t('m10.shock.title')
+    case 'cpr-resume':
+      return t('m10.step.cpr')
+    case 'result':
+      return t('scene.complete')
+    default:
+      return t('scene.briefing')
+  }
+}
+
+function aedStepLabel(stepId: string): string {
+  switch (stepId) {
+    case 'power':
+      return t('m10.power.title')
+    case 'chest-prep':
+      return t('m10.step.chest')
+    case 'pads':
+      return t('m10.pads.title')
+    case 'clear-before-analysis':
+      return t('m10.step.clear')
+    case 'analysis':
+      return t('m10.step.analysis')
+    case 'shock':
+      return t('m10.shock.title')
+    case 'post-shock-resume':
+    case 'no-shock-resume':
+      return t('m10.step.resumeCue')
+    case 'cpr-resume':
+      return t('m10.step.cpr')
+    default:
+      return t('scene.complete')
   }
 }
