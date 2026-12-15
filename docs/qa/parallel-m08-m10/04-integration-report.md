@@ -15,7 +15,8 @@
 | Merge M09 | `d495cbd` | from `4709fdb` |
 | Merge M10 + wiring | `62c64b8` | from `55d67ac` / `c09d320` |
 | Merge QA Phase 1 docs | `41e95cb` | from `qa-m08-m10` |
-| **Final HEAD** | `d34645f` | report commit; product merge tip `62c64b8` |
+| Report body | `d34645f` | `04-integration-report.md` |
+| **Final HEAD** | `d3ff780` | tip of `integrate/m08-m10` (SHA pin) |
 
 ## Merge order
 
