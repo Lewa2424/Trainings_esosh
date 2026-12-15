@@ -68,6 +68,8 @@ export interface M09Hud {
   compressions?: string
   breaths?: string
   rate?: string
+  /** Train-only tempo band label for the live rate. */
+  rateBand?: 'slow' | 'ok' | 'fast'
   status?: string | null
   statusTone?: 'ok' | 'warn' | 'bad' | null
 }

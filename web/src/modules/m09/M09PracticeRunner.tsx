@@ -12,7 +12,7 @@ import type { ProgressStore } from '../../progress/localStore'
 import { toExternalAttemptPayload } from '../../runtime/exportTypes'
 import { CprCycleTrainer } from './CprCycleTrainer'
 import { VentilationHold } from './VentilationHold'
-import { BREATHS_PER_CYCLE } from './cycleLogic'
+import { BREATHS_PER_CYCLE, TARGET_BPM, avgRateInRange } from './cycleLogic'
 import type { BreathAttemptRecord, M09Hud, M09Path } from './types'
 import './m09.css'
 
@@ -342,6 +342,14 @@ export function M09PracticeRunner({
       needsPrep &&
       (!prepRef.current.airwayOk || !prepRef.current.sealOk) &&
       mode === 'exam'
+    const compressionSets =
+      path === 'continuous'
+        ? payload.continuous
+          ? [payload.continuous]
+          : []
+        : payload.cyclePhases.map((p) => p.compressions)
+    const avgBpms = compressionSets.map((m) => Math.round(m.avgBpm))
+    const rateOutOfRange = compressionSets.some((m) => !avgRateInRange(m))
     pushStep({
       stepId: 'cpr-cycle',
       passed: payload.passed && !prepFailed,
@@ -350,12 +358,17 @@ export function M09PracticeRunner({
         path: path ?? 'cycle-30-2',
         cyclesCompleted: payload.cyclesCompleted,
         longPauseCount: payload.longPauseCount,
-        measuredOnly: [
-          'press-count',
-          'interval-timing',
-          'virtual-hold-ms',
-          'ventilation-pause-ms',
-        ].join(','),
+        avgBpm: avgBpms.join(','),
+        rateOutOfRange,
+        measuredOnly: (path === 'continuous'
+          ? ['press-count', 'interval-timing']
+          : [
+              'press-count',
+              'interval-timing',
+              'virtual-hold-ms',
+              'ventilation-pause-ms',
+            ]
+        ).join(','),
       },
     })
 
@@ -559,9 +572,6 @@ export function M09PracticeRunner({
 
           {phase === 'breath-practice' ? (
             <>
-              <p className="m09-practice-banner">
-                {t('m09.vent.practiceBanner')}
-              </p>
               <VentilationHold
                 trainMode={trainMode}
                 resetToken={breathReset}
@@ -615,7 +625,11 @@ export function M09PracticeRunner({
                     ? t('m09.result.examFail')
                     : t('m09.result.trainFail')}
               </p>
-              <p className="m09-note">{t('m09.result.volumeNote')}</p>
+              <p className="m09-note">
+                {path === 'continuous'
+                  ? t('m09.result.volumeNoteContinuous')
+                  : t('m09.result.volumeNote')}
+              </p>
               <ul className="completion-panel__steps">
                 {result.steps.map((s) => {
                   if (
@@ -643,8 +657,19 @@ export function M09PracticeRunner({
                           : s.stepId === 'breath-practice'
                             ? 'm09.step.breath-practice'
                             : s.stepId === 'cpr-cycle'
-                              ? 'm09.step.cpr-cycle'
+                              ? path === 'continuous'
+                                ? 'm09.step.continuous'
+                                : 'm09.step.cpr-cycle'
                               : null
+                  const bpmList =
+                    s.stepId === 'cpr-cycle' &&
+                    typeof s.metrics?.avgBpm === 'string' &&
+                    s.metrics.avgBpm
+                      ? s.metrics.avgBpm
+                          .split(',')
+                          .map((v) => `${v}/хв`)
+                          .join(' · ')
+                      : null
                   return (
                     <li
                       key={s.stepId}
@@ -655,6 +680,18 @@ export function M09PracticeRunner({
                         {s.passed ? '✓' : '✗'}
                         {s.criticalError ? ` · ${t('result.critical')}` : ''}
                       </span>
+                      {bpmList ? (
+                        <small>
+                          {t('m09.result.avgRate')}: {bpmList} (
+                          {t('m09.result.rateTarget')
+                            .replace('{min}', String(TARGET_BPM[0]))
+                            .replace('{max}', String(TARGET_BPM[1]))}
+                          )
+                        </small>
+                      ) : null}
+                      {s.stepId === 'cpr-cycle' && s.metrics?.rateOutOfRange ? (
+                        <small>{t('m09.result.rateWhy')}</small>
+                      ) : null}
                     </li>
                   )
                 })}
@@ -663,9 +700,17 @@ export function M09PracticeRunner({
                 <strong>{t('m09.result.measuredTitle')}</strong>
                 <ul>
                   <li>{t('m09.result.measured.press')}</li>
-                  <li>{t('m09.result.measured.hold')}</li>
-                  <li>{t('m09.result.measured.pause')}</li>
-                  <li>{t('m09.result.measured.notVolume')}</li>
+                  {path !== 'continuous' ? (
+                    <>
+                      <li>{t('m09.result.measured.hold')}</li>
+                      <li>{t('m09.result.measured.pause')}</li>
+                    </>
+                  ) : null}
+                  <li>
+                    {path === 'continuous'
+                      ? t('m09.result.measured.notDepth')
+                      : t('m09.result.measured.notVolume')}
+                  </li>
                 </ul>
               </div>
               {result.passed && result.awardId && mode === 'exam' ? (
@@ -762,7 +807,24 @@ export function M09PracticeRunner({
               {cycleHud.rate ? (
                 <>
                   <dt>{t('m09.comp.rate')}</dt>
-                  <dd>{cycleHud.rate}</dd>
+                  <dd>
+                    <span
+                      className={`m09-rate${
+                        cycleHud.rateBand ? ` is-${cycleHud.rateBand}` : ''
+                      }`}
+                    >
+                      {cycleHud.rate}
+                      {cycleHud.rateBand
+                        ? ` · ${
+                            cycleHud.rateBand === 'fast'
+                              ? t('m09.comp.fast')
+                              : cycleHud.rateBand === 'slow'
+                                ? t('m09.comp.slow')
+                                : t('m09.comp.inRange')
+                          }`
+                        : ''}
+                    </span>
+                  </dd>
                 </>
               ) : null}
             </dl>

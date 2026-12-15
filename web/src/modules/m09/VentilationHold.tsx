@@ -197,7 +197,6 @@ export function VentilationHold({
       ) : (
         <p className="m09-hint">{t('m09.vent.hintExam')}</p>
       )}
-      <p className="m09-note">{t('m09.vent.honesty')}</p>
     </div>
   )
 }

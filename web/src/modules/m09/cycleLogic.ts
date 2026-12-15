@@ -83,19 +83,27 @@ export function summarizePressIntervals(
   }
 }
 
+export type RateBand = 'slow' | 'ok' | 'fast'
+
+export function rateBand(bpm: number): RateBand {
+  if (bpm < TARGET_BPM[0]) return 'slow'
+  if (bpm > TARGET_BPM[1]) return 'fast'
+  return 'ok'
+}
+
+export function avgRateInRange(metrics: CompressionSessionMetrics): boolean {
+  return rateBand(metrics.avgBpm) === 'ok'
+}
+
 export function compressionPhasePassed(
   metrics: CompressionSessionMetrics,
   targetPresses: number,
   exam: boolean,
 ): boolean {
   if (metrics.presses < targetPresses) return false
+  if (!avgRateInRange(metrics)) return false
   if (!exam) return metrics.accuracy >= 0.7
-  return (
-    metrics.accuracy >= 0.85 &&
-    metrics.rhythmRatio >= 0.55 &&
-    metrics.avgBpm >= TARGET_BPM[0] &&
-    metrics.avgBpm <= TARGET_BPM[1]
-  )
+  return metrics.accuracy >= 0.85 && metrics.rhythmRatio >= 0.55
 }
 
 /**

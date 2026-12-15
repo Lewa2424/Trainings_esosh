@@ -216,9 +216,9 @@
 
 .m09-vent__stage {
   position: relative;
-  max-width: 520px;
+  /* Source 160×148 — cap at 2× to avoid visible pixelation */
+  width: min(100%, 320px);
   margin: 0 auto;
-  background: #eef2f7;
   border-radius: 12px;
   overflow: hidden;
   touch-action: none;
@@ -227,7 +227,7 @@
 .m09-vent__scene {
   display: block;
   width: 100%;
-  max-height: min(52vh, 420px);
+  height: auto;
   object-fit: contain;
   margin: 0 auto;
   transform-origin: center 45%;
@@ -314,9 +314,25 @@
   gap: 0.65rem;
 }
 
-/* Larger work-scene images; no black frame */
+/* hands-a source 176×103 — cap at 2× to avoid visible pixelation */
+.m09 .hotspot-scene__frame {
+  width: min(100%, 352px);
+  margin: 0 auto;
+}
+
 .m09 .hotspot-scene__img {
-  max-height: min(56vh, 460px);
+  width: 100%;
+  height: auto;
+  max-height: none;
+}
+
+.m09-rate.is-ok {
+  color: var(--m09-ok);
+}
+
+.m09-rate.is-slow,
+.m09-rate.is-fast {
+  color: var(--m09-bad);
 }
 
 .m09 .compression-rhythm__meta {
@@ -393,10 +409,5 @@
 
   .m09-equip-card__thumb {
     height: 140px;
-  }
-
-  .m09-vent__scene,
-  .m09 .hotspot-scene__img {
-    max-height: min(42vh, 320px);
   }
 }

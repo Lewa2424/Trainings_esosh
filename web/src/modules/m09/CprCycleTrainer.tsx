@@ -8,7 +8,9 @@ import {
   CONTINUOUS_TARGET_PRESSES,
   TARGET_CYCLES,
   VENTILATION_PAUSE_BUDGET_MS,
+  avgRateInRange,
   compressionPhasePassed,
+  rateBand,
   shouldResumeCompressionsAfterFailedBreaths,
   ventilationPauseExceeded,
 } from './cycleLogic'
@@ -59,6 +61,7 @@ export function CprCycleTrainer({
   )
   const [livePresses, setLivePresses] = useState('0')
   const [liveRate, setLiveRate] = useState<string | undefined>()
+  const [liveBand, setLiveBand] = useState<'slow' | 'ok' | 'fast' | undefined>()
   const [liveBreaths, setLiveBreaths] = useState<string | undefined>()
 
   const phasesRef = useRef<CyclePhaseMetrics[]>([])
@@ -93,7 +96,14 @@ export function CprCycleTrainer({
         phase === 'compress' || phase === 'continuous' ? livePresses : undefined,
       breaths:
         phase === 'ventilate' || phase === 'correct' ? liveBreaths : undefined,
-      rate: showRate ? liveRate : undefined,
+      rate:
+        showRate && (phase === 'compress' || phase === 'continuous')
+          ? liveRate
+          : undefined,
+      rateBand:
+        showRate && (phase === 'compress' || phase === 'continuous')
+          ? liveBand
+          : undefined,
       status,
       statusTone,
     })
@@ -106,6 +116,7 @@ export function CprCycleTrainer({
     livePresses,
     liveBreaths,
     liveRate,
+    liveBand,
     showRate,
     status,
     statusTone,
@@ -179,7 +190,16 @@ export function CprCycleTrainer({
     setStatusTone('ok')
     setLivePresses(`0/${COMPRESSIONS_PER_CYCLE}`)
     setLiveRate(undefined)
+    setLiveBand(undefined)
     setResetToken((n) => n + 1)
+  }
+
+  function rateWarning(metrics: CompressionSessionMetrics): string | null {
+    if (!trainMode || avgRateInRange(metrics)) return null
+    const bpm = Math.round(metrics.avgBpm)
+    return rateBand(metrics.avgBpm) === 'fast'
+      ? t('m09.comp.rateFastWarn').replace('{bpm}', String(bpm))
+      : t('m09.comp.rateSlowWarn').replace('{bpm}', String(bpm))
   }
 
   function onCompressComplete(
@@ -201,8 +221,9 @@ export function CprCycleTrainer({
     // Immediate transition — no «Далі»
     resetBreathSlot()
     setPhase('ventilate')
-    setStatus(t('m09.cycle.toBreaths'))
-    setStatusTone(null)
+    const warn = rateWarning(metrics)
+    setStatus(warn ?? t('m09.cycle.toBreaths'))
+    setStatusTone(warn ? 'warn' : null)
   }
 
   function onBreath(record: BreathAttemptRecord) {
@@ -277,21 +298,6 @@ export function CprCycleTrainer({
     setStatusTone(null)
   }
 
-  function resetPhase() {
-    if (phase === 'compress' || phase === 'continuous') {
-      setResetToken((n) => n + 1)
-      setStatus(t('m09.cycle.phaseReset'))
-      setStatusTone(null)
-      return
-    }
-    if (phase === 'ventilate' || phase === 'correct') {
-      resetBreathSlot()
-      setPhase('ventilate')
-      setStatus(t('m09.cycle.phaseReset'))
-      setStatusTone(null)
-    }
-  }
-
   const targetPresses =
     path === 'continuous' ? CONTINUOUS_TARGET_PRESSES : COMPRESSIONS_PER_CYCLE
 
@@ -321,11 +327,9 @@ export function CprCycleTrainer({
           onComplete={onCompressComplete}
           onLiveStats={({ presses, target, bpm }) => {
             setLivePresses(`${presses}/${target}`)
-            setLiveRate(
-              bpm != null && Number.isFinite(bpm)
-                ? `${Math.round(bpm)}/хв`
-                : undefined,
-            )
+            const valid = bpm != null && Number.isFinite(bpm)
+            setLiveRate(valid ? `${Math.round(bpm)}/хв` : undefined)
+            setLiveBand(valid ? rateBand(bpm) : undefined)
           }}
         />
       )}
@@ -359,14 +363,6 @@ export function CprCycleTrainer({
           <p className="m09-note">{t('m09.cycle.correctNote')}</p>
         </div>
       )}
-
-      {phase !== 'done' ? (
-        <div className="m09-actions">
-          <button type="button" className="btn" onClick={resetPhase}>
-            {t('action.reset')}
-          </button>
-        </div>
-      ) : null}
 
       {(phase === 'ventilate' || phase === 'correct') && trainMode ? (
         <p className="m09-note">

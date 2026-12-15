@@ -161,11 +161,6 @@ export function CompressionBoard({
         config={config}
         showHintRegion={trainMode}
         onEvent={handleEvent}
-        footer={
-          <p className="m09-note" style={{ marginTop: '0.5rem' }}>
-            {t('m09.comp.honesty')}
-          </p>
-        }
       />
     </div>
   )
