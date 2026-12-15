@@ -11,8 +11,8 @@ import type { Scenario } from '../../engine/types'
  */
 export const primarySurveyScenario: Scenario = {
   id: 'primary-survey',
-  version: '0.3.0-draft',
-  contentVersion: '0.3.0-draft',
+  version: '0.3.1-draft',
+  contentVersion: '0.3.1-draft',
   scoringVersion: '0.3.0-draft',
   assetKitVersion: 'library@0.2.0',
   localeDefault: 'uk',
@@ -23,7 +23,8 @@ export const primarySurveyScenario: Scenario = {
   modes: ['train', 'exam'],
   reviewStatus: 'draft',
   info: {
-    heroAssetId: 'supine-top-candidate',
+    // Horizontal kit asset for reading layout; practice scenes stay separate
+    heroAssetId: 'supine-side',
     acknowledgeKey: 'nav.continuePractice',
     acknowledgmentId: 'ack-primary-survey-read',
     acknowledgmentLabelKey: 'm02.ackLabel',
@@ -37,7 +38,7 @@ export const primarySurveyScenario: Scenario = {
     ],
   },
   ui: {
-    previewAssetIds: ['supine-top-candidate', 'airway-head-profile'],
+    previewAssetIds: ['supine-side', 'airway-head-profile'],
     showStepProgress: true,
     showRhythmMetrics: false,
   },
@@ -53,24 +54,24 @@ export const primarySurveyScenario: Scenario = {
       allowRetryInTrain: true,
       successCalloutKey: 'm02.response.callout',
       successDetailKey: 'm02.response.noReply',
-      // Tight shoulder band only — not chest / abdomen / pelvis
+      // Shoulder joints at top-of-torso band (silhouette y≈0.15–0.18), not mid-chest
       regions: [
         {
           id: 'shoulder-l',
           shape: 'ellipse',
-          cx: 0.36,
-          cy: 0.22,
-          rx: 0.07,
-          ry: 0.045,
+          cx: 0.355,
+          cy: 0.16,
+          rx: 0.065,
+          ry: 0.038,
           labelKey: 'm02.response.zone',
         },
         {
           id: 'shoulder-r',
           shape: 'ellipse',
-          cx: 0.64,
-          cy: 0.22,
-          rx: 0.07,
-          ry: 0.045,
+          cx: 0.645,
+          cy: 0.16,
+          rx: 0.065,
+          ry: 0.038,
           labelKey: 'm02.response.zone',
         },
       ],
