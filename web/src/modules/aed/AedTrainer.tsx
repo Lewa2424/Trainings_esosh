@@ -709,7 +709,7 @@ export function AedTrainer({
                       </button>
                       {choiceWrong && trainMode ? (
                         <p className="aed-choice__explain">
-                          {t('m10.clear.why.contact')}
+                          {t(`m10.clear.why.${choiceWrong}`)}
                         </p>
                       ) : null}
                     </div>

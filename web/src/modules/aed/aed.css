@@ -179,8 +179,13 @@
 
 .aed-choice__explain {
   margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fbedeb;
+  border-left: 3px solid #b91c1c;
   font-size: 0.9rem;
-  color: #9a3412;
+  line-height: 1.45;
+  color: #1f2937;
 }
 
 .aed-pads {
@@ -330,8 +335,17 @@
 }
 
 .aed-pads__wrong {
-  margin: 0.35rem 0 0;
+  margin: 0.45rem 0 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fbedeb;
+  border-left: 3px solid #b91c1c;
   font-size: 0.9rem;
+  line-height: 1.45;
+  color: #1f2937;
+}
+
+.aed-pads__wrong strong {
   color: #b91c1c;
 }
 

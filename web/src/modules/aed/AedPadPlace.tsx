@@ -35,7 +35,8 @@ export function AedPadPlace({ trainMode, disabled, onComplete }: Props) {
   const [dragging, setDragging] = useState(false)
   const [ghost, setGhost] = useState<{ x: number; y: number } | null>(null)
   const [wrong, setWrong] = useState(false)
-  const [wrongKey, setWrongKey] = useState('m10.pads.wrong')
+  const [wrongKey, setWrongKey] = useState('m10.pads.why.miss')
+  const [wrongPadId, setWrongPadId] = useState<AedPadId | null>(null)
   const dragOrigin = useRef<{ x: number; y: number } | null>(null)
   const hasMovedRef = useRef(false)
   const failLocked = useRef(false)
@@ -89,17 +90,22 @@ export function AedPadPlace({ trainMode, disabled, onComplete }: Props) {
       (op) => op.id !== padId && pointInHotspot(p.x, p.y, op.target),
     )
 
+    setWrongPadId(padId)
     if (otherPad) {
-      setWrongKey('m10.pads.wrongSide')
+      setWrongKey('m10.pads.why.side')
       fail({ reason: 'wrong-side', padId, hit: otherPad.id })
       return
     }
     if (hitWrong) {
-      setWrongKey('m10.pads.wrongNeighbor')
+      setWrongKey(
+        hitWrong.id === 'upper-left'
+          ? `m10.pads.why.upper-left.${padId}`
+          : `m10.pads.why.${hitWrong.id}`,
+      )
       fail({ reason: 'wrong-zone', padId, hit: hitWrong.id })
       return
     }
-    setWrongKey('m10.pads.wrong')
+    setWrongKey('m10.pads.why.miss')
     fail({ reason: 'miss', padId })
   }
 
@@ -308,7 +314,8 @@ export function AedPadPlace({ trainMode, disabled, onComplete }: Props) {
           </p>
           {wrong && trainMode ? (
             <p className="aed-pads__wrong" role="status">
-              {t(wrongKey)}
+              <strong>{t('m10.pads.wrongLead')}</strong> {t(wrongKey)}
+              {wrongPadId ? ` ${t(`m10.pads.where.${wrongPadId}`)}` : ''}
             </p>
           ) : null}
           {trainMode ? (
