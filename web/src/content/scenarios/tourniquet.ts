@@ -1,15 +1,14 @@
 import type { Scenario } from '../../engine/types'
 
 /**
- * Module 05 — Накладання турнікета.
- * DRAFT educational sequence. Placement zone coordinates are provisional.
- * Buckle/windlass discrete states incomplete in assets — use reference frames as draft stages.
+ * Module 05 — Накладання турнікета (interactive).
+ * Asset gaps: docs/dev-module-notes.md
  */
 export const tourniquetScenario: Scenario = {
   id: 'tourniquet',
-  version: '0.1.0-draft',
-  contentVersion: '0.1.0-draft',
-  scoringVersion: '0.1.0-draft',
+  version: '0.2.0-draft',
+  contentVersion: '0.2.0-draft',
+  scoringVersion: '0.2.0-draft',
   assetKitVersion: 'library@0.2.0',
   localeDefault: 'uk',
   kind: 'interactive',
@@ -19,10 +18,7 @@ export const tourniquetScenario: Scenario = {
   modes: ['train', 'exam'],
   reviewStatus: 'draft',
   ui: {
-    previewAssetIds: [
-      'tourniquet',
-      'tourniquet-limb-wound',
-    ],
+    previewAssetIds: ['tourniquet-limb-wound', 'tourniquet'],
     showStepProgress: true,
     showRhythmMetrics: false,
   },
@@ -34,6 +30,7 @@ export const tourniquetScenario: Scenario = {
       instructionKey: 'm05.when.instruction',
       hintKey: 'm05.when.hint',
       criticalOnFail: true,
+      contextSceneAssetId: 'casualty-leg-injury',
       options: [
         { id: 'life-threat', labelKey: 'm05.when.opt.life' },
         { id: 'scratch', labelKey: 'm05.when.opt.scratch' },
@@ -48,6 +45,7 @@ export const tourniquetScenario: Scenario = {
       instructionKey: 'm05.device.instruction',
       hintKey: 'm05.device.hint',
       criticalOnFail: true,
+      contextSceneAssetId: 'tourniquet-limb-wound',
       options: [
         { id: 'tq', assetId: 'tourniquet', labelKey: 'm05.device.opt.tq' },
         {
@@ -88,6 +86,7 @@ export const tourniquetScenario: Scenario = {
       instructionKey: 'm05.finish.instruction',
       hintKey: 'm05.finish.hint',
       criticalOnFail: false,
+      contextSceneAssetId: 'tourniquet-limb-wound',
       options: [
         {
           id: 'windlass',
@@ -109,8 +108,9 @@ export const tourniquetScenario: Scenario = {
     },
   ],
   scoring: {
-    version: '0.1.0-draft',
+    version: '0.2.0-draft',
     awardId: 'badge-tourniquet',
+    awardLabelKey: 'm05.award',
     passRequiresNoCritical: true,
   },
 }
