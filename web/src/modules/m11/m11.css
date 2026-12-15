@@ -116,21 +116,6 @@
   transition: opacity 280ms ease;
 }
 
-.m11-scene__target {
-  position: absolute;
-  border-radius: 50%;
-  border: 2px dashed rgba(29, 79, 145, 0.85);
-  background: rgba(29, 79, 145, 0.16);
-  padding: 0;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-
-.m11-scene__target--hit {
-  border-color: transparent;
-  background: transparent;
-}
-
 .m11-scene-caption {
   margin: 0.35rem 0 0;
   text-align: center;

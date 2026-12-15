@@ -1,7 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { resolveAssetSrc } from '../../assets/characterKit'
 import { t } from '../../content/i18n'
-import { clientPointToNormalized, pointInHotspot } from '../../engine/geometry'
 import { buildAttemptResult } from '../../engine/scoring'
 import type {
   AttemptResult,
@@ -12,7 +11,6 @@ import type {
 import type { ProgressStore } from '../../progress/localStore'
 import { toExternalAttemptPayload } from '../../runtime/exportTypes'
 import {
-  M11_HOTSPOTS,
   M11_PHASE_ORDER,
   M11_SCENE_AFTER,
   M11_SCENE_NATURAL,
@@ -319,8 +317,6 @@ export function M11PracticeRunner({
   const [rollFade, setRollFade] = useState(false)
   const startedAt = useRef(0)
   const stepResults = useRef<StepResult[]>([])
-  const frameRef = useRef<HTMLDivElement>(null)
-
   const trainMode = mode === 'train'
   const stepIndex =
     phase === 'briefing' || phase === 'result'
@@ -434,31 +430,6 @@ export function M11PracticeRunner({
     }, 350)
   }
 
-  function onHotspotTap(clientX: number, clientY: number) {
-    const frame = frameRef.current
-    const regions = M11_HOTSPOTS[phase]
-    if (!frame || !regions?.length) return
-    const p = clientPointToNormalized(clientX, clientY, frame)
-    const hit = regions.find((r) => pointInHotspot(p.x, p.y, r))
-    if (!hit) {
-      if (trainMode) {
-        setFeedback(t('m11.feedback.missZone'))
-        setFeedbackTone('bad')
-      }
-      return
-    }
-    // Hotspot confirms the same correct option as the card step
-    const correctId = CORRECT[phase]
-    if (!correctId) return
-    const opts =
-      phase === 'far-leg'
-        ? FAR_LEG_OPTS
-        : phase === 'airway'
-          ? AIRWAY_OPTS
-          : []
-    if (opts.length) onPick(phase, correctId, opts, correctId)
-  }
-
   function optsForPhase(): M11ChoiceOpt[] {
     switch (phase) {
       case 'indicate':
@@ -545,18 +516,10 @@ export function M11PracticeRunner({
                 <div className="m11-stage">
                 <div
                   className="m11-scene"
-                  ref={frameRef}
                   style={{
                     ['--m11-ar-w' as string]: nat.w,
                     ['--m11-ar-h' as string]: nat.h,
                     ['--m11-scene-h' as string]: `${sceneH}px`,
-                  }}
-                  onPointerDown={(e) => {
-                    if (!e.isPrimary || e.button !== 0) return
-                    if (phase !== 'far-leg' && phase !== 'airway') {
-                      return
-                    }
-                    onHotspotTap(e.clientX, e.clientY)
                   }}
                 >
                   <img
@@ -565,36 +528,6 @@ export function M11PracticeRunner({
                     alt=""
                     draggable={false}
                   />
-                  {trainMode &&
-                    M11_HOTSPOTS[phase]?.map((tg) => {
-                      const style =
-                        tg.shape === 'ellipse'
-                          ? {
-                              left: `${(tg.cx - tg.rx) * 100}%`,
-                              top: `${(tg.cy - tg.ry) * 100}%`,
-                              width: `${tg.rx * 200}%`,
-                              height: `${tg.ry * 200}%`,
-                            }
-                          : {
-                              left: `${tg.x * 100}%`,
-                              top: `${tg.y * 100}%`,
-                              width: `${tg.w * 100}%`,
-                              height: `${tg.h * 100}%`,
-                            }
-                      return (
-                        <button
-                          key={tg.id}
-                          type="button"
-                          className="m11-scene__target"
-                          style={style}
-                          aria-label={t('m11.hotspot.aria')}
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            onHotspotTap(e.clientX, e.clientY)
-                          }}
-                        />
-                      )
-                    })}
                 </div>
                 <p className="m11-scene-caption">{t(`m11.scene.${sceneKey(sceneAsset)}`)}</p>
                 </div>

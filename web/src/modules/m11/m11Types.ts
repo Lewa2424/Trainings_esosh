@@ -1,5 +1,3 @@
-import type { SceneHotspot } from '../../engine/types'
-
 /** Local M11 practice phases — recovery position sequence. */
 export type M11Phase =
   | 'briefing'
@@ -52,30 +50,6 @@ export const M11_SCENE_NATURAL: Record<string, { w: number; h: number }> = {
   'recovery-knee-bent': { w: 1417, h: 497 },
   'recovery-side-position-a': { w: 243, h: 72 },
   'recovery-side-position-b': { w: 262, h: 68 },
-}
-
-/** Soft hotspot hints on current scene (train only). Draft — verify after asset upgrades. */
-export const M11_HOTSPOTS: Partial<Record<M11Phase, SceneHotspot[]>> = {
-  'far-leg': [
-    {
-      id: 'far-knee',
-      shape: 'ellipse',
-      cx: 0.62,
-      cy: 0.28,
-      rx: 0.1,
-      ry: 0.28,
-    },
-  ],
-  airway: [
-    {
-      id: 'head-hand',
-      shape: 'ellipse',
-      cx: 0.12,
-      cy: 0.42,
-      rx: 0.1,
-      ry: 0.35,
-    },
-  ],
 }
 
 export const M11_PHASE_ORDER: Exclude<M11Phase, 'briefing' | 'result'>[] = [
