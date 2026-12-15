@@ -1,4 +1,5 @@
 import type { AttemptResult, Scenario } from '../engine/types'
+import { AedTrainer } from '../modules/aed/AedTrainer'
 import type { ProgressStore } from '../progress/localStore'
 import { CombinedModuleRunner } from './CombinedModuleRunner'
 import { InformationalViewer } from './InformationalViewer'
@@ -20,6 +21,10 @@ export interface ModuleRunnerProps {
 /** Routes by scenario.kind so the course can mix reading and practice modules. */
 export function ModuleRunner(props: ModuleRunnerProps) {
   const { scenario } = props
+  // M10 local trainer (shared routing patch — see m10-shared-patch-request.md)
+  if (scenario.id === 'aed') {
+    return <AedTrainer {...props} />
+  }
   if (scenario.kind === 'informational') {
     return <InformationalViewer {...props} />
   }
