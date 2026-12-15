@@ -828,15 +828,6 @@ body {
   margin: 0 8px;
 }
 
-.info-emergency__sim-note {
-  margin: 0;
-  max-width: 210px;
-  text-align: center;
-  font-size: 0.72rem;
-  line-height: 1.35;
-  color: var(--ink-soft);
-}
-
 .info-emergency__memo {
   background: #fff;
   border: 1px solid var(--line);

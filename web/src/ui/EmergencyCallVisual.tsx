@@ -41,7 +41,6 @@ export function EmergencyCallVisual() {
                 </div>
               </div>
             </div>
-            <p className="info-emergency__sim-note">{t('m03.phone.simNote')}</p>
           </div>
 
           <aside className="info-emergency__memo" aria-labelledby="m03-memo-title">
