@@ -8,6 +8,7 @@ import type {
   BreathingObserveStep,
   BreathingPattern,
   ChoiceSelectStep,
+  DeviceSecureStep,
   DragPlaceStep,
   HazardDetectStep,
   HoldPressureStep,
@@ -15,16 +16,23 @@ import type {
   RhythmStep,
   Scenario,
   ScenarioStep,
+  StrapTightenStep,
   StepResult,
+  TimeMarkStep,
   TrainerMode,
+  WindlassTurnStep,
 } from '../engine/types'
 import { BreathingObserve } from '../mechanics/BreathingObserve'
 import { ChoiceSelect } from '../mechanics/ChoiceSelect'
+import { DeviceSecure } from '../mechanics/DeviceSecure'
 import { DragPlace } from '../mechanics/DragPlace'
 import { HazardDetect } from '../mechanics/HazardDetect'
 import { HoldPressure } from '../mechanics/HoldPressure'
 import { HotspotScene } from '../mechanics/HotspotScene'
 import { ImageSelect } from '../mechanics/ImageSelect'
+import { StrapTighten } from '../mechanics/StrapTighten'
+import { TimeMark } from '../mechanics/TimeMark'
+import { WindlassTurn } from '../mechanics/WindlassTurn'
 import type { ProgressStore } from '../progress/localStore'
 import { createLocalProgressStore } from '../progress/localStore'
 import '../ui/trainer.css'
@@ -139,6 +147,8 @@ export function ScenarioRunner({
   const [hotspotFeedback, setHotspotFeedback] = useState(false)
   const [choiceReveal, setChoiceReveal] = useState(false)
   const lastBreathingShown = useRef<BreathingPattern | null>(null)
+  /** Effective TQ application time for time-mark step */
+  const tqAppliedAt = useRef<number>(0)
 
   const startedAt = useRef(0)
   const stepResults = useRef<StepResult[]>([])
@@ -201,11 +211,13 @@ export function ScenarioRunner({
     rhythmEvents.current = []
     rhythmState.current = 'idle'
     lastBreathingShown.current = null
+    tqAppliedAt.current = 0
   }
 
   function start() {
     resetAll()
     startedAt.current = Date.now()
+    tqAppliedAt.current = 0
     setRunning(true)
     const first = scenario.steps[0]
     setStatus(t(first.instructionKey))
@@ -507,6 +519,104 @@ export function ScenarioRunner({
         passed: false,
         criticalError: Boolean(ds.criticalOnFail),
         metrics: { ok: false },
+      })
+    }
+  }
+
+  function onStrapTighten(ok: boolean) {
+    if (!running || step?.mechanic !== 'strap-tighten') return
+    const ss = step as StrapTightenStep
+    if (ok) {
+      setStatusTone('good')
+      completeStep({
+        stepId: ss.id,
+        passed: true,
+        criticalError: false,
+        metrics: { ok: true },
+      })
+      return
+    }
+    setStatusTone('bad')
+    if (mode === 'exam') {
+      completeStep({
+        stepId: ss.id,
+        passed: false,
+        criticalError: Boolean(ss.criticalOnFail),
+        metrics: { ok: false },
+      })
+    }
+  }
+
+  function onWindlassTurn(ok: boolean, progressValue: number) {
+    if (!running || step?.mechanic !== 'windlass-turn') return
+    const ws = step as WindlassTurnStep
+    if (ok) {
+      tqAppliedAt.current = Date.now()
+      setStatusTone('good')
+      completeStep({
+        stepId: ws.id,
+        passed: true,
+        criticalError: false,
+        metrics: { ok: true, progress: progressValue },
+      })
+      return
+    }
+    setStatusTone('bad')
+    if (mode === 'exam') {
+      completeStep({
+        stepId: ws.id,
+        passed: false,
+        criticalError: Boolean(ws.criticalOnFail),
+        metrics: { ok: false, progress: progressValue },
+      })
+    }
+  }
+
+  function onDeviceSecure(ok: boolean) {
+    if (!running || step?.mechanic !== 'device-secure') return
+    const ds = step as DeviceSecureStep
+    if (ok) {
+      if (!tqAppliedAt.current) tqAppliedAt.current = Date.now()
+      setStatusTone('good')
+      completeStep({
+        stepId: ds.id,
+        passed: true,
+        criticalError: false,
+        metrics: { ok: true },
+      })
+      return
+    }
+    setStatusTone('bad')
+    if (mode === 'exam') {
+      completeStep({
+        stepId: ds.id,
+        passed: false,
+        criticalError: Boolean(ds.criticalOnFail),
+        metrics: { ok: false },
+      })
+    }
+  }
+
+  function onTimeMark(ok: boolean, marked: string) {
+    if (!running || step?.mechanic !== 'time-mark') return
+    const ts = step as TimeMarkStep
+    if (ok) {
+      setStatusTone('good')
+      completeStep({
+        stepId: ts.id,
+        passed: true,
+        criticalError: false,
+        metrics: { ok: true, marked },
+      })
+      return
+    }
+    setStatusTone('bad')
+    if (mode === 'exam') {
+      completeStep({
+        stepId: ts.id,
+        passed: false,
+        criticalError: Boolean(ts.criticalOnFail),
+        metrics: { ok: false, marked },
       })
     }
   }
@@ -815,6 +925,39 @@ export function ScenarioRunner({
             />
           )}
 
+          {running && step?.mechanic === 'strap-tighten' && (
+            <StrapTighten
+              step={step}
+              trainMode={trainMode}
+              onComplete={onStrapTighten}
+            />
+          )}
+
+          {running && step?.mechanic === 'windlass-turn' && (
+            <WindlassTurn
+              step={step}
+              trainMode={trainMode}
+              onComplete={onWindlassTurn}
+            />
+          )}
+
+          {running && step?.mechanic === 'device-secure' && (
+            <DeviceSecure
+              step={step}
+              trainMode={trainMode}
+              onComplete={onDeviceSecure}
+            />
+          )}
+
+          {running && step?.mechanic === 'time-mark' && (
+            <TimeMark
+              step={step}
+              trainMode={trainMode}
+              eventTimeMs={tqAppliedAt.current || startedAt.current || Date.now()}
+              onComplete={onTimeMark}
+            />
+          )}
+
           {running && step?.mechanic === 'breathing-observe' && (
             <BreathingObserve
               step={step}
@@ -827,7 +970,12 @@ export function ScenarioRunner({
           !(
             running &&
             step &&
-            (step.mechanic === 'hold-pressure' || step.mechanic === 'drag-place')
+            (step.mechanic === 'hold-pressure' ||
+              step.mechanic === 'drag-place' ||
+              step.mechanic === 'strap-tighten' ||
+              step.mechanic === 'windlass-turn' ||
+              step.mechanic === 'device-secure' ||
+              step.mechanic === 'time-mark')
           ) ? (
             <div className="scene-panel__foot">
               {running && step ? t(step.instructionKey) : t('status.ready')}

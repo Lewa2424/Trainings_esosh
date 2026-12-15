@@ -75,13 +75,13 @@
 
 | Критерій | Оцінка |
 | --- | --- |
-| Операції | choice → image-select TQ → hotspot → image-select windlass ref |
-| Ассети | tourniquet, gauze, marker, limb refs, time-label |
-| Механіки | choice-select, image-select, hotspot |
-| Заглушки | немає затягування/фіксації/запису часу як операцій |
-| Успадковано від СЛР | shell |
-| ТЗ | **не відповідає** |
-| Статус | **planned** |
+| Операції | info → need → kit → place → strap → windlass → secure → dual assess → time → aftercare |
+| Ассети | tourniquet sprite + limb series; casualty overview |
+| Механіки | choice, image-select, drag-place, strap-tighten, windlass-turn, device-secure, time-mark |
+| Заглушки | графічний backlog (ракурс/2-й ТQ/стани); програмні шари bleed/rod |
+| Успадковано від СЛР | ні |
+| ТЗ | відповідає (combined) у межах draft-графіки |
+| Статус | **готовий до приймання** (v0.3.0) · медицина **draft** |
 
 ## 06 · Тампонування (`wound-packing`)
 

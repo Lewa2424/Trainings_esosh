@@ -6,6 +6,7 @@ import type { AttemptResult, Scenario } from '../engine/types'
 import type { ProgressStore } from '../progress/localStore'
 import { createLocalProgressStore } from '../progress/localStore'
 import { EmergencyCallVisual } from '../ui/EmergencyCallVisual'
+import { TourniquetPartsVisual } from '../ui/TourniquetPartsVisual'
 import '../ui/trainer.css'
 import { toExternalAttemptPayload } from './exportTypes'
 
@@ -101,11 +102,15 @@ export function InformationalViewer({
         className={
           info.visual === 'emergency-call'
             ? 'info-layout info-layout--emergency'
-            : 'info-layout'
+            : info.visual === 'tourniquet-parts'
+              ? 'info-layout info-layout--tq'
+              : 'info-layout'
         }
       >
         {info.visual === 'emergency-call' ? (
           <EmergencyCallVisual />
+        ) : info.visual === 'tourniquet-parts' ? (
+          <TourniquetPartsVisual />
         ) : info.heroAssetId ? (
           <figure className="info-hero">
             <img

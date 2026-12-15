@@ -87,12 +87,12 @@ export const firstAidCourse = {
       block: 'II',
       blockTitleUk: 'Критичні кровотечі',
       titleUk: 'Накладання турнікета',
-      kind: 'interactive',
+      kind: 'combined',
       status: 'ready',
       scenarioId: 'tourniquet',
       awardId: 'badge-tourniquet',
       summaryUk:
-        'Навчитесь, коли потрібен турнікет, де його розміщувати та як контролювати затягування.',
+        'Коротке ознайомлення, потім практика: місце накладання, затягування, фіксація та час.',
     },
     {
       order: 6,

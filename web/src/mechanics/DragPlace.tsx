@@ -155,6 +155,53 @@ export function DragPlace({ step, trainMode, disabled, onComplete }: Props) {
             aria-hidden
           />
         ) : null}
+        {showTarget && step.trainScale ? (
+          <svg
+            className="drag-place__scale"
+            viewBox="0 0 1 1"
+            preserveAspectRatio="none"
+            aria-hidden
+          >
+            <line
+              x1={0.08}
+              y1={step.trainScale.woundCy}
+              x2={0.08}
+              y2={step.trainScale.correctBandCy}
+              className="drag-place__scale-line"
+            />
+            <circle
+              cx={0.08}
+              cy={step.trainScale.woundCy}
+              r={0.018}
+              className="drag-place__scale-dot"
+            />
+            <circle
+              cx={0.08}
+              cy={step.trainScale.correctBandCy}
+              r={0.018}
+              className="drag-place__scale-dot ok"
+            />
+            <circle
+              cx={0.08}
+              cy={step.trainScale.jointCy}
+              r={0.014}
+              className="drag-place__scale-dot joint"
+            />
+            <text x={0.12} y={step.trainScale.woundCy} className="drag-place__scale-label">
+              {t(step.trainScale.woundLabelKey)}
+            </text>
+            <text
+              x={0.12}
+              y={step.trainScale.correctBandCy}
+              className="drag-place__scale-label ok"
+            >
+              {t(step.trainScale.distanceLabelKey)}
+            </text>
+            <text x={0.12} y={step.trainScale.jointCy} className="drag-place__scale-label joint">
+              {t(step.trainScale.jointLabelKey)}
+            </text>
+          </svg>
+        ) : null}
         {showGhost && pos ? (
           <img
             className="drag-place__ghost"

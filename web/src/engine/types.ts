@@ -22,6 +22,10 @@ export type MechanicType =
   | 'breathing-observe'
   | 'hold-pressure'
   | 'drag-place'
+  | 'strap-tighten'
+  | 'windlass-turn'
+  | 'device-secure'
+  | 'time-mark'
 
 /** Observed breathing pattern in primary survey */
 export type BreathingPattern = 'normal' | 'absent' | 'abnormal'
@@ -173,6 +177,69 @@ export interface DragPlaceStep extends StepBase {
   controlHintKey?: string
   /** Short train cue under the item (drag / tap) */
   trainCueKey?: string
+  /**
+   * Train-only calibrated distance guide (educational model units, not raw pixels).
+   * Marks are normalized 0..1 along the limb axis used in the scenario art.
+   */
+  trainScale?: {
+    woundCy: number
+    jointCy: number
+    correctBandCy: number
+    woundLabelKey: string
+    jointLabelKey: string
+    distanceLabelKey: string
+  }
+}
+
+/** Pull free strap end until snug (visual state change). */
+export interface StrapTightenStep extends StepBase {
+  mechanic: 'strap-tighten'
+  sceneAssetId: string
+  successSceneAssetId: string
+  allowRetryInTrain?: boolean
+  pullHintKey?: string
+  /** Normalized pull distance (0..1 of frame diagonal) to complete */
+  pullThreshold?: number
+}
+
+/**
+ * Rotate windlass until virtual bleeding stops.
+ * Completion is scene-state based — not a fixed clinical turn count.
+ */
+export interface WindlassTurnStep extends StepBase {
+  mechanic: 'windlass-turn'
+  sceneAssetId: string
+  /** Optional frame after occlusion (same limb / angle) */
+  successSceneAssetId?: string
+  allowRetryInTrain?: boolean
+  turningHintKey?: string
+  doneHintKey?: string
+  /** User rotation progress 0..1 required to stop bleeding */
+  stopProgress?: number
+}
+
+/** Lock windlass in the clip / securement. */
+export interface DeviceSecureStep extends StepBase {
+  mechanic: 'device-secure'
+  sceneAssetId: string
+  successSceneAssetId?: string
+  target: SceneHotspot
+  allowRetryInTrain?: boolean
+  controlHintKey?: string
+  trainCueKey?: string
+  wrongKey?: string
+}
+
+/**
+ * Record application time shown on a training clock.
+ * Correct value comes from scenario event time (not auto-filled in exam).
+ */
+export interface TimeMarkStep extends StepBase {
+  mechanic: 'time-mark'
+  sceneAssetId?: string
+  allowRetryInTrain?: boolean
+  clockHintKey?: string
+  successMarkKey?: string
 }
 
 /**
@@ -228,6 +295,10 @@ export type ScenarioStep =
   | BreathingObserveStep
   | HoldPressureStep
   | DragPlaceStep
+  | StrapTightenStep
+  | WindlassTurnStep
+  | DeviceSecureStep
+  | TimeMarkStep
 
 export interface ScenarioOverlay {
   assetId: string
@@ -273,7 +344,7 @@ export interface InformationalContent {
    * Built-in informational illustration (HTML/CSS/SVG).
    * Used when a static asset would be an empty frame or unsuitable.
    */
-  visual?: 'emergency-call'
+  visual?: 'emergency-call' | 'tourniquet-parts'
   sections: InfoSection[]
   /** i18n key for the acknowledge CTA */
   acknowledgeKey?: string
