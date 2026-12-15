@@ -8,6 +8,12 @@ export const airwayObstructionScenario: Scenario = {
   scoringVersion: '0.1.0-draft',
   assetKitVersion: 'library@0.2.0',
   localeDefault: 'uk',
+  kind: 'combined',
+  info: {
+    heroAssetId: 'standing',
+    sections: [],
+    acknowledgeKey: 'info.acknowledge',
+  },
   titleKey: 'm07.title',
   subtitleKey: 'm07.subtitle',
   disclaimerKey: 'm07.disclaimer',

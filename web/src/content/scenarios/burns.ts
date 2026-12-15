@@ -8,6 +8,7 @@ export const burnsScenario: Scenario = {
   scoringVersion: '0.1.0-draft',
   assetKitVersion: 'library@0.2.0',
   localeDefault: 'uk',
+  kind: 'interactive',
   titleKey: 'm14.title',
   subtitleKey: 'm14.subtitle',
   disclaimerKey: 'm14.disclaimer',

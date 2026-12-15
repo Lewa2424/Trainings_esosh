@@ -5,7 +5,7 @@ import {
   type CourseModule,
 } from './content/course/first-aid-course'
 import { getScenario } from './content/scenarios/registry'
-import { ScenarioRunner } from './runtime/ScenarioRunner'
+import { ModuleRunner } from './runtime/ModuleRunner'
 import { CourseCatalog } from './ui/CourseCatalog'
 
 type View = { name: 'catalog' } | { name: 'module'; module: CourseModule }
@@ -18,7 +18,7 @@ function App() {
     if (scenario) {
       const order = String(view.module.order).padStart(2, '0')
       return (
-        <ScenarioRunner
+        <ModuleRunner
           scenario={scenario}
           courseId={firstAidCourse.id}
           moduleId={view.module.id}

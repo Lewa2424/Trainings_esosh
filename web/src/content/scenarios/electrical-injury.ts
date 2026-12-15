@@ -8,6 +8,12 @@ export const electricalInjuryScenario: Scenario = {
   scoringVersion: '0.1.0-draft',
   assetKitVersion: 'library@0.2.0',
   localeDefault: 'uk',
+  kind: 'combined',
+  info: {
+    heroAssetId: 'standing',
+    sections: [],
+    acknowledgeKey: 'info.acknowledge',
+  },
   titleKey: 'm15.title',
   subtitleKey: 'm15.subtitle',
   disclaimerKey: 'm15.disclaimer',

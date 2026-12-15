@@ -12,6 +12,7 @@ export const comprehensiveExamScenario: Scenario = {
   scoringVersion: '0.1.0-draft',
   assetKitVersion: 'library@0.2.0',
   localeDefault: 'uk',
+  kind: 'interactive',
   titleKey: 'm16.title',
   subtitleKey: 'm16.subtitle',
   disclaimerKey: 'm16.disclaimer',

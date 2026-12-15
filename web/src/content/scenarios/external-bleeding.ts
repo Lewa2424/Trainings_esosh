@@ -12,6 +12,7 @@ export const externalBleedingScenario: Scenario = {
   scoringVersion: '0.1.0-draft',
   assetKitVersion: 'library@0.2.0',
   localeDefault: 'uk',
+  kind: 'interactive',
   titleKey: 'm04.title',
   subtitleKey: 'm04.subtitle',
   disclaimerKey: 'm04.disclaimer',

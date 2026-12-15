@@ -8,7 +8,7 @@ import {
   toExternalAttemptPayload,
   type ExternalAttemptPayload,
 } from './exportTypes'
-import { ScenarioRunner } from './ScenarioRunner'
+import { ModuleRunner } from './ModuleRunner'
 
 export interface CreateTrainerOptions {
   /** DOM node owned by the host page */
@@ -56,14 +56,12 @@ export function createTrainer(options: CreateTrainerOptions): TrainerHandle {
     mountKey += 1
     root.render(
       <StrictMode>
-        <ScenarioRunner
+        <ModuleRunner
           key={mountKey}
           scenario={scenario}
-          initialMode={options.mode ?? 'train'}
           courseId={options.courseId}
           moduleId={options.moduleId}
           moduleLabel={options.moduleLabel}
-          previewAssetIds={options.previewAssetIds}
           progressStore={options.progressStore}
           onComplete={(result) => {
             lastResult = result

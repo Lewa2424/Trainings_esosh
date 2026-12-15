@@ -8,6 +8,7 @@ export const spinalInjuryScenario: Scenario = {
   scoringVersion: '0.1.0-draft',
   assetKitVersion: 'library@0.2.0',
   localeDefault: 'uk',
+  kind: 'interactive',
   titleKey: 'm12.title',
   subtitleKey: 'm12.subtitle',
   disclaimerKey: 'm12.disclaimer',

@@ -8,6 +8,7 @@ export const aedScenario: Scenario = {
   scoringVersion: '0.1.0-draft',
   assetKitVersion: 'library@0.2.0',
   localeDefault: 'uk',
+  kind: 'interactive',
   titleKey: 'm10.title',
   subtitleKey: 'm10.subtitle',
   disclaimerKey: 'm10.disclaimer',

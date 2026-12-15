@@ -1,6 +1,7 @@
 import {
   firstAidCourse,
   type CourseModule,
+  type ModuleKind,
   type ModuleStatus,
 } from '../content/course/first-aid-course'
 import './course.css'
@@ -15,6 +16,12 @@ const statusLabel: Record<ModuleStatus, string> = {
   'blocked-assets': 'Немає ассетів',
   planned: 'Заплановано',
   'skipped-implemented': 'Готово',
+}
+
+const kindLabel: Record<ModuleKind, string> = {
+  informational: 'Ознайомчий',
+  interactive: 'Тренажер',
+  combined: 'Ознайомлення + практика',
 }
 
 const openableStatuses: readonly ModuleStatus[] = [
@@ -51,9 +58,10 @@ export function CourseCatalog({ onOpenModule }: Props) {
 
       <h1>{firstAidCourse.titleUk}</h1>
       <p className="course__lead">
-        Інтерактивні мікротренінги в освітній послідовності. Порядок модулів —
-        навчальний, не універсальний алгоритм реальної події. Зміст до
-        експертної перевірки — демонстраційний.
+        Курс поєднує ознайомчі матеріали та практичні тренажери. Інтерактивність
+        застосовується лише там, де вона має навчальну цінність. Порядок модулів
+        — освітній, не універсальний алгоритм реальної події. Зміст до експертної
+        перевірки — демонстраційний.
       </p>
 
       {blocks.map((block) => {
@@ -77,6 +85,7 @@ export function CourseCatalog({ onOpenModule }: Props) {
                       </span>
                       <div>
                         <div className="course__title">{mod.titleUk}</div>
+                        <div className="course__kind">{kindLabel[mod.kind]}</div>
                         {mod.notesUk ? (
                           <div className="course__note">{mod.notesUk}</div>
                         ) : null}

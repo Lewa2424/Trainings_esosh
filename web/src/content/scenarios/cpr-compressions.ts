@@ -12,6 +12,7 @@ export const cprCompressionsScenario: Scenario = {
   scoringVersion: '0.1.0',
   assetKitVersion: '0.1.0',
   localeDefault: 'uk',
+  kind: 'interactive',
   titleKey: 'cpr.title',
   subtitleKey: 'cpr.subtitle',
   disclaimerKey: 'cpr.disclaimer',

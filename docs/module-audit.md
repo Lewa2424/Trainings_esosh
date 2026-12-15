@@ -28,13 +28,12 @@
 
 | Критерій | Оцінка |
 | --- | --- |
-| Операції фактично | hazard-detect на ДТП → image-select ЗІЗ → image-select наближення |
-| Ассети | `scene.road-accident`, `gloves-pair`, `equipment.first-aid-kit`, `standing`, `m16-traffic-cone` |
-| Механіки | hazard-detect, image-select |
-| Заглушки | координати небезпек draft; підхід через cone/standing замість сцени+дій |
-| Успадковано від СЛР | shell метрик, standing у шапці, award-текст |
-| Відповідність ТЗ | **часткова** — сцена небезпек є, ЗІЗ/рішення слабкі як «картки» |
-| Після аудиту | **in-progress** → ціль ітерації: **demo + browser QA → ready** |
+| Тип (оновлено) | **informational** |
+| Операції фактично | Читання + кнопка «Ознайомився. Далі» (без оцінки) |
+| Ассети | `scene.road-accident` (hero) |
+| Механіки в модулі | немає (hazard-detect лишився в бібліотеці) |
+| Відповідність новій концепції | **так** (demo QA `docs/qa/module-01-info/`) |
+| Каталог | **ready** |
 
 ## 02 · Первинний огляд (`primary-survey`)
 

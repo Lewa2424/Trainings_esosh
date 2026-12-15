@@ -80,7 +80,10 @@ export function ScenarioRunner({
 
   const step = scenario.steps[stepIndex]
   const trainMode = mode === 'train'
-  const ui = scenario.ui
+  const ui = scenario.ui ?? {
+    previewAssetIds: [],
+    showStepProgress: true,
+  }
   const previews = previewAssetIds?.length
     ? previewAssetIds
     : ui.previewAssetIds
@@ -377,7 +380,7 @@ export function ScenarioRunner({
     })
   }
 
-  const awardLabel = scenario.scoring.awardLabelKey
+  const awardLabel = scenario.scoring?.awardLabelKey
     ? t(scenario.scoring.awardLabelKey)
     : t('result.award.generic')
 

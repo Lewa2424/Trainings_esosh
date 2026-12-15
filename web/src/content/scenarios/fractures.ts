@@ -8,6 +8,7 @@ export const fracturesScenario: Scenario = {
   scoringVersion: '0.1.0-draft',
   assetKitVersion: 'library@0.2.0',
   localeDefault: 'uk',
+  kind: 'interactive',
   titleKey: 'm13.title',
   subtitleKey: 'm13.subtitle',
   disclaimerKey: 'm13.disclaimer',

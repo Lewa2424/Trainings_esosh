@@ -13,21 +13,55 @@ export function buildAttemptResult(input: {
   startedAt: number
   finishedAt: number
 }): AttemptResult {
+  const scoring = input.scenario.scoring
+  if (!scoring) {
+    throw new Error(
+      `Scenario ${input.scenario.id} has no scoring config for assessed attempts`,
+    )
+  }
   const criticalErrors = input.stepResults.filter((s) => s.criticalError).length
   const allPassed = input.stepResults.every((s) => s.passed)
   const passed =
-    allPassed &&
-    (!input.scenario.scoring.passRequiresNoCritical || criticalErrors === 0)
+    allPassed && (!scoring.passRequiresNoCritical || criticalErrors === 0)
 
   return {
     scenarioId: input.scenario.id,
     scenarioVersion: input.scenario.version,
     scoringVersion: input.scenario.scoringVersion,
     mode: input.mode,
+    completionKind: 'assessed',
     passed,
     criticalErrors,
     steps: input.stepResults,
-    awardId: passed ? input.scenario.scoring.awardId : undefined,
+    awardId: passed ? scoring.awardId : undefined,
+    startedAt: input.startedAt,
+    finishedAt: input.finishedAt,
+  }
+}
+
+export function buildAcknowledgmentResult(input: {
+  scenario: Scenario
+  startedAt: number
+  finishedAt: number
+}): AttemptResult {
+  const info = input.scenario.info
+  return {
+    scenarioId: input.scenario.id,
+    scenarioVersion: input.scenario.version,
+    scoringVersion: input.scenario.scoringVersion,
+    mode: 'train',
+    completionKind: 'acknowledged',
+    passed: true,
+    criticalErrors: 0,
+    steps: [
+      {
+        stepId: 'acknowledge',
+        passed: true,
+        criticalError: false,
+        metrics: { acknowledged: true },
+      },
+    ],
+    awardId: info?.acknowledgmentId,
     startedAt: input.startedAt,
     finishedAt: input.finishedAt,
   }

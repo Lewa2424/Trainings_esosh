@@ -655,3 +655,86 @@ body {
   border-color: var(--bad, #c25246);
   background: #fdf2f1;
 }
+
+/* —— Informational modules —— */
+.trainer--info {
+  max-width: 1100px;
+}
+
+.info-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.info-hero {
+  margin: 0;
+  background: #d7e5e4;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.info-hero img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.info-hero figcaption {
+  padding: 10px 14px;
+  font-size: 12px;
+  color: var(--ink-soft);
+  background: #fff;
+}
+
+.info-body {
+  display: grid;
+  gap: 14px;
+}
+
+.info-section {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px 18px;
+}
+
+.info-section h2 {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+}
+
+.info-section p {
+  margin: 0;
+  color: var(--ink-soft);
+  line-height: 1.55;
+}
+
+.info-ack {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.info-done {
+  background: #e7f5ee;
+  border-left: 4px solid var(--good);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+
+.info-done p {
+  margin: 8px 0 12px;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+@media (max-width: 860px) {
+  .info-layout {
+    grid-template-columns: 1fr;
+  }
+}

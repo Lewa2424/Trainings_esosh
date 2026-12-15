@@ -13,6 +13,12 @@ export const primarySurveyScenario: Scenario = {
   scoringVersion: '0.1.0-draft',
   assetKitVersion: 'library@0.2.0',
   localeDefault: 'uk',
+  kind: 'combined',
+  info: {
+    heroAssetId: 'standing',
+    sections: [],
+    acknowledgeKey: 'info.acknowledge',
+  },
   titleKey: 'm02.title',
   subtitleKey: 'm02.subtitle',
   disclaimerKey: 'm02.disclaimer',

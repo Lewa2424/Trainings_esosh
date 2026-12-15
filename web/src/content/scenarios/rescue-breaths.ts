@@ -8,6 +8,7 @@ export const rescueBreathsScenario: Scenario = {
   scoringVersion: '0.1.0-draft',
   assetKitVersion: 'library@0.2.0',
   localeDefault: 'uk',
+  kind: 'interactive',
   titleKey: 'm09.title',
   subtitleKey: 'm09.subtitle',
   disclaimerKey: 'm09.disclaimer',

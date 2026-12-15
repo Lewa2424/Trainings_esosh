@@ -2,25 +2,27 @@
 
 Оновлено: 2026-12-15
 
-## Статуси (після аудиту)
+## Методична модель
 
-| № | Каталог | Техніка | Операції | Візуал | Browser QA | Медицина |
-|---|---|---|---|---|---|---|
-| **01** | **ready** | implemented | demo-complete | demo | **passed** | draft |
-| 02–07, 09–16 | planned | scaffold | incomplete | cpr-shell→fixed engine | not-run | draft |
-| **08** | in-progress | implemented | MVP CPR | needs regression after UI refactor | not-run this pass | draft |
+| Тип | Призначення | Попередня класифікація |
+|---|---|---|
+| `informational` | Ознайомчий матеріал без оцінки | 01, 03, 12, 14 |
+| `interactive` | Практичний тренажер | 04–06, 08–11, 13, 16 |
+| `combined` | Текст + подальша практика | 02, 07, 15 |
 
-Аудит: `docs/module-audit.md`  
-QA М01: `docs/qa/module-01/`
+Тип задається `scenario.kind` (+ `course.modules[].kind`).  
+Движок: `ModuleRunner` → `InformationalViewer` / `ScenarioRunner` / `CombinedModuleRunner`.
 
-## Виправлення движка (обов’язкові)
+## Статуси
 
-- `scenario.ui` керує preview / rhythm / hazard метриками
-- Прибрано `standing` з шапки
-- Idle більше не дефолтить на `chest-closeup`
-- Сцена домінує в layout; CPR-метрики лише якщо `showRhythmMetrics`
-- Відзнака з `awardLabelKey` (не «Контроль ритму» для всіх)
+| № | kind | Каталог | Примітка |
+|---|---|---|---|
+| **01** | informational | **ready** | Ознайомчий demo QA |
+| 02–07, 09–16 | за класифікацією | planned | scaffolds |
+| **08** | interactive | in-progress | CPR; регресія після UI |
 
-## Далі
+Механіка `hazard-detect` збережена в бібліотеці (не в М01).
 
-Масова доробка 02–16 — **після узгодження якості модуля 01**.
+## QA М01 informational
+
+`docs/qa/module-01-info/` — без train/exam/таймерів/hotspot; лише «Ознайомився. Далі».

@@ -12,6 +12,7 @@ export const tourniquetScenario: Scenario = {
   scoringVersion: '0.1.0-draft',
   assetKitVersion: 'library@0.2.0',
   localeDefault: 'uk',
+  kind: 'interactive',
   titleKey: 'm05.title',
   subtitleKey: 'm05.subtitle',
   disclaimerKey: 'm05.disclaimer',

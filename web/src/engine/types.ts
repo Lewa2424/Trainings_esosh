@@ -1,11 +1,17 @@
 export type TrainerMode = 'train' | 'exam'
 
+/** How the module teaches — not every module is a scored trainer */
+export type ScenarioKind = 'informational' | 'interactive' | 'combined'
+
+export type CompletionKind = 'acknowledged' | 'assessed'
+
 export type SessionPhase =
   | 'idle'
   | 'briefing'
   | 'step'
   | 'feedback'
   | 'result'
+  | 'info'
 
 export type MechanicType =
   | 'image-select'
@@ -138,7 +144,7 @@ export interface ScenarioScoring {
 
 /** Per-scenario chrome — never inherit CPR defaults silently */
 export interface ScenarioUi {
-  /** Idle / briefing preview images (required for non-CPR modules) */
+  /** Idle / briefing preview images (required for interactive modules) */
   previewAssetIds: string[]
   /** Show compression rate / tap count / rhythm meter / countdown */
   showRhythmMetrics?: boolean
@@ -146,6 +152,22 @@ export interface ScenarioUi {
   showHazardMetrics?: boolean
   /** Show generic step progress N/M */
   showStepProgress?: boolean
+}
+
+export interface InfoSection {
+  titleKey: string
+  bodyKey: string
+}
+
+/** Structured reading material for informational / combined modules */
+export interface InformationalContent {
+  heroAssetId: string
+  sections: InfoSection[]
+  /** i18n key for the acknowledge CTA */
+  acknowledgeKey?: string
+  /** Demo progress id for «ознайомився» (not an exam badge) */
+  acknowledgmentId?: string
+  acknowledgmentLabelKey?: string
 }
 
 export interface Scenario {
@@ -158,11 +180,18 @@ export interface Scenario {
   titleKey: string
   subtitleKey: string
   disclaimerKey: string
+  /** Determines shell: reading vs trainer vs reading+practice */
+  kind: ScenarioKind
   modes: TrainerMode[]
   reviewStatus: 'draft' | 'medical-reviewed'
+  /** Required for informational and combined */
+  info?: InformationalContent
+  /** Empty for pure informational modules */
   steps: ScenarioStep[]
-  scoring: ScenarioScoring
-  ui: ScenarioUi
+  /** Required when steps are assessed */
+  scoring?: ScenarioScoring
+  /** Required for interactive / combined practice UI */
+  ui?: ScenarioUi
 }
 
 export interface AssessmentEvent {
@@ -186,6 +215,8 @@ export interface AttemptResult {
   scenarioVersion: string
   scoringVersion: string
   mode: TrainerMode
+  /** acknowledged = reading done; assessed = trainer attempt */
+  completionKind: CompletionKind
   passed: boolean
   criticalErrors: number
   steps: StepResult[]

@@ -5,12 +5,16 @@ export type ModuleStatus =
   | 'planned'
   | 'skipped-implemented'
 
+/** Course-level teaching format (mirrors scenario.kind) */
+export type ModuleKind = 'informational' | 'interactive' | 'combined'
+
 export interface CourseModule {
   order: number
   id: string
   block: 'I' | 'II' | 'III' | 'IV' | 'V'
   blockTitleUk: string
   titleUk: string
+  kind: ModuleKind
   status: ModuleStatus
   scenarioId?: string
   awardId?: string
@@ -30,11 +34,12 @@ export const firstAidCourse = {
       block: 'I',
       blockTitleUk: 'Первинна оцінка',
       titleUk: 'Оцінка місця події',
+      kind: 'informational',
       status: 'ready',
       scenarioId: 'scene-assessment',
-      awardId: 'badge-scene-assessment',
+      awardId: 'ack-scene-assessment',
       notesUk:
-        'Demo QA 2026-12-15: train/exam/critical/mobile. Координати небезпек — draft. Медицина — draft.',
+        'Informational: сцена ДТП + текст. Без оцінки/hotspot. hazard-detect збережено в бібліотеці.',
     },
     {
       order: 2,
@@ -42,6 +47,7 @@ export const firstAidCourse = {
       block: 'I',
       blockTitleUk: 'Первинна оцінка',
       titleUk: 'Первинний огляд постраждалого',
+      kind: 'combined',
       status: 'planned',
       scenarioId: 'primary-survey',
       awardId: 'badge-primary-survey',
@@ -54,6 +60,7 @@ export const firstAidCourse = {
       block: 'I',
       blockTitleUk: 'Первинна оцінка',
       titleUk: 'Виклик екстреної допомоги',
+      kind: 'informational',
       status: 'planned',
       scenarioId: 'emergency-call',
       awardId: 'badge-emergency-call',
@@ -66,6 +73,7 @@ export const firstAidCourse = {
       block: 'II',
       blockTitleUk: 'Критичні кровотечі',
       titleUk: 'Зупинка зовнішньої кровотечі',
+      kind: 'interactive',
       status: 'planned',
       scenarioId: 'external-bleeding',
       awardId: 'badge-external-bleeding',
@@ -78,6 +86,7 @@ export const firstAidCourse = {
       block: 'II',
       blockTitleUk: 'Критичні кровотечі',
       titleUk: 'Накладання турнікета',
+      kind: 'interactive',
       status: 'planned',
       scenarioId: 'tourniquet',
       awardId: 'badge-tourniquet',
@@ -90,6 +99,7 @@ export const firstAidCourse = {
       block: 'II',
       blockTitleUk: 'Критичні кровотечі',
       titleUk: 'Тампонування рани',
+      kind: 'interactive',
       status: 'planned',
       scenarioId: 'wound-packing',
       awardId: 'badge-wound-packing',
@@ -101,6 +111,7 @@ export const firstAidCourse = {
       block: 'III',
       blockTitleUk: 'Дихання та реанімація',
       titleUk: 'Стороннє тіло в дихальних шляхах',
+      kind: 'combined',
       status: 'planned',
       scenarioId: 'airway-obstruction',
       awardId: 'badge-airway-obstruction',
@@ -112,6 +123,7 @@ export const firstAidCourse = {
       block: 'III',
       blockTitleUk: 'Дихання та реанімація',
       titleUk: 'Компресії грудної клітки',
+      kind: 'interactive',
       status: 'in-progress',
       scenarioId: 'cpr-compressions',
       awardId: 'badge-cpr-rhythm',
@@ -123,6 +135,7 @@ export const firstAidCourse = {
       block: 'III',
       blockTitleUk: 'Дихання та реанімація',
       titleUk: 'Штучні вдихи та цикл СЛР',
+      kind: 'interactive',
       status: 'planned',
       scenarioId: 'rescue-breaths-cpr-cycle',
       awardId: 'badge-cpr-cycle',
@@ -134,6 +147,7 @@ export const firstAidCourse = {
       block: 'III',
       blockTitleUk: 'Дихання та реанімація',
       titleUk: 'Автоматичний зовнішній дефібрилятор (AED)',
+      kind: 'interactive',
       status: 'planned',
       scenarioId: 'aed',
       awardId: 'badge-aed',
@@ -145,6 +159,7 @@ export const firstAidCourse = {
       block: 'III',
       blockTitleUk: 'Дихання та реанімація',
       titleUk: 'Стабільне бокове положення',
+      kind: 'interactive',
       status: 'planned',
       scenarioId: 'recovery-position',
       awardId: 'badge-recovery-position',
@@ -156,6 +171,7 @@ export const firstAidCourse = {
       block: 'IV',
       blockTitleUk: 'Травми та особливі стани',
       titleUk: 'Підозра на травму хребта',
+      kind: 'informational',
       status: 'planned',
       scenarioId: 'spinal-injury',
       awardId: 'badge-spinal-injury',
@@ -167,6 +183,7 @@ export const firstAidCourse = {
       block: 'IV',
       blockTitleUk: 'Травми та особливі стани',
       titleUk: 'Переломи та іммобілізація',
+      kind: 'interactive',
       status: 'planned',
       scenarioId: 'fractures-immobilization',
       awardId: 'badge-fractures',
@@ -178,6 +195,7 @@ export const firstAidCourse = {
       block: 'IV',
       blockTitleUk: 'Травми та особливі стани',
       titleUk: 'Опіки',
+      kind: 'informational',
       status: 'planned',
       scenarioId: 'burns',
       awardId: 'badge-burns',
@@ -189,6 +207,7 @@ export const firstAidCourse = {
       block: 'IV',
       blockTitleUk: 'Травми та особливі стани',
       titleUk: 'Ураження електричним струмом',
+      kind: 'combined',
       status: 'planned',
       scenarioId: 'electrical-injury',
       awardId: 'badge-electrical-injury',
@@ -200,6 +219,7 @@ export const firstAidCourse = {
       block: 'V',
       blockTitleUk: 'Підсумковий контроль',
       titleUk: 'Комплексний ситуаційний іспит',
+      kind: 'interactive',
       status: 'planned',
       scenarioId: 'comprehensive-exam',
       awardId: 'badge-first-aid-course',

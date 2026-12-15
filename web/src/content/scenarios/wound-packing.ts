@@ -11,6 +11,7 @@ export const woundPackingScenario: Scenario = {
   scoringVersion: '0.1.0-draft',
   assetKitVersion: 'library@0.2.0',
   localeDefault: 'uk',
+  kind: 'interactive',
   titleKey: 'm06.title',
   subtitleKey: 'm06.subtitle',
   disclaimerKey: 'm06.disclaimer',

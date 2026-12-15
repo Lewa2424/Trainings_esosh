@@ -1,4 +1,8 @@
-import type { AttemptResult, TrainerMode } from '../engine/types'
+import type {
+  AttemptResult,
+  CompletionKind,
+  TrainerMode,
+} from '../engine/types'
 
 /** Unified payload for external hosts (future ESOSH or other sites). */
 export interface ExternalAttemptPayload {
@@ -10,6 +14,7 @@ export interface ExternalAttemptPayload {
   scenarioVersion: string
   scoringVersion: string
   mode: TrainerMode
+  completionKind: CompletionKind
   passed: boolean
   criticalErrors: number
   awardId?: string
@@ -39,6 +44,7 @@ export function toExternalAttemptPayload(
     scenarioVersion: result.scenarioVersion,
     scoringVersion: result.scoringVersion,
     mode: result.mode,
+    completionKind: result.completionKind,
     passed: result.passed,
     criticalErrors: result.criticalErrors,
     awardId: result.awardId,

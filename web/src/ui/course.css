@@ -39,6 +39,14 @@
   margin: 0 0 28px;
 }
 
+.course__kind {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #087e69;
+}
+
 .course__block {
   margin-bottom: 28px;
 }
