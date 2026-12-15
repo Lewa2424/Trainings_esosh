@@ -165,12 +165,12 @@ export const firstAidCourse = {
       block: 'III',
       blockTitleUk: 'Дихання та реанімація',
       titleUk: 'Стабільне бокове положення',
-      kind: 'interactive',
-      status: 'planned',
+      kind: 'combined',
+      status: 'ready',
       scenarioId: 'recovery-position',
       awardId: 'badge-recovery-position',
       summaryUk:
-        'Навчитесь, коли потрібне бокове положення та ключові кроки укладання.',
+        'Коротке ознайомлення, потім практика: показання, послідовність укладання, спостереження та реакція на зупинку дихання.',
     },
     {
       order: 12,
