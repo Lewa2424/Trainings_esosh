@@ -823,19 +823,28 @@
                        "path":  "/assets/reference-frames/recovery-arm-position-a.png",
                        "file":  "recovery-arm-position-a.png",
                        "kind":  "reference-frame",
-                       "width":  236,
-                       "height":  59,
+                       "width":  1906,
+                       "height":  577,
                        "likelyAlpha":  false,
-                       "bytes":  23165
+                       "bytes":  1150086
                    },
                    {
                        "path":  "/assets/reference-frames/recovery-arm-position-b.png",
                        "file":  "recovery-arm-position-b.png",
                        "kind":  "reference-frame",
-                       "width":  246,
-                       "height":  66,
+                       "width":  745,
+                       "height":  206,
                        "likelyAlpha":  false,
-                       "bytes":  24836
+                       "bytes":  164201
+                   },
+                   {
+                       "path":  "/assets/reference-frames/recovery-hand-covering-mouth.png",
+                       "file":  "recovery-hand-covering-mouth.png",
+                       "kind":  "reference-frame",
+                       "width":  1099,
+                       "height":  328,
+                       "likelyAlpha":  false,
+                       "bytes":  377565
                    },
                    {
                        "path":  "/assets/reference-frames/recovery-knee-bent.png",

@@ -93,6 +93,7 @@ export const assetSrc: Record<string, string> = {
   'recovery-knee-bent': '/assets/reference-frames/recovery-knee-bent.png',
   'recovery-side-position-a': '/assets/reference-frames/recovery-side-position-a.png',
   'recovery-side-position-b': '/assets/reference-frames/recovery-side-position-b.png',
+  'recovery-hand-covering-mouth': '/assets/reference-frames/recovery-hand-covering-mouth.png',
   'barrier-film-reference': '/assets/reference-frames/barrier-film-reference.png',
   'mask-case-reference': '/assets/reference-frames/mask-case-reference.png',
   'thermal-blanket-reference': '/assets/reference-frames/thermal-blanket-reference.png',

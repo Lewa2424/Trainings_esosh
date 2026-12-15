@@ -295,8 +295,8 @@
     {
       "id": "recovery-arm-position-a",
       "path": "reference-frames/recovery-arm-position-a.png",
-      "width": 236,
-      "height": 59,
+      "width": 1906,
+      "height": 577,
       "alpha": false,
       "modules": [
         11
@@ -308,8 +308,8 @@
     {
       "id": "recovery-arm-position-b",
       "path": "reference-frames/recovery-arm-position-b.png",
-      "width": 246,
-      "height": 66,
+      "width": 745,
+      "height": 206,
       "alpha": false,
       "modules": [
         11
@@ -355,6 +355,19 @@
       ],
       "kind": "reference-only",
       "note": "Unvalidated generated pose or equipment reference; not an instructional illustration; do not infer sequence or correct answer from image.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "recovery-hand-covering-mouth",
+      "path": "reference-frames/recovery-hand-covering-mouth.png",
+      "width": 1099,
+      "height": 328,
+      "alpha": false,
+      "modules": [
+        11
+      ],
+      "kind": "reference-only",
+      "note": "Wrong-option frame (hand covers mouth and nose) for the airway step; draft.",
       "reviewStatus": "draft"
     },
     {

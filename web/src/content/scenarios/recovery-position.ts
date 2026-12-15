@@ -179,7 +179,7 @@ export const recoveryPositionScenario: Scenario = {
         },
         {
           id: 'cover',
-          assetId: 'recovery-arm-position-b',
+          assetId: 'recovery-hand-covering-mouth',
           labelKey: 'm11.airway.opt.cover',
         },
       ],

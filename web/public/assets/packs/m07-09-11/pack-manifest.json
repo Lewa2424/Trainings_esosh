@@ -30,7 +30,8 @@
         "recovery-arm-position-b",
         "recovery-knee-bent",
         "recovery-side-position-a",
-        "recovery-side-position-b"
+        "recovery-side-position-b",
+        "recovery-hand-covering-mouth"
       ],
       "sequenceSource": "scenario-config-only"
     }

@@ -199,7 +199,7 @@ const AIRWAY_OPTS: M11ChoiceOpt[] = [
   },
   {
     id: 'cover',
-    assetId: 'recovery-arm-position-b',
+    assetId: 'recovery-hand-covering-mouth',
     labelKey: 'm11.airway.opt.cover',
     wrongExplainKey: 'm11.airway.why.cover',
     critical: true,
@@ -255,6 +255,8 @@ const DETERIORATION_OPTS: M11ChoiceOpt[] = [
     critical: true,
   },
 ]
+
+const SCENE_MAX_W = 500
 
 const CORRECT: Record<string, string> = {
   indicate: 'recovery',
@@ -467,7 +469,8 @@ export function M11PracticeRunner({
 
   const nat = M11_SCENE_NATURAL[sceneAsset] ?? { w: 249, h: 60 }
   // Cap display height at ~2× source to limit pixelation
-  const sceneH = Math.min(nat.h * 2, 168)
+  // Frames are tight full-body crops: a common max width keeps the person's scale equal between poses.
+  const sceneH = Math.min(nat.h * 2, 168, (SCENE_MAX_W * nat.h) / nat.w)
 
   const failedReview = result
     ? result.steps.filter((s) => !s.passed)
