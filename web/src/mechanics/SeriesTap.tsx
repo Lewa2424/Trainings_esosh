@@ -1,4 +1,9 @@
-import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import {
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
+} from 'react'
 import { resolveAssetSrc } from '../assets/characterKit'
 import { clientPointToNormalized, pointInHotspot } from '../engine/geometry'
 import type { SeriesTapStep } from '../engine/types'
@@ -10,16 +15,19 @@ interface Props {
   onComplete: (ok: boolean, metrics: { count: number; cleared: boolean }) => void
 }
 
-/** Back-blow series on character photo + overlay hand / train target. */
+const HAND_ANIM_MS = 420
+
+/** Back-blow series on character photo + transparent hand animation. */
 export function SeriesTap({ step, trainMode, onComplete }: Props) {
   const frameRef = useRef<HTMLDivElement>(null)
   const [count, setCount] = useState(0)
-  const [pulse, setPulse] = useState(false)
+  const [animating, setAnimating] = useState(false)
   const [miss, setMiss] = useState(false)
   const [done, setDone] = useState(false)
   const [cleared, setCleared] = useState(false)
+  const busyRef = useRef(false)
 
-  const showTarget = trainMode && !done
+  const showTarget = trainMode && !done && !animating
   const sceneSrc = step.sceneAssetId
     ? resolveAssetSrc(step.sceneAssetId)
     : null
@@ -27,8 +35,19 @@ export function SeriesTap({ step, trainMode, onComplete }: Props) {
     ? resolveAssetSrc(step.handAssetId)
     : null
 
+  function finishOk(next: number, isCleared: boolean) {
+    setCleared(isCleared)
+    setDone(true)
+    if (!step.awaitContinue) {
+      window.setTimeout(
+        () => onComplete(true, { count: next, cleared: isCleared }),
+        400,
+      )
+    }
+  }
+
   function onPointerDown(e: ReactPointerEvent<HTMLDivElement>) {
-    if (!e.isPrimary || done) return
+    if (!e.isPrimary || done || busyRef.current) return
     const el = frameRef.current
     if (!el) return
     e.preventDefault()
@@ -49,35 +68,26 @@ export function SeriesTap({ step, trainMode, onComplete }: Props) {
       }
       return
     }
-    const next = count + 1
-    setCount(next)
-    setPulse(true)
-    window.setTimeout(() => setPulse(false), 280)
 
-    const early =
-      typeof step.clearAfterCount === 'number' && next >= step.clearAfterCount
-    if (early) {
-      setCleared(true)
-      setDone(true)
-      if (!step.awaitContinue) {
-        window.setTimeout(
-          () => onComplete(true, { count: next, cleared: true }),
-          400,
-        )
+    busyRef.current = true
+    setAnimating(true)
+    const next = count + 1
+
+    window.setTimeout(() => {
+      setCount(next)
+      setAnimating(false)
+      busyRef.current = false
+
+      const early =
+        typeof step.clearAfterCount === 'number' && next >= step.clearAfterCount
+      if (early) {
+        finishOk(next, true)
+        return
       }
-      return
-    }
-    if (next >= step.maxCount) {
-      const isCleared = step.endState === 'cleared'
-      setCleared(isCleared)
-      setDone(true)
-      if (!step.awaitContinue) {
-        window.setTimeout(
-          () => onComplete(true, { count: next, cleared: isCleared }),
-          400,
-        )
+      if (next >= step.maxCount) {
+        finishOk(next, step.endState === 'cleared')
       }
-    }
+    }, HAND_ANIM_MS)
   }
 
   const target = step.regions.find((r) => step.correctRegionIds.includes(r.id))
@@ -93,10 +103,10 @@ export function SeriesTap({ step, trainMode, onComplete }: Props) {
   const handStyle =
     target && target.shape === 'ellipse'
       ? {
-          left: `${target.cx * 100}%`,
-          top: `${target.cy * 100}%`,
+          '--hand-x': `${target.cx * 100}%`,
+          '--hand-y': `${target.cy * 100}%`,
         }
-      : { left: '50%', top: '28%' }
+      : { '--hand-x': '50%', '--hand-y': '32%' }
 
   return (
     <div className="series-tap">
@@ -105,7 +115,7 @@ export function SeriesTap({ step, trainMode, onComplete }: Props) {
           'series-tap__frame',
           sceneSrc ? 'series-tap__frame--photo' : '',
           miss ? 'is-miss' : '',
-          pulse ? 'is-pulse' : '',
+          animating ? 'is-striking' : '',
           done ? 'is-done' : '',
           cleared ? 'is-cleared' : '',
         ]
@@ -123,27 +133,23 @@ export function SeriesTap({ step, trainMode, onComplete }: Props) {
             alt=""
             draggable={false}
           />
-        ) : (
-          <svg
-            className="series-tap__svg"
-            viewBox="0 0 100 120"
-            preserveAspectRatio="xMidYMid meet"
-            aria-hidden
-          >
-            <ellipse className="series-tap__torso" cx="50" cy="62" rx="28" ry="40" />
-            <circle className="series-tap__head" cx="50" cy="18" r="12" />
-          </svg>
-        )}
+        ) : null}
         {showTarget && targetStyle ? (
           <span className="series-tap__target" style={targetStyle} aria-hidden />
         ) : null}
-        {handSrc && pulse ? (
+        {handSrc ? (
           <img
-            className="series-tap__hand is-impact"
+            className={[
+              'series-tap__hand',
+              animating ? 'is-striking' : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
             src={handSrc}
             alt=""
             draggable={false}
-            style={handStyle}
+            style={handStyle as CSSProperties}
+            aria-hidden
           />
         ) : null}
         {done && cleared ? (

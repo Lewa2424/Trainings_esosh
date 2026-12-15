@@ -1,33 +1,39 @@
-# QA · Модуль 07 «Стороннє тіло в дихальних шляхах» (v0.3.1-draft)
+# QA · Модуль 07 «Стороннє тіло в дихальних шляхах» (v0.3.2-draft)
 
 Статус каталогу: **Готовий до приймання** · медичний статус: **draft**
 
-## Приймальні правки v0.3.1 (відеозауваження)
+## Приймальні правки v0.3.2 (графічна доробка)
 
 | Зауваження | Результат |
 |---|---|
-| Єдиний масштаб карток ознайомлення | OK · однакові `aspect-ratio` + масштаб зображень |
-| Підготовка: рятівник + нахил | OK · `choking-rescuer-pose` (`03b`) |
-| Поштовхи по спині без овала | OK · `m07-standing-back` + зона + рука (`04`) |
-| Положення рук без green/red spoilers | OK · нейтральні SVG; перевірка `05-hands-exam` |
-| Абдомінальні на фото + шари жесту | OK · `choking-rescuer-pose` + overlay (`06`) |
-| Візуал після відновлення прохідності | OK · `m07-standing-recovered` (`06b`) |
-| Дострокове припинення серії | OK · `clearAfterCount: 3` на абдомінальних |
-| Дефекти взуття standing | Частково · очищено фон; дрібні артефакти краю — backlog |
+| Рука поштовху без білого прямокутника | OK · `m07-backblow-hand.png` RGBA (кути alpha=0; перевірка magenta) |
+| Пропорції / орієнтація руки + нахил | OK · `m07-bent-back` + CSS strike 420 мс |
+| Синхрон анімації та лічильника | OK · лічильник після `HAND_ANIM_MS` (1/5 після удару) |
+| Три варіанти рук на одному торсі ESOSH | OK · `abd-hands-*` + `m07-clasp-hands` |
+| Без сцени-спойлера на виборі рук | OK · лише `abd-hands-*`; exam без `choking-rescuer-pose` |
+| Без підсвітки зони в контролі | OK · `.series-tap__target` count=0 у exam |
+| Без овалів / геометричних «людинок» | OK · фото Character Kit |
+| Регламент Character Kit / SVG / anti-spoiler | OK · `.cursor/rules/project-standards.mdc` §7 |
 
 ## Прогони
 
 | Сценарій | Результат |
 |---|---|
-| Навчання 12/12 | OK |
-| Перевірка (успіх) | OK · `08-exam-pass-or-result` |
-| Регресія M06 | OK · `12` |
+| Навчання: поштовхи 5/5 → руки → thrust clearAfter 3 | OK |
+| Перевірка: руки без spoiler; спина без target | OK |
+| Viewport 1920 / 1366 / 768 / 390 (етап рук / thrust) | OK · `v032/` |
 | `npm run build` | OK |
+
+## Візуальна інспекція скріншотів
+
+Фактично відкрито й переглянуто ключові кадри в `v032/` (info, back blows + strike, hands train/exam/mobile, thrust cleared).
+
+Залишок (не блокує техн. приймання): `m07-bent-back` = поворот standing-back; clasp з `gloved-hand-grip` не ідеальний Heimlich fist-wrap — див. backlog.
 
 ## Недостатні ассети
 
-Див. `docs/asset-backlog.md` (розділ M07): канонічний кашель, HD-спина, три фото положень рук, чиста вирізка взуття.
+Див. `docs/asset-backlog.md` (розділ M07).
 
-## Файли
+## Файли скріншотів
 
-`01`–`12` плюс `03b-prep`, `04b-back-blows-progress`, `05-hands-exam`, `06b-thrust-cleared`, `06c`–`06e`, `08-exam-pass-or-result`.
+`docs/qa/module-07/v032/`

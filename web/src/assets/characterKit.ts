@@ -57,7 +57,9 @@ export const assetSrc: Record<string, string> = {
   // Pack m07 / 09–11 — sprites
   'm07-choking-standing': '/assets/sprites/m07-choking-standing.png',
   'm07-standing-back': '/assets/sprites/m07-standing-back.png',
+  'm07-bent-back': '/assets/sprites/m07-bent-back.png',
   'm07-standing-recovered': '/assets/sprites/m07-standing-recovered.png',
+  'm07-backblow-hand': '/assets/sprites/m07-backblow-hand.png',
   'neutral-standing-alt': '/assets/sprites/neutral-standing-alt.png',
   'supine-top-candidate': '/assets/sprites/supine-top-candidate.png',
   'aed-bare-chest-top': '/assets/sprites/aed-bare-chest-top.png',
@@ -72,9 +74,9 @@ export const assetSrc: Record<string, string> = {
   // Pack m07 / 09–11 — reference frames
   'choking-bent-forward': '/assets/reference-frames/choking-bent-forward.png',
   'choking-rescuer-pose': '/assets/reference-frames/choking-rescuer-pose.png',
-  'abd-hands-correct': '/assets/ui/abd-hands-correct.svg',
-  'abd-hands-ribs': '/assets/ui/abd-hands-ribs.svg',
-  'abd-hands-low': '/assets/ui/abd-hands-low.svg',
+  'abd-hands-correct': '/assets/ui/abd-hands-correct.png',
+  'abd-hands-ribs': '/assets/ui/abd-hands-ribs.png',
+  'abd-hands-low': '/assets/ui/abd-hands-low.png',
   'gloved-open-hand-side': '/assets/reference-frames/gloved-open-hand-side.png',
   'gloved-hand-grip': '/assets/reference-frames/gloved-hand-grip.png',
   'airway-head-hands': '/assets/reference-frames/airway-head-hands.png',

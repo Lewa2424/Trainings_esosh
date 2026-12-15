@@ -8,9 +8,9 @@ import type { Scenario } from '../../engine/types'
  */
 export const airwayObstructionScenario: Scenario = {
   id: 'airway-obstruction',
-  version: '0.3.1-draft',
-  contentVersion: '0.3.1-draft',
-  scoringVersion: '0.3.1-draft',
+  version: '0.3.2-draft',
+  contentVersion: '0.3.2-draft',
+  scoringVersion: '0.3.2-draft',
   assetKitVersion: 'library@0.2.0',
   localeDefault: 'uk',
   kind: 'combined',
@@ -131,8 +131,8 @@ export const airwayObstructionScenario: Scenario = {
       hintKey: 'm07.blows.hint',
       criticalOnFail: true,
       schematic: 'back-blows',
-      sceneAssetId: 'm07-standing-back',
-      handAssetId: 'gloved-open-hand-side',
+      sceneAssetId: 'm07-bent-back',
+      handAssetId: 'm07-backblow-hand',
       maxCount: 5,
       endState: 'obstructed',
       allowRetryInTrain: true,
@@ -145,10 +145,10 @@ export const airwayObstructionScenario: Scenario = {
         {
           id: 'scapulae',
           shape: 'ellipse',
-          cx: 0.5,
-          cy: 0.27,
-          rx: 0.17,
-          ry: 0.07,
+          cx: 0.52,
+          cy: 0.34,
+          rx: 0.16,
+          ry: 0.08,
           labelKey: 'm07.blows.zone',
         },
       ],
@@ -181,7 +181,6 @@ export const airwayObstructionScenario: Scenario = {
       instructionKey: 'm07.hands.instruction',
       hintKey: 'm07.hands.hint',
       criticalOnFail: true,
-      contextSceneAssetId: 'choking-rescuer-pose',
       options: [
         {
           id: 'correct',
