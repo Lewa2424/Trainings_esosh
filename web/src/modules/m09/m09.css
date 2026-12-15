@@ -16,6 +16,36 @@
   max-width: 42rem;
 }
 
+/* Clear scene-panel__head badge; keep content from sliding under it */
+.m09 .scene-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.m09 .scene-panel__head {
+  flex: 0 0 auto;
+  margin-bottom: 4px;
+}
+
+.m09-scene-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 12px 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+}
+
+.m09-path-block {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 36rem;
+  margin: 0 auto;
+}
+
 .m09 .side-panel__title {
   margin: 0 0 0.65rem;
   font-size: 1.05rem;
@@ -139,17 +169,24 @@
 }
 
 .m09-path-list {
-  display: grid;
-  gap: 0.65rem;
-  margin: 0 0 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  width: 100%;
 }
 
 .m09-path-card {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
   text-align: left;
-  padding: 0.85rem 1rem;
+  padding: 0.9rem 1rem;
   border: 2px solid var(--m09-line);
   border-radius: 10px;
   background: #fff;
+  box-shadow: 0 1px 0 rgba(26, 35, 50, 0.06);
   cursor: pointer;
   color: inherit;
   font: inherit;
@@ -295,16 +332,35 @@
 }
 
 .m09-note {
-  margin: 0.5rem 0 0;
+  margin: 0;
+  padding: 0;
   font-size: 0.85rem;
   color: var(--m09-muted);
-  line-height: 1.4;
+  line-height: 1.45;
+}
+
+.m09-path-block > .m09-note {
+  padding: 0.15rem 0.15rem 0;
+}
+
+.m09 .completion-panel {
+  gap: 14px;
+}
+
+.m09 .completion-panel__steps {
+  gap: 12px;
+}
+
+.m09 .completion-panel__steps li {
+  background: #fff;
+  border: 1px solid var(--m09-line);
 }
 
 .m09-result-metrics {
-  margin: 0.75rem 0;
-  padding: 0.75rem;
-  background: var(--m09-panel);
+  margin: 0;
+  padding: 0.85rem 1rem;
+  background: #fff;
+  border: 1px solid var(--m09-line);
   border-radius: 8px;
   font-size: 0.9rem;
   line-height: 1.45;

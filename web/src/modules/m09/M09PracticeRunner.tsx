@@ -470,6 +470,7 @@ export function M09PracticeRunner({
         <section className="panel scene-panel">
           <div className="scene-panel__head">{phaseTitle(phase)}</div>
 
+          <div className="m09-scene-body">
           {phase === 'briefing' ? (
             <div className="scene-idle">
               <p className="m09-note">{t('m09.brief.note')}</p>
@@ -486,7 +487,7 @@ export function M09PracticeRunner({
           ) : null}
 
           {phase === 'path' ? (
-            <>
+            <div className="m09-path-block">
               <div className="m09-path-list">
                 <button
                   type="button"
@@ -506,7 +507,7 @@ export function M09PracticeRunner({
                 </button>
               </div>
               <p className="m09-note">{t('m09.path.note')}</p>
-            </>
+            </div>
           ) : null}
 
           {phase === 'airway' ? (
@@ -701,6 +702,7 @@ export function M09PracticeRunner({
               </div>
             </div>
           ) : null}
+          </div>
 
         </section>
 
