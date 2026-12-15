@@ -325,10 +325,9 @@ export function ScenarioRunner({
       mechanic === 'choice-select' && step.mechanic === 'choice-select'
         ? step.options.find((o) => o.id === optionId)?.wrongExplainKey
         : undefined
+    // Full why-text lives under the option; sidebar stays short (no duplicate)
     setStatus(
-      wrongExplain
-        ? t(wrongExplain)
-        : t(step.instructionKey),
+      wrongExplain ? t('feedback.incorrectChoice') : t(step.instructionKey),
     )
     if (mode === 'exam') {
       completeStep({
