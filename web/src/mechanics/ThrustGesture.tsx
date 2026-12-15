@@ -9,9 +9,15 @@ interface Props {
   onComplete: (ok: boolean, metrics: { count: number; cleared: boolean }) => void
 }
 
+/** Zone diameter is 28% of frame width (CSS); radius as width fraction. */
+const ZONE_RADIUS_X = 0.14
+const FIST_CORE_PX = 14
+const FIST_HALO_PX = 22
+
 /**
- * Abdominal thrusts on character photo: drag clasped hands inward and upward.
- * Direction overlays are programmatic layers — not baked into the photo.
+ * Abdominal thrusts: drag clasped hands up across a visible threshold arc.
+ * Crossing the top of the zone circle counts a thrust — no mouse release required.
+ * Pull back below the arc to re-arm the next thrust (continuous pumping).
  */
 export function ThrustGesture({ step, trainMode, onComplete }: Props) {
   const frameRef = useRef<HTMLDivElement>(null)
@@ -22,9 +28,20 @@ export function ThrustGesture({ step, trainMode, onComplete }: Props) {
   const [done, setDone] = useState(false)
   const [cleared, setCleared] = useState(false)
   const [wrong, setWrong] = useState(false)
-  const startRef = useRef<{ x: number; y: number } | null>(null)
+  /** Red threshold until crossed; green flash on successful hit. */
+  const [boundaryState, setBoundaryState] = useState<'idle' | 'hit'>('idle')
+  const countRef = useRef(0)
+  const armedRef = useRef(true)
+  const prevYRef = useRef<number | null>(null)
+  const doneRef = useRef(false)
 
   const rest = { x: 0.48, y: 0.62 }
+  const dragBounds = {
+    minX: rest.x - 0.1,
+    maxX: rest.x + 0.12,
+    minY: rest.y - 0.28,
+    maxY: rest.y + 0.06,
+  }
   const sceneSrc = step.sceneAssetId
     ? resolveAssetSrc(step.sceneAssetId)
     : null
@@ -32,6 +49,19 @@ export function ThrustGesture({ step, trainMode, onComplete }: Props) {
     ? resolveAssetSrc(step.clearedSceneAssetId)
     : null
   const showClearedVisual = done && cleared && clearedSrc
+
+  function frameSize() {
+    const el = frameRef.current
+    if (!el) return { w: 320, h: 400 }
+    const r = el.getBoundingClientRect()
+    return { w: r.width, h: r.height }
+  }
+
+  /** Round zone radii in normalized coords (circle is sized by width %). */
+  function zoneRadiusNorm() {
+    const { w, h } = frameSize()
+    return { xNorm: ZONE_RADIUS_X, yNorm: (ZONE_RADIUS_X * w) / h }
+  }
 
   function toNorm(clientX: number, clientY: number) {
     const el = frameRef.current
@@ -43,7 +73,15 @@ export function ThrustGesture({ step, trainMode, onComplete }: Props) {
     }
   }
 
+  function clampToDragBounds(p: { x: number; y: number }) {
+    return {
+      x: Math.min(dragBounds.maxX, Math.max(dragBounds.minX, p.x)),
+      y: Math.min(dragBounds.maxY, Math.max(dragBounds.minY, p.y)),
+    }
+  }
+
   function finishSeries(next: number, isCleared: boolean) {
+    doneRef.current = true
     setCleared(isCleared)
     setDone(true)
     setDragging(false)
@@ -56,6 +94,50 @@ export function ThrustGesture({ step, trainMode, onComplete }: Props) {
     }
   }
 
+  function registerThrust() {
+    if (doneRef.current) return
+    const next = countRef.current + 1
+    countRef.current = next
+    setCount(next)
+    setPulse(true)
+    setBoundaryState('hit')
+    window.setTimeout(() => setPulse(false), 280)
+    window.setTimeout(() => {
+      if (!doneRef.current) setBoundaryState('idle')
+    }, 420)
+    armedRef.current = false
+
+    const early =
+      typeof step.clearAfterCount === 'number' && next >= step.clearAfterCount
+    if (early) {
+      finishSeries(next, true)
+      return
+    }
+    if (next >= step.maxCount) {
+      finishSeries(next, step.endState === 'cleared')
+    }
+  }
+
+  function checkCrossing(p: { x: number; y: number }) {
+    const { yNorm } = zoneRadiusNorm()
+    const thresholdY = rest.y - yNorm
+    const prevY = prevYRef.current
+    prevYRef.current = p.y
+
+    // Re-arm only after a clear return below the arc (avoids double-count on one stroke).
+    if (!armedRef.current) {
+      if (p.y > thresholdY + 0.035) armedRef.current = true
+      return
+    }
+
+    if (prevY === null) return
+
+    // Count when fist center crosses the top arc upward.
+    if (prevY > thresholdY && p.y <= thresholdY) {
+      registerThrust()
+    }
+  }
+
   function onPointerDown(e: ReactPointerEvent<HTMLDivElement>) {
     if (!e.isPrimary || done) return
     e.preventDefault()
@@ -65,52 +147,43 @@ export function ThrustGesture({ step, trainMode, onComplete }: Props) {
       /* ignore */
     }
     const p = toNorm(e.clientX, e.clientY)
+    const { xNorm, yNorm } = zoneRadiusNorm()
     const near =
-      Math.abs(p.x - rest.x) < 0.24 && Math.abs(p.y - rest.y) < 0.22
+      Math.abs(p.x - rest.x) < xNorm * 1.35 &&
+      Math.abs(p.y - rest.y) < yNorm * 1.35
     if (!near) {
       setWrong(true)
       window.setTimeout(() => setWrong(false), 400)
-      if (!trainMode) onComplete(false, { count, cleared: false })
+      if (!trainMode) onComplete(false, { count: countRef.current, cleared: false })
       return
     }
-    startRef.current = p
+    const clamped = clampToDragBounds(p)
+    armedRef.current = clamped.y > rest.y - yNorm + 0.012
+    prevYRef.current = clamped.y
     setDragging(true)
-    setHand(p)
+    setHand(clamped)
     setWrong(false)
+    setBoundaryState('idle')
   }
 
   function onPointerMove(e: ReactPointerEvent<HTMLDivElement>) {
-    if (!dragging || !startRef.current) return
-    setHand(toNorm(e.clientX, e.clientY))
+    if (!dragging || doneRef.current) return
+    const clamped = clampToDragBounds(toNorm(e.clientX, e.clientY))
+    setHand(clamped)
+    checkCrossing(clamped)
   }
 
-  function onPointerUp(e: ReactPointerEvent<HTMLDivElement>) {
-    if (!dragging || !startRef.current) return
-    const end = toNorm(e.clientX, e.clientY)
-    const dx = end.x - startRef.current.x
-    const dy = startRef.current.y - end.y
+  function onPointerUp() {
+    if (!dragging) return
     setDragging(false)
     setHand(null)
-    startRef.current = null
-    const ok = dy > 0.08 && dy > Math.abs(dx) * 0.6 && dy < 0.45
-    if (!ok) {
+    prevYRef.current = null
+    // Continuous thrusts are counted on boundary cross — release alone is not an attempt.
+    // In control mode, releasing with zero thrusts after grabbing is a miss.
+    if (!trainMode && !doneRef.current && countRef.current === 0) {
       setWrong(true)
       window.setTimeout(() => setWrong(false), 450)
-      if (!trainMode) onComplete(false, { count, cleared: false })
-      return
-    }
-    const next = count + 1
-    setCount(next)
-    setPulse(true)
-    window.setTimeout(() => setPulse(false), 250)
-    const early =
-      typeof step.clearAfterCount === 'number' && next >= step.clearAfterCount
-    if (early) {
-      finishSeries(next, true)
-      return
-    }
-    if (next >= step.maxCount) {
-      finishSeries(next, step.endState === 'cleared')
+      onComplete(false, { count: 0, cleared: false })
     }
   }
 
@@ -138,7 +211,7 @@ export function ThrustGesture({ step, trainMode, onComplete }: Props) {
         onPointerCancel={() => {
           setDragging(false)
           setHand(null)
-          startRef.current = null
+          prevYRef.current = null
         }}
         role="application"
         aria-label={t(step.instructionKey)}
@@ -160,45 +233,85 @@ export function ThrustGesture({ step, trainMode, onComplete }: Props) {
         ) : null}
 
         {!showClearedVisual ? (
-          <svg
-            className="thrust-gesture__overlay"
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
-            aria-hidden
-          >
-            {trainMode && !done ? (
-              <ellipse
+          <div className="thrust-gesture__overlay" aria-hidden>
+            {/* Dashed zone around clasped hands */}
+            {!done ? (
+              <span
                 className="thrust-gesture__zone"
-                cx={rest.x * 100}
-                cy={rest.y * 100}
-                rx="11"
-                ry="8"
+                style={{ left: `${rest.x * 100}%`, top: `${rest.y * 100}%` }}
               />
             ) : null}
-            <g className={pulse ? 'thrust-gesture__fist-group is-pulse' : 'thrust-gesture__fist-group'}>
-              <circle
-                className="thrust-gesture__fist"
-                cx={hx}
-                cy={hy}
-                r="5.5"
-              />
-              <circle
-                className="thrust-gesture__fist thrust-gesture__fist--outer"
-                cx={hx + 3.5}
-                cy={hy}
-                r="5.5"
-              />
-            </g>
+
+            {/* Top arc = success threshold (red → green on hit) */}
+            {!done ? (
+              <svg
+                className={[
+                  'thrust-gesture__threshold',
+                  boundaryState === 'hit' ? 'is-hit' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                style={{ left: `${rest.x * 100}%`, top: `${rest.y * 100}%` }}
+                viewBox="0 0 100 100"
+              >
+                <path
+                  className="thrust-gesture__threshold-arc"
+                  d="M 22 18 A 44 44 0 0 1 78 18"
+                  fill="none"
+                  strokeLinecap="round"
+                />
+              </svg>
+            ) : null}
+
             {trainMode && !done && !dragging ? (
-              <path
+              <svg
                 className="thrust-gesture__arrow"
-                d={`M${rest.x * 100} ${rest.y * 100 + 8} L${rest.x * 100} ${rest.y * 100 - 14} M${rest.x * 100 - 5} ${rest.y * 100 - 8} L${rest.x * 100} ${rest.y * 100 - 16} L${rest.x * 100 + 5} ${rest.y * 100 - 8}`}
-                fill="none"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
+                style={{
+                  left: `${rest.x * 100}%`,
+                  top: `${(rest.y - ZONE_RADIUS_X * 0.85) * 100}%`,
+                }}
+                viewBox="0 0 28 36"
+                width="26"
+                height="34"
+              >
+                <path
+                  className="thrust-gesture__arrow-halo"
+                  d="M14 32 V10 M7 17 L14 8 L21 17"
+                  fill="none"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  className="thrust-gesture__arrow-line"
+                  d="M14 32 V10 M7 17 L14 8 L21 17"
+                  fill="none"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
             ) : null}
-          </svg>
+
+            {/* Concentric fist handle (restored) */}
+            {!done ? (
+              <span
+                className={
+                  pulse
+                    ? 'thrust-gesture__fist-stack is-pulse'
+                    : 'thrust-gesture__fist-stack'
+                }
+                style={{ left: `${hx}%`, top: `${hy}%` }}
+              >
+                <span
+                  className="thrust-gesture__fist thrust-gesture__fist--halo"
+                  style={{ width: FIST_HALO_PX, height: FIST_HALO_PX }}
+                />
+                <span
+                  className="thrust-gesture__fist"
+                  style={{ width: FIST_CORE_PX, height: FIST_CORE_PX }}
+                />
+              </span>
+            ) : null}
+          </div>
         ) : (
           <span className="thrust-gesture__cleared-badge" aria-hidden>
             ✓

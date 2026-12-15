@@ -392,13 +392,18 @@ body {
   background: #eef1f5;
 }
 
+/* M07 hand-position: full pack PNGs (1448×1086), no crop/recompose */
 .image-select--portrait {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .image-select--portrait .image-select__option img {
-  aspect-ratio: 10 / 13;
-  max-height: min(42vh, 220px);
+  aspect-ratio: auto;
+  width: 100%;
+  height: auto;
+  max-height: min(40vh, 260px);
+  object-fit: contain;
+  object-position: center;
   background: #f4f7f9;
 }
 
@@ -408,7 +413,7 @@ body {
   }
 
   .image-select--portrait .image-select__option img {
-    max-height: min(34vh, 190px);
+    max-height: min(32vh, 220px);
   }
 }
 
@@ -1845,8 +1850,90 @@ body {
   pointer-events: none;
 }
 
-.thrust-gesture__fist-group.is-pulse .thrust-gesture__fist {
-  filter: drop-shadow(0 0 6px rgba(25, 118, 210, 0.55));
+.thrust-gesture__zone {
+  position: absolute;
+  width: 28%;
+  aspect-ratio: 1;
+  height: auto;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  border: 2.5px dashed rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: 0 0 0 1px rgba(90, 120, 140, 0.25);
+}
+
+.thrust-gesture__threshold {
+  position: absolute;
+  width: 28%;
+  aspect-ratio: 1;
+  height: auto;
+  transform: translate(-50%, -50%);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.thrust-gesture__threshold-arc {
+  stroke: #e53935;
+  stroke-width: 5.5;
+  transition: stroke 0.15s ease;
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.9));
+}
+
+.thrust-gesture__threshold.is-hit .thrust-gesture__threshold-arc {
+  stroke: #2e7d32;
+  stroke-width: 6.5;
+  filter: drop-shadow(0 0 4px rgba(46, 125, 50, 0.55));
+}
+
+.thrust-gesture__arrow {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  overflow: visible;
+  filter: drop-shadow(0 1px 1px rgba(30, 50, 70, 0.2));
+}
+
+.thrust-gesture__arrow-halo {
+  stroke: rgba(255, 255, 255, 0.96);
+  stroke-width: 5;
+}
+
+.thrust-gesture__arrow-line {
+  stroke: #6b8fa8;
+  stroke-width: 2.4;
+}
+
+.thrust-gesture__fist-stack {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+}
+
+.thrust-gesture__fist-stack.is-pulse .thrust-gesture__fist:not(.thrust-gesture__fist--halo) {
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.9),
+    0 0 8px rgba(90, 130, 160, 0.5);
+}
+
+.thrust-gesture__fist {
+  position: absolute;
+  box-sizing: border-box;
+  border-radius: 50%;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: #6b8fa8;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 1px 3px rgba(30, 50, 70, 0.28);
+}
+
+.thrust-gesture__fist--halo {
+  background: rgba(255, 255, 255, 0.88);
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  box-shadow: none;
 }
 
 .series-tap__frame.is-miss,
@@ -1916,25 +2003,8 @@ body {
   text-align: center;
 }
 
-.thrust-gesture__zone {
-  fill: rgba(46, 125, 50, 0.12);
-  stroke: rgba(46, 125, 50, 0.65);
-  stroke-width: 1.5;
-  stroke-dasharray: 2 2;
-}
-
 .thrust-gesture__arm {
   stroke: #5b7c8a;
-}
-
-.thrust-gesture__fist {
-  fill: #64b5f6;
-  stroke: #1565c0;
-  stroke-width: 1;
-}
-
-.thrust-gesture__arrow {
-  stroke: #1976d2;
 }
 
 .thrust-gesture__navel {

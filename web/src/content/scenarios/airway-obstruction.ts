@@ -211,7 +211,6 @@ export const airwayObstructionScenario: Scenario = {
       sceneAssetId: 'choking-rescuer-pose',
       clearedSceneAssetId: 'm07-standing-recovered',
       maxCount: 5,
-      clearAfterCount: 3,
       endState: 'cleared',
       allowRetryInTrain: true,
       awaitContinue: true,
