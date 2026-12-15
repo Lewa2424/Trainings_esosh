@@ -74,12 +74,12 @@ export const firstAidCourse = {
       block: 'II',
       blockTitleUk: 'Критичні кровотечі',
       titleUk: 'Зупинка зовнішньої кровотечі',
-      kind: 'interactive',
+      kind: 'combined',
       status: 'ready',
       scenarioId: 'external-bleeding',
       awardId: 'badge-external-bleeding',
       summaryUk:
-        'Потренуєтесь розпізнати кровотечу, застосувати прямий тиск і закрити рану пов’язкою.',
+        'Коротке ознайомлення, потім практика: джерело кровотечі, прямий тиск, пов’язка та оцінка результату.',
     },
     {
       order: 5,

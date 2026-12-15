@@ -42,6 +42,20 @@ export function ChoiceSelect({
           {t(step.contextMessageKey)}
         </p>
       ) : null}
+      {step.equipmentAssetIds?.length ? (
+        <div className="choice-select__kit" aria-label={t(step.equipmentLabelKey ?? 'm04.prep.kit')}>
+          {step.equipmentLabelKey ? (
+            <p className="choice-select__kit-label">{t(step.equipmentLabelKey)}</p>
+          ) : null}
+          <ul className="choice-select__kit-list">
+            {step.equipmentAssetIds.map((id) => (
+              <li key={id} className="choice-select__kit-item">
+                <img src={resolveAssetSrc(id)} alt="" draggable={false} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       <div
         className="choice-select__list"
         role="listbox"

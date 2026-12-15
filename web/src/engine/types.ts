@@ -20,6 +20,8 @@ export type MechanicType =
   | 'hazard-detect'
   | 'rhythm'
   | 'breathing-observe'
+  | 'hold-pressure'
+  | 'drag-place'
 
 /** Observed breathing pattern in primary survey */
 export type BreathingPattern = 'normal' | 'absent' | 'abnormal'
@@ -91,6 +93,9 @@ export interface ChoiceSelectStep extends StepBase {
   contextSceneAssetId?: string
   /** Banner above options (situation message) */
   contextMessageKey?: string
+  /** Compact equipment tray (display only — not multi-select) */
+  equipmentAssetIds?: string[]
+  equipmentLabelKey?: string
   /**
    * After a correct pick, briefly show this asset (e.g. airway head-tilt result)
    * before advancing — never use unsuitable substitute art as the option itself.
@@ -129,6 +134,39 @@ export interface HotspotStep extends StepBase {
   successCalloutKey?: string
   /** Outcome after the check (e.g. no response) */
   successDetailKey?: string
+  /** Optional close-up shown after a correct tap (before continue) */
+  successRevealAssetId?: string
+}
+
+/**
+ * Hold pointer on the wound to simulate direct pressure.
+ * holdMs is a trainer parameter only — not a clinical duration.
+ */
+export interface HoldPressureStep extends StepBase {
+  mechanic: 'hold-pressure'
+  sceneAssetId: string
+  /** Shown while holding correctly (e.g. gloved hand on gauze) */
+  pressingAssetId?: string
+  regions: SceneHotspot[]
+  correctRegionIds: string[]
+  /** Technical hold duration for the exercise UI */
+  holdMs: number
+  allowRetryInTrain?: boolean
+  holdHintKey?: string
+  releaseWarnKey?: string
+}
+
+/** Drag a dressing/bandage onto the wound target zone. */
+export interface DragPlaceStep extends StepBase {
+  mechanic: 'drag-place'
+  sceneAssetId: string
+  /** Scene after successful placement */
+  successSceneAssetId: string
+  itemAssetId: string
+  itemLabelKey: string
+  target: SceneHotspot
+  allowRetryInTrain?: boolean
+  wrongPlaceKey?: string
 }
 
 /**
@@ -182,6 +220,8 @@ export type ScenarioStep =
   | HazardDetectStep
   | RhythmStep
   | BreathingObserveStep
+  | HoldPressureStep
+  | DragPlaceStep
 
 export interface ScenarioOverlay {
   assetId: string

@@ -8,7 +8,9 @@ import type {
   BreathingObserveStep,
   BreathingPattern,
   ChoiceSelectStep,
+  DragPlaceStep,
   HazardDetectStep,
+  HoldPressureStep,
   HotspotStep,
   RhythmStep,
   Scenario,
@@ -18,7 +20,9 @@ import type {
 } from '../engine/types'
 import { BreathingObserve } from '../mechanics/BreathingObserve'
 import { ChoiceSelect } from '../mechanics/ChoiceSelect'
+import { DragPlace } from '../mechanics/DragPlace'
 import { HazardDetect } from '../mechanics/HazardDetect'
+import { HoldPressure } from '../mechanics/HoldPressure'
 import { HotspotScene } from '../mechanics/HotspotScene'
 import { ImageSelect } from '../mechanics/ImageSelect'
 import type { ProgressStore } from '../progress/localStore'
@@ -459,6 +463,54 @@ export function ScenarioRunner({
     })
   }
 
+  function onHoldPressure(ok: boolean, heldMs: number) {
+    if (!running || step?.mechanic !== 'hold-pressure') return
+    const hs = step as HoldPressureStep
+    if (ok) {
+      setStatusTone('good')
+      completeStep({
+        stepId: hs.id,
+        passed: true,
+        criticalError: false,
+        metrics: { heldMs, ok: true },
+      })
+      return
+    }
+    setStatusTone('bad')
+    if (mode === 'exam') {
+      completeStep({
+        stepId: hs.id,
+        passed: false,
+        criticalError: Boolean(hs.criticalOnFail),
+        metrics: { heldMs, ok: false },
+      })
+    }
+  }
+
+  function onDragPlace(ok: boolean) {
+    if (!running || step?.mechanic !== 'drag-place') return
+    const ds = step as DragPlaceStep
+    if (ok) {
+      setStatusTone('good')
+      completeStep({
+        stepId: ds.id,
+        passed: true,
+        criticalError: false,
+        metrics: { ok: true },
+      })
+      return
+    }
+    setStatusTone('bad')
+    if (mode === 'exam') {
+      completeStep({
+        stepId: ds.id,
+        passed: false,
+        criticalError: Boolean(ds.criticalOnFail),
+        metrics: { ok: false },
+      })
+    }
+  }
+
   function onBreathingClassified(
     shown: BreathingPattern,
     chosen: BreathingPattern,
@@ -717,6 +769,14 @@ export function ScenarioRunner({
                 />
                 {hotspotFeedback && step.mechanic === 'hotspot' ? (
                   <div className="hotspot-feedback" role="status">
+                    {step.successRevealAssetId ? (
+                      <img
+                        className="hotspot-feedback__reveal"
+                        src={resolveAssetSrc(step.successRevealAssetId)}
+                        alt=""
+                        draggable={false}
+                      />
+                    ) : null}
                     {step.successCalloutKey ? (
                       <p className="hotspot-feedback__callout">
                         {t(step.successCalloutKey)}
@@ -738,6 +798,22 @@ export function ScenarioRunner({
                 ) : null}
               </div>
             )}
+
+          {running && step?.mechanic === 'hold-pressure' && (
+            <HoldPressure
+              step={step}
+              trainMode={trainMode}
+              onComplete={onHoldPressure}
+            />
+          )}
+
+          {running && step?.mechanic === 'drag-place' && (
+            <DragPlace
+              step={step}
+              trainMode={trainMode}
+              onComplete={onDragPlace}
+            />
+          )}
 
           {running && step?.mechanic === 'breathing-observe' && (
             <BreathingObserve
