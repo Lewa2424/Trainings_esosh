@@ -8,9 +8,9 @@ import type { Scenario } from '../../engine/types'
  */
 export const externalBleedingScenario: Scenario = {
   id: 'external-bleeding',
-  version: '0.3.1-draft',
-  contentVersion: '0.3.1-draft',
-  scoringVersion: '0.3.1-draft',
+  version: '0.3.2-draft',
+  contentVersion: '0.3.2-draft',
+  scoringVersion: '0.3.2-draft',
   assetKitVersion: 'library@0.2.0',
   localeDefault: 'uk',
   kind: 'combined',

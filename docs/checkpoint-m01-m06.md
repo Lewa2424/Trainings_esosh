@@ -12,7 +12,7 @@
 | 01 | ознайомчий | ready | `docs/qa/module-01-info/` + регресія nav |
 | 02 | комбінований | ready | `docs/qa/module-02/` |
 | 03 | ознайомчий | ready | `docs/qa/module-03/` |
-| 04 | тренажер | ready | `docs/qa/module-04/` |
+| 04 | combined | **прийнято** (v0.3.2, мед. draft) | `docs/qa/module-04-v03-accept/` |
 | 05 | тренажер | ready | `docs/qa/module-05/` |
 | 06 | тренажер | ready | `docs/qa/module-06/` |
 

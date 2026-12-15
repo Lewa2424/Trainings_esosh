@@ -30,4 +30,4 @@
 
 ## Версія змісту
 
-`contentVersion` / `scoringVersion`: `0.3.0-draft`.
+`contentVersion` / `scoringVersion`: `0.3.2-draft`. Медичний статус лишається **draft**.

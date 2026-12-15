@@ -63,13 +63,13 @@
 
 | Критерій | Оцінка |
 | --- | --- |
-| Операції | 3× image-select (ref-кадри) + hotspot на `casualty-arm-injury` |
-| Ассети | wound/pressure/dressing refs, gauze, shears, marker, standing |
-| Механіки | image-select, hotspot |
-| Заглушки | немає взаємодії з раною/пов’язкою як об’єктами; quiz по картинках |
-| Успадковано від СЛР | shell |
-| ТЗ | **не відповідає** |
-| Статус | **planned** |
+| Операції | hotspot → choice+kit → hold-pressure → drag-place → dual assess |
+| Ассети | casualty-arm / wound / pressure-hand / dressing refs; kit sprites |
+| Механіки | hotspot, choice-select, hold-pressure, drag-place |
+| Заглушки | графічний backlog (ракурс/сітка на частині frames) — не блокує |
+| Успадковано від СЛР | ні (власна сцена, без rhythm metrics) |
+| ТЗ | відповідає (combined = info + practice) |
+| Статус | **прийнято** (техн. v0.3.2) · медицина **draft** |
 
 ## 05 · Турнікет (`tourniquet`)
 

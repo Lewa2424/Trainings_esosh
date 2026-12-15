@@ -170,11 +170,6 @@ export function DragPlace({ step, trainMode, disabled, onComplete }: Props) {
         <div className="drag-place__tray">
           <p className="drag-place__tray-label">{t(step.itemLabelKey)}</p>
           <div className="drag-place__item-wrap">
-            {trainMode ? (
-              <span className="drag-place__drag-cue" aria-hidden>
-                <span className="drag-place__drag-arrow" />
-              </span>
-            ) : null}
             <button
               type="button"
               className={[

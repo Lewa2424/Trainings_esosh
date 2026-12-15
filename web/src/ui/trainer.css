@@ -562,8 +562,8 @@ body {
 
 .choice-select__scene img {
   width: auto;
-  max-width: min(100%, 260px);
-  max-height: min(32vh, 240px);
+  max-width: min(100%, 227px);
+  max-height: min(36vh, 227px);
   height: auto;
   object-fit: contain;
   border-radius: 12px;
@@ -1055,8 +1055,8 @@ body {
 
 .hotspot-feedback__reveal {
   width: auto;
-  max-width: min(100%, 240px);
-  max-height: min(28vh, 220px);
+  max-width: min(100%, 227px);
+  max-height: min(36vh, 227px);
   height: auto;
   object-fit: contain;
   justify-self: center;
@@ -1091,7 +1091,7 @@ body {
 }
 
 .equip-kit__card {
-  width: 92px;
+  width: 129px;
   display: grid;
   gap: 6px;
   justify-items: center;
@@ -1099,8 +1099,8 @@ body {
 }
 
 .equip-kit__thumb {
-  width: 72px;
-  height: 72px;
+  width: 101px;
+  height: 101px;
   display: grid;
   place-items: center;
   background: #eef1f5;
@@ -1139,8 +1139,8 @@ body {
   overflow: hidden;
   background: #e8ebf0;
   cursor: pointer;
-  width: fit-content;
-  max-width: 100%;
+  /* Tuned size: 189px + 20% */
+  width: min(100%, 227px);
   margin: 0 auto;
 }
 
@@ -1155,9 +1155,8 @@ body {
 .hold-pressure__img,
 .hold-pressure__hand {
   display: block;
-  /* Modest upscale of tiny refs (~2×), not full-panel stretch */
-  width: min(100%, 240px);
-  max-height: min(34vh, 240px);
+  width: 100%;
+  max-height: min(36vh, 227px);
   height: auto;
   object-fit: contain;
   pointer-events: none;
@@ -1168,7 +1167,6 @@ body {
   inset: 0;
   width: 100%;
   height: 100%;
-  max-width: none;
   max-height: none;
   object-fit: contain;
 }
@@ -1235,9 +1233,9 @@ body {
 
 .drag-place__target {
   position: absolute;
-  border: 2px dashed rgba(25, 118, 210, 0.65);
+  border: 2px dashed rgba(46, 125, 50, 0.7);
   border-radius: 50%;
-  background: rgba(25, 118, 210, 0.12);
+  background: rgba(46, 125, 50, 0.14);
   pointer-events: none;
   animation: drag-target-pulse 1.6s ease-in-out infinite;
 }
@@ -1256,8 +1254,8 @@ body {
 
 .drag-place__ghost {
   position: absolute;
-  width: 72px;
-  height: 72px;
+  width: 100px;
+  height: 100px;
   object-fit: contain;
   transform: translate(-50%, -50%);
   pointer-events: none;
@@ -1323,8 +1321,8 @@ body {
 }
 
 .drag-place__item {
-  width: 96px;
-  height: 96px;
+  width: 134px;
+  height: 134px;
   padding: 8px;
   border: 2px solid #d8dee6;
   border-radius: 14px;
@@ -1372,9 +1370,12 @@ body {
 }
 
 @media (max-width: 768px) {
+  .hold-pressure__frame {
+    width: min(100%, 227px);
+  }
+
   .hold-pressure__img {
-    max-width: min(100%, 220px);
-    max-height: min(30vh, 220px);
+    max-height: min(36vh, 227px);
   }
 
   .drag-place__frame,
@@ -1383,12 +1384,17 @@ body {
   }
 
   .equip-kit__card {
-    width: 80px;
+    width: 112px;
   }
 
   .equip-kit__thumb {
-    width: 64px;
-    height: 64px;
+    width: 90px;
+    height: 90px;
+  }
+
+  .drag-place__item {
+    width: 118px;
+    height: 118px;
   }
 
   .drag-place__drag-cue {
