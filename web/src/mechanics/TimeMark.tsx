@@ -1,13 +1,12 @@
 import { useMemo, useState } from 'react'
-import { resolveAssetSrc } from '../assets/characterKit'
 import type { TimeMarkStep } from '../engine/types'
 import { t } from '../content/i18n'
+import { TourniquetLimbStage } from './TourniquetLimbStage'
 
 interface Props {
   step: TimeMarkStep
   trainMode: boolean
   disabled?: boolean
-  /** Epoch ms of effective TQ application */
   eventTimeMs: number
   onComplete: (ok: boolean, marked: string) => void
 }
@@ -19,16 +18,21 @@ function formatHm(ms: number) {
   return `${hh}:${mm}`
 }
 
-function distractorTimes(correct: string, eventMs: number) {
-  const base = new Date(eventMs)
-  const a = new Date(base.getTime() - 12 * 60_000)
-  const b = new Date(base.getTime() + 17 * 60_000)
-  const opts = [correct, formatHm(a.getTime()), formatHm(b.getTime())]
-  // stable shuffle by minute parity
-  return base.getMinutes() % 2 === 0 ? opts : [opts[1], opts[0], opts[2]]
+function normalizeInput(raw: string) {
+  const cleaned = raw.replace(/[^\d]/g, '').slice(0, 4)
+  if (cleaned.length <= 2) return cleaned
+  return `${cleaned.slice(0, 2)}:${cleaned.slice(2)}`
 }
 
-/** Pick the application time shown on the training clock. */
+function isValidHm(value: string) {
+  const m = /^(\d{2}):(\d{2})$/.exec(value)
+  if (!m) return false
+  const h = Number(m[1])
+  const min = Number(m[2])
+  return h >= 0 && h <= 23 && min >= 0 && min <= 59
+}
+
+/** Enter application time shown on the training clock (ГГ:ХХ). */
 export function TimeMark({
   step,
   trainMode,
@@ -37,38 +41,36 @@ export function TimeMark({
   onComplete,
 }: Props) {
   const correct = useMemo(() => formatHm(eventTimeMs), [eventTimeMs])
-  const options = useMemo(
-    () => distractorTimes(correct, eventTimeMs),
-    [correct, eventTimeMs],
-  )
-  const [picked, setPicked] = useState<string | null>(null)
+  const [value, setValue] = useState('')
   const [marked, setMarked] = useState(false)
+  const [wrong, setWrong] = useState(false)
 
-  function choose(value: string) {
+  function submit() {
     if (disabled || marked) return
-    const ok = value === correct
-    setPicked(value)
-    if (ok) {
-      setMarked(true)
-      window.setTimeout(() => onComplete(true, value), 600)
+    const typed = value.trim()
+    if (!isValidHm(typed)) {
+      setWrong(true)
       return
     }
-    if (!trainMode || !step.allowRetryInTrain) {
-      onComplete(false, value)
+    const ok = typed === correct
+    if (ok) {
+      setMarked(true)
+      setWrong(false)
+      return
     }
+    setWrong(true)
+    if (!trainMode || !step.allowRetryInTrain) {
+      onComplete(false, typed)
+    }
+  }
+
+  function continueOk() {
+    onComplete(true, correct)
   }
 
   return (
     <div className="time-mark">
-      {step.sceneAssetId ? (
-        <div className="time-mark__scene">
-          <img
-            src={resolveAssetSrc(step.sceneAssetId)}
-            alt=""
-            draggable={false}
-          />
-        </div>
-      ) : null}
+      <TourniquetLimbStage phase="secured" showBleed={false} bleedOpacity={0.04} />
       <div className="time-mark__panel">
         <div className="time-mark__clock" aria-hidden>
           <span className="time-mark__clock-face">{correct}</span>
@@ -77,37 +79,58 @@ export function TimeMark({
           </span>
         </div>
         <p className="time-mark__prompt">{t(step.instructionKey)}</p>
-        <div className="time-mark__options" role="listbox" aria-label={t(step.titleKey)}>
-          {options.map((opt) => {
-            const selected = picked === opt
-            const showMark = trainMode && selected
-            const isCorrect = opt === correct
-            return (
-              <button
-                key={opt}
-                type="button"
-                role="option"
-                aria-selected={selected}
-                className={[
-                  'time-mark__option',
-                  selected ? 'is-selected' : '',
-                  showMark && isCorrect ? 'is-ok' : '',
-                  showMark && !isCorrect ? 'is-bad' : '',
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
-                disabled={disabled || marked}
-                onClick={() => choose(opt)}
-              >
-                {opt}
-              </button>
-            )
-          })}
-        </div>
+        <label className="time-mark__field">
+          <span className="time-mark__field-label">{t('m05.time.inputLabel')}</span>
+          <input
+            className={[
+              'time-mark__input',
+              wrong ? 'is-bad' : '',
+              marked ? 'is-ok' : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+            inputMode="numeric"
+            autoComplete="off"
+            placeholder="ГГ:ХХ"
+            maxLength={5}
+            value={value}
+            disabled={disabled || marked}
+            aria-invalid={wrong}
+            onChange={(e) => {
+              setValue(normalizeInput(e.target.value))
+              setWrong(false)
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') submit()
+            }}
+          />
+        </label>
+        {!marked ? (
+          <button
+            type="button"
+            className="btn btn--primary"
+            disabled={disabled || value.length < 4}
+            onClick={submit}
+          >
+            {t('m05.time.submit')}
+          </button>
+        ) : null}
+        {wrong && !marked ? (
+          <p className="time-mark__wrong" role="status">
+            {t(trainMode ? 'm05.time.wrongTrain' : 'm05.time.wrongExam')}
+          </p>
+        ) : null}
         {marked ? (
-          <div className="time-mark__badge" role="status">
-            <strong>{t(step.successMarkKey ?? 'm05.time.marked')}</strong>
-            <span className="time-mark__badge-value">TQ · {correct}</span>
+          <div className="op-result" role="status">
+            <div className="time-mark__badge">
+              <strong>{t(step.successMarkKey ?? 'm05.time.marked')}</strong>
+              <span className="time-mark__badge-value">
+                {t('m05.time.badgePrefix')} {correct}
+              </span>
+            </div>
+            <button type="button" className="btn btn--primary" onClick={continueOk}>
+              {t('action.next')}
+            </button>
           </div>
         ) : null}
         {!trainMode ? (

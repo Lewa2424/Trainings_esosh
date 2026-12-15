@@ -18,7 +18,7 @@
 | **02** | combined | **ready** | Прийнято |
 | **03** | informational | **ready** | Прийнято |
 | **04** | combined | **ready** | **Прийнято** · v0.3.2: розміри, зелена зона drag, без шахів на key frames; QA `module-04-v03-accept`; мед. draft |
-| **05** | combined | **готовий до приймання** | v0.3.0: info + place/strap/windlass/time; QA `module-05-v03`; мед. draft |
+| **05** | combined | **готовий до остаточної приймання** | v0.3.1: проксимальний SVG-ТQ, «Далі» після результату, ввід часу; QA `module-05-v03`; мед. draft |
 | **06** | interactive | **ready** | Тампонування |
 | 07, 09–16 | за класифікацією | planned | — |
 | **08** | interactive | in-progress | CPR; поза контрольною точкою |

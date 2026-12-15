@@ -1,8 +1,9 @@
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
-import { resolveAssetSrc } from '../assets/characterKit'
 import { clientPointToNormalized, pointInHotspot } from '../engine/geometry'
 import type { DeviceSecureStep } from '../engine/types'
 import { t } from '../content/i18n'
+import { TourniquetLimbStage } from './TourniquetLimbStage'
+import { resolveAssetSrc } from '../assets/characterKit'
 
 interface Props {
   step: DeviceSecureStep
@@ -11,11 +12,13 @@ interface Props {
   onComplete: (ok: boolean) => void
 }
 
-/** Tap or drag the windlass into the securement clip. */
+/** Tap the windlass clip to secure the rod. */
 export function DeviceSecure({ step, trainMode, disabled, onComplete }: Props) {
   const frameRef = useRef<HTMLDivElement>(null)
   const [secured, setSecured] = useState(false)
   const [wrong, setWrong] = useState(false)
+  const useLimb = step.useLimbStage !== false
+  const awaitContinue = Boolean(step.awaitContinue ?? useLimb)
 
   function trySecure(clientX: number, clientY: number) {
     const frame = frameRef.current
@@ -25,7 +28,9 @@ export function DeviceSecure({ step, trainMode, disabled, onComplete }: Props) {
     if (ok) {
       setSecured(true)
       setWrong(false)
-      window.setTimeout(() => onComplete(true), 500)
+      if (!awaitContinue) {
+        window.setTimeout(() => onComplete(true), 400)
+      }
       return
     }
     setWrong(true)
@@ -40,47 +45,68 @@ export function DeviceSecure({ step, trainMode, disabled, onComplete }: Props) {
     trySecure(e.clientX, e.clientY)
   }
 
-  const sceneId =
-    secured && step.successSceneAssetId
-      ? step.successSceneAssetId
-      : step.sceneAssetId
+  const targetStyle =
+    step.target.shape === 'ellipse'
+      ? {
+          left: `${(step.target.cx - step.target.rx) * 100}%`,
+          top: `${(step.target.cy - step.target.ry) * 100}%`,
+          width: `${step.target.rx * 200}%`,
+          height: `${step.target.ry * 200}%`,
+        }
+      : {
+          left: `${step.target.x * 100}%`,
+          top: `${step.target.y * 100}%`,
+          width: `${step.target.w * 100}%`,
+          height: `${step.target.h * 100}%`,
+        }
 
   return (
     <div className="device-secure">
-      <div
-        className={[
-          'device-secure__frame',
-          secured ? 'is-secured' : '',
-          trainMode && !secured ? 'has-hint' : '',
-        ]
-          .filter(Boolean)
-          .join(' ')}
-        ref={frameRef}
-        onPointerDown={onPointer}
-        role="button"
-        tabIndex={0}
-        aria-label={t(step.instructionKey)}
-      >
-        <img
-          className="device-secure__img"
-          src={resolveAssetSrc(sceneId)}
-          alt=""
-          draggable={false}
+      {useLimb ? (
+        <TourniquetLimbStage
+          phase={secured ? 'secured' : 'turning'}
+          progress={secured ? 1 : 0.85}
+          windlassAngleDeg={secured ? 25 : 90}
+          trainMode={trainMode}
+          showBleed={!secured}
+          bleedOpacity={secured ? 0.05 : 0.2}
+          showTarget={trainMode && !secured}
+          targetStyle={targetStyle}
+          frameRef={frameRef}
+          onPointerDown={onPointer}
+          ariaLabel={t(step.instructionKey)}
         />
-        {trainMode && !secured && step.target.shape === 'ellipse' ? (
-          <span
-            className="device-secure__target"
-            style={{
-              left: `${(step.target.cx - step.target.rx) * 100}%`,
-              top: `${(step.target.cy - step.target.ry) * 100}%`,
-              width: `${step.target.rx * 200}%`,
-              height: `${step.target.ry * 200}%`,
-            }}
-            aria-hidden
+      ) : (
+        <div
+          className={[
+            'device-secure__frame',
+            secured ? 'is-secured' : '',
+            trainMode && !secured ? 'has-hint' : '',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+          ref={frameRef}
+          onPointerDown={onPointer}
+          role="button"
+          tabIndex={0}
+          aria-label={t(step.instructionKey)}
+        >
+          <img
+            className="device-secure__img"
+            src={resolveAssetSrc(
+              secured && step.successSceneAssetId
+                ? step.successSceneAssetId
+                : step.sceneAssetId,
+            )}
+            alt=""
+            draggable={false}
           />
-        ) : null}
-        {secured ? <span className="device-secure__lock" aria-hidden>✓</span> : null}
-      </div>
+          {trainMode && !secured ? (
+            <span className="device-secure__target" style={targetStyle} aria-hidden />
+          ) : null}
+        </div>
+      )}
+
       <p className="device-secure__cue" role="status">
         {secured
           ? t('m05.secure.done')
@@ -94,6 +120,15 @@ export function DeviceSecure({ step, trainMode, disabled, onComplete }: Props) {
         <p className="device-secure__wrong" role="status">
           {t(step.wrongKey ?? 'm05.secure.wrong')}
         </p>
+      ) : null}
+
+      {secured && awaitContinue ? (
+        <div className="op-result">
+          <p className="op-result__text">{t('m05.secure.result')}</p>
+          <button type="button" className="btn btn--primary" onClick={() => onComplete(true)}>
+            {t('action.next')}
+          </button>
+        </div>
       ) : null}
     </div>
   )

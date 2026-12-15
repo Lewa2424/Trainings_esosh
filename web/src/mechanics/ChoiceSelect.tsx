@@ -1,6 +1,7 @@
 import { resolveAssetSrc } from '../assets/characterKit'
 import { t } from '../content/i18n'
 import type { ChoiceSelectStep } from '../engine/types'
+import { TourniquetLimbStage } from './TourniquetLimbStage'
 
 interface Props {
   step: ChoiceSelectStep
@@ -24,7 +25,19 @@ export function ChoiceSelect({
 
   return (
     <div className="choice-select">
-      {step.contextSceneAssetId ? (
+      {step.contextLimbPhase ? (
+        <div className="choice-select__scene choice-select__scene--limb">
+          <TourniquetLimbStage
+            phase={step.contextLimbPhase}
+            showBleed={
+              step.contextLimbPhase === 'bleeding' ||
+              step.contextLimbPhase === 'bare' ||
+              step.contextLimbPhase === 'placed'
+            }
+            bleedOpacity={step.contextLimbPhase === 'bleeding' ? 0.92 : undefined}
+          />
+        </div>
+      ) : step.contextSceneAssetId ? (
         <div className="choice-select__scene">
           <img
             src={resolveAssetSrc(step.contextSceneAssetId)}

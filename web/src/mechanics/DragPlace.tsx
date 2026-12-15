@@ -3,6 +3,7 @@ import { resolveAssetSrc } from '../assets/characterKit'
 import { clientPointToNormalized, pointInHotspot } from '../engine/geometry'
 import type { DragPlaceStep } from '../engine/types'
 import { t } from '../content/i18n'
+import { TourniquetLimbStage } from './TourniquetLimbStage'
 
 interface Props {
   step: DragPlaceStep
@@ -27,9 +28,16 @@ export function DragPlace({ step, trainMode, disabled, onComplete }: Props) {
   const dragOrigin = useRef<{ x: number; y: number } | null>(null)
   const hasMovedRef = useRef(false)
 
+  const useLimb = Boolean(step.successLimbPhase)
+  const awaitContinue = Boolean(step.awaitContinue ?? useLimb)
+
+  function finishOk() {
+    onComplete(true)
+  }
+
   function tryPlace(clientX: number, clientY: number) {
     const frame = frameRef.current
-    if (!frame) return
+    if (!frame || placed) return
     const p = clientPointToNormalized(clientX, clientY, frame)
     const ok = pointInHotspot(p.x, p.y, step.target)
     if (ok) {
@@ -37,7 +45,9 @@ export function DragPlace({ step, trainMode, disabled, onComplete }: Props) {
       setArmed(false)
       setPos(null)
       setWrong(false)
-      window.setTimeout(() => onComplete(true), 700)
+      if (!awaitContinue) {
+        window.setTimeout(finishOk, 700)
+      }
       return
     }
     setWrong(true)
@@ -54,7 +64,7 @@ export function DragPlace({ step, trainMode, disabled, onComplete }: Props) {
     try {
       e.currentTarget.setPointerCapture(e.pointerId)
     } catch {
-      /* synthetic / unsupported capture — drag still works via move/up */
+      /* ignore */
     }
     dragOrigin.current = { x: e.clientX, y: e.clientY }
     hasMovedRef.current = false
@@ -95,7 +105,6 @@ export function DragPlace({ step, trainMode, disabled, onComplete }: Props) {
           )
         })(),
     )
-    // Tap or short gesture that never reached the scene → arm for tap-to-place
     if (!hasMovedRef.current || !overFrame) {
       setArmed(true)
       setPos(null)
@@ -111,107 +120,138 @@ export function DragPlace({ step, trainMode, disabled, onComplete }: Props) {
     tryPlace(e.clientX, e.clientY)
   }
 
-  const sceneId = placed ? step.successSceneAssetId : step.sceneAssetId
   const showTarget = trainMode && !placed
   const showGhost = dragging && hasMoved && pos
+  const targetStyle =
+    step.target.shape === 'ellipse'
+      ? {
+          left: `${(step.target.cx - step.target.rx) * 100}%`,
+          top: `${(step.target.cy - step.target.ry) * 100}%`,
+          width: `${step.target.rx * 200}%`,
+          height: `${step.target.ry * 200}%`,
+        }
+      : {
+          left: `${step.target.x * 100}%`,
+          top: `${step.target.y * 100}%`,
+          width: `${step.target.w * 100}%`,
+          height: `${step.target.h * 100}%`,
+        }
 
   return (
     <div className="drag-place">
-      <div
-        className={[
-          'drag-place__frame',
-          armed ? 'is-armed' : '',
-          showTarget ? 'has-target-hint' : '',
-        ]
-          .filter(Boolean)
-          .join(' ')}
-        ref={frameRef}
-        onPointerDown={onFramePointerDown}
-      >
-        <img
-          className="drag-place__img"
-          src={resolveAssetSrc(sceneId)}
-          alt=""
-          draggable={false}
-        />
-        {showTarget ? (
-          <span
-            className="drag-place__target"
-            style={
-              step.target.shape === 'ellipse'
-                ? {
-                    left: `${(step.target.cx - step.target.rx) * 100}%`,
-                    top: `${(step.target.cy - step.target.ry) * 100}%`,
-                    width: `${step.target.rx * 200}%`,
-                    height: `${step.target.ry * 200}%`,
-                  }
-                : {
-                    left: `${step.target.x * 100}%`,
-                    top: `${step.target.y * 100}%`,
-                    width: `${step.target.w * 100}%`,
-                    height: `${step.target.h * 100}%`,
-                  }
-            }
-            aria-hidden
-          />
-        ) : null}
-        {showTarget && step.trainScale ? (
-          <svg
-            className="drag-place__scale"
-            viewBox="0 0 1 1"
-            preserveAspectRatio="none"
-            aria-hidden
-          >
-            <line
-              x1={0.08}
-              y1={step.trainScale.woundCy}
-              x2={0.08}
-              y2={step.trainScale.correctBandCy}
-              className="drag-place__scale-line"
+      {useLimb ? (
+        <TourniquetLimbStage
+          phase={placed ? (step.successLimbPhase ?? 'placed') : 'bare'}
+          trainMode={trainMode}
+          showScale={Boolean(step.trainScale) && showTarget}
+          showTarget={showTarget}
+          targetStyle={targetStyle}
+          frameRef={frameRef}
+          onPointerDown={onFramePointerDown}
+          ariaLabel={t(step.instructionKey)}
+          className={[armed ? 'is-armed' : '', showTarget ? 'has-target-hint' : '']
+            .filter(Boolean)
+            .join(' ')}
+        >
+          {showGhost && pos ? (
+            <img
+              className="drag-place__ghost"
+              src={resolveAssetSrc(step.itemAssetId)}
+              alt=""
+              draggable={false}
+              style={{ left: `${pos.x * 100}%`, top: `${pos.y * 100}%` }}
             />
-            <circle
-              cx={0.08}
-              cy={step.trainScale.woundCy}
-              r={0.018}
-              className="drag-place__scale-dot"
-            />
-            <circle
-              cx={0.08}
-              cy={step.trainScale.correctBandCy}
-              r={0.018}
-              className="drag-place__scale-dot ok"
-            />
-            <circle
-              cx={0.08}
-              cy={step.trainScale.jointCy}
-              r={0.014}
-              className="drag-place__scale-dot joint"
-            />
-            <text x={0.12} y={step.trainScale.woundCy} className="drag-place__scale-label">
-              {t(step.trainScale.woundLabelKey)}
-            </text>
-            <text
-              x={0.12}
-              y={step.trainScale.correctBandCy}
-              className="drag-place__scale-label ok"
-            >
-              {t(step.trainScale.distanceLabelKey)}
-            </text>
-            <text x={0.12} y={step.trainScale.jointCy} className="drag-place__scale-label joint">
-              {t(step.trainScale.jointLabelKey)}
-            </text>
-          </svg>
-        ) : null}
-        {showGhost && pos ? (
+          ) : null}
+        </TourniquetLimbStage>
+      ) : (
+        <div
+          className={[
+            'drag-place__frame',
+            armed ? 'is-armed' : '',
+            showTarget ? 'has-target-hint' : '',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+          ref={frameRef}
+          onPointerDown={onFramePointerDown}
+        >
           <img
-            className="drag-place__ghost"
-            src={resolveAssetSrc(step.itemAssetId)}
+            className="drag-place__img"
+            src={resolveAssetSrc(
+              placed ? step.successSceneAssetId : step.sceneAssetId,
+            )}
             alt=""
             draggable={false}
-            style={{ left: `${pos.x * 100}%`, top: `${pos.y * 100}%` }}
           />
-        ) : null}
-      </div>
+          {showTarget ? (
+            <span className="drag-place__target" style={targetStyle} aria-hidden />
+          ) : null}
+          {showTarget && step.trainScale ? (
+            <svg
+              className="drag-place__scale"
+              viewBox="0 0 1 1"
+              preserveAspectRatio="none"
+              aria-hidden
+            >
+              <line
+                x1={0.08}
+                y1={step.trainScale.woundCy}
+                x2={0.08}
+                y2={step.trainScale.correctBandCy}
+                className="drag-place__scale-line"
+              />
+              <circle
+                cx={0.08}
+                cy={step.trainScale.woundCy}
+                r={0.018}
+                className="drag-place__scale-dot"
+              />
+              <circle
+                cx={0.08}
+                cy={step.trainScale.correctBandCy}
+                r={0.018}
+                className="drag-place__scale-dot ok"
+              />
+              <circle
+                cx={0.08}
+                cy={step.trainScale.jointCy}
+                r={0.014}
+                className="drag-place__scale-dot joint"
+              />
+              <text
+                x={0.12}
+                y={step.trainScale.woundCy}
+                className="drag-place__scale-label"
+              >
+                {t(step.trainScale.woundLabelKey)}
+              </text>
+              <text
+                x={0.12}
+                y={step.trainScale.correctBandCy}
+                className="drag-place__scale-label ok"
+              >
+                {t(step.trainScale.distanceLabelKey)}
+              </text>
+              <text
+                x={0.12}
+                y={step.trainScale.jointCy}
+                className="drag-place__scale-label joint"
+              >
+                {t(step.trainScale.jointLabelKey)}
+              </text>
+            </svg>
+          ) : null}
+          {showGhost && pos ? (
+            <img
+              className="drag-place__ghost"
+              src={resolveAssetSrc(step.itemAssetId)}
+              alt=""
+              draggable={false}
+              style={{ left: `${pos.x * 100}%`, top: `${pos.y * 100}%` }}
+            />
+          ) : null}
+        </div>
+      )}
 
       {!placed ? (
         <div className="drag-place__tray">
@@ -240,7 +280,6 @@ export function DragPlace({ step, trainMode, disabled, onComplete }: Props) {
               }}
               onClick={() => {
                 if (disabled || placed) return
-                // Fallback for tap/click when capture or pointer sequence is incomplete
                 if (!hasMovedRef.current) {
                   setArmed(true)
                   setWrong(false)
@@ -269,7 +308,16 @@ export function DragPlace({ step, trainMode, disabled, onComplete }: Props) {
             </p>
           ) : null}
         </div>
-      ) : null}
+      ) : (
+        <div className="op-result" role="status">
+          <p className="op-result__text">{t('m05.place.result')}</p>
+          {awaitContinue ? (
+            <button type="button" className="btn btn--primary" onClick={finishOk}>
+              {t('action.next')}
+            </button>
+          ) : null}
+        </div>
+      )}
     </div>
   )
 }

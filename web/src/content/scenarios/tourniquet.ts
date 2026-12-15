@@ -1,17 +1,17 @@
 import type { Scenario } from '../../engine/types'
+import { TQ_BAND } from '../../engine/tqLimbModel'
 
 /**
  * Module 05 — Накладання турнікета (combined).
- * Visible wound on thigh (tourniquet-limb series); 5–7 cm proximal model.
- * High-and-tight algorithm for unknown bleed source is intro-only — not this practice path.
- * Medical status: draft — MOZ №441 §4 + ERC 2025 FA (docs/modules/05-tourniquet-medical.md).
- * Asset gaps: docs/asset-backlog.md (limb series angle vs full-body casualty; TQ state layers).
+ * Practice uses wound base + programmatic proximal TQ layers (МОЗ №441: 5–7 cm above wound).
+ * Reference frames tourniquet-limb-band / windlass place the device on the wound — not used as success states.
+ * Medical status: draft — docs/modules/05-tourniquet-medical.md
  */
 export const tourniquetScenario: Scenario = {
   id: 'tourniquet',
-  version: '0.3.0-draft',
-  contentVersion: '0.3.0-draft',
-  scoringVersion: '0.3.0-draft',
+  version: '0.3.1-draft',
+  contentVersion: '0.3.1-draft',
+  scoringVersion: '0.3.1-draft',
   assetKitVersion: 'library@0.2.0',
   localeDefault: 'uk',
   kind: 'combined',
@@ -37,7 +37,7 @@ export const tourniquetScenario: Scenario = {
     ],
   },
   ui: {
-    previewAssetIds: ['tourniquet-limb-wound', 'tourniquet', 'tourniquet-limb-windlass'],
+    previewAssetIds: ['tourniquet-limb-wound', 'tourniquet'],
     showStepProgress: true,
     showRhythmMetrics: false,
   },
@@ -49,13 +49,10 @@ export const tourniquetScenario: Scenario = {
       instructionKey: 'm05.need.instruction',
       hintKey: 'm05.need.hint',
       criticalOnFail: true,
-      contextSceneAssetId: 'casualty-leg-injury',
+      contextLimbPhase: 'bare',
       contextMessageKey: 'm05.need.context',
       options: [
-        {
-          id: 'apply-tq',
-          labelKey: 'm05.need.opt.apply',
-        },
+        { id: 'apply-tq', labelKey: 'm05.need.opt.apply' },
         {
           id: 'stop-aid',
           labelKey: 'm05.need.opt.stop',
@@ -94,27 +91,29 @@ export const tourniquetScenario: Scenario = {
       hintKey: 'm05.place.hint',
       criticalOnFail: true,
       sceneAssetId: 'tourniquet-limb-wound',
-      successSceneAssetId: 'tourniquet-limb-band',
+      // Kept for type contract; success uses layered proximal device on wound base.
+      successSceneAssetId: 'tourniquet-limb-wound',
+      successLimbPhase: 'placed',
+      awaitContinue: true,
       itemAssetId: 'tourniquet',
       itemLabelKey: 'm05.equip.tq',
       allowRetryInTrain: true,
       wrongPlaceKey: 'm05.place.wrong',
       controlHintKey: 'm05.place.control',
       trainCueKey: 'm05.place.trainCue',
-      // Educational model: proximal band ~5–7 cm above wound, not on knee.
       target: {
         id: 'proximal-band',
         shape: 'ellipse',
-        cx: 0.5,
-        cy: 0.3,
-        rx: 0.36,
-        ry: 0.1,
+        cx: TQ_BAND.cx,
+        cy: TQ_BAND.cy,
+        rx: 0.26,
+        ry: 0.055,
         labelKey: 'm05.place.zone',
       },
       trainScale: {
-        woundCy: 0.5,
-        jointCy: 0.86,
-        correctBandCy: 0.3,
+        woundCy: TQ_BAND.woundCy,
+        jointCy: TQ_BAND.jointCy,
+        correctBandCy: TQ_BAND.cy,
         woundLabelKey: 'm05.place.scale.wound',
         jointLabelKey: 'm05.place.scale.joint',
         distanceLabelKey: 'm05.place.scale.distance',
@@ -127,11 +126,12 @@ export const tourniquetScenario: Scenario = {
       instructionKey: 'm05.strap.instruction',
       hintKey: 'm05.strap.hint',
       criticalOnFail: true,
-      sceneAssetId: 'tourniquet-limb-band',
-      successSceneAssetId: 'tourniquet-limb-windlass',
+      sceneAssetId: 'tourniquet-limb-wound',
+      useLimbStage: true,
+      awaitContinue: true,
       allowRetryInTrain: true,
       pullHintKey: 'm05.strap.pull',
-      pullThreshold: 0.26,
+      pullThreshold: 0.2,
     },
     {
       id: 'windlass-turn',
@@ -140,7 +140,9 @@ export const tourniquetScenario: Scenario = {
       instructionKey: 'm05.windlass.instruction',
       hintKey: 'm05.windlass.hint',
       criticalOnFail: true,
-      sceneAssetId: 'tourniquet-limb-windlass',
+      sceneAssetId: 'tourniquet-limb-wound',
+      useLimbStage: true,
+      awaitContinue: true,
       allowRetryInTrain: true,
       turningHintKey: 'm05.windlass.turning',
       doneHintKey: 'm05.windlass.done',
@@ -153,7 +155,9 @@ export const tourniquetScenario: Scenario = {
       instructionKey: 'm05.secure.instruction',
       hintKey: 'm05.secure.hint',
       criticalOnFail: true,
-      sceneAssetId: 'tourniquet-limb-windlass',
+      sceneAssetId: 'tourniquet-limb-wound',
+      useLimbStage: true,
+      awaitContinue: true,
       allowRetryInTrain: true,
       trainCueKey: 'm05.secure.trainCue',
       controlHintKey: 'm05.secure.control',
@@ -161,10 +165,10 @@ export const tourniquetScenario: Scenario = {
       target: {
         id: 'clip',
         shape: 'ellipse',
-        cx: 0.55,
-        cy: 0.4,
-        rx: 0.16,
-        ry: 0.12,
+        cx: 0.545,
+        cy: TQ_BAND.cy,
+        rx: 0.1,
+        ry: 0.07,
         labelKey: 'm05.secure.zone',
       },
     },
@@ -175,13 +179,10 @@ export const tourniquetScenario: Scenario = {
       instructionKey: 'm05.assessA.instruction',
       hintKey: 'm05.assessA.hint',
       criticalOnFail: true,
-      contextSceneAssetId: 'tourniquet-limb-windlass',
+      contextLimbPhase: 'secured',
       contextMessageKey: 'm05.assessA.context',
       options: [
-        {
-          id: 'continue-care',
-          labelKey: 'm05.assessA.opt.continue',
-        },
+        { id: 'continue-care', labelKey: 'm05.assessA.opt.continue' },
         {
           id: 'loosen',
           labelKey: 'm05.assessA.opt.loosen',
@@ -202,13 +203,10 @@ export const tourniquetScenario: Scenario = {
       instructionKey: 'm05.assessB.instruction',
       hintKey: 'm05.assessB.hint',
       criticalOnFail: true,
-      contextSceneAssetId: 'tourniquet-limb-wound',
+      contextLimbPhase: 'bleeding',
       contextMessageKey: 'm05.assessB.context',
       options: [
-        {
-          id: 'reinforce',
-          labelKey: 'm05.assessB.opt.reinforce',
-        },
+        { id: 'reinforce', labelKey: 'm05.assessB.opt.reinforce' },
         {
           id: 'loosen-b',
           labelKey: 'm05.assessB.opt.loosen',
@@ -229,7 +227,6 @@ export const tourniquetScenario: Scenario = {
       instructionKey: 'm05.time.instruction',
       hintKey: 'm05.time.hint',
       criticalOnFail: true,
-      sceneAssetId: 'tourniquet-limb-windlass',
       allowRetryInTrain: true,
       clockHintKey: 'm05.time.clock',
       successMarkKey: 'm05.time.marked',
@@ -241,13 +238,10 @@ export const tourniquetScenario: Scenario = {
       instructionKey: 'm05.after.instruction',
       hintKey: 'm05.after.hint',
       criticalOnFail: true,
-      contextSceneAssetId: 'tourniquet-limb-windlass',
+      contextLimbPhase: 'secured',
       contextMessageKey: 'm05.after.context',
       options: [
-        {
-          id: 'monitor',
-          labelKey: 'm05.after.opt.monitor',
-        },
+        { id: 'monitor', labelKey: 'm05.after.opt.monitor' },
         {
           id: 'periodic',
           labelKey: 'm05.after.opt.periodic',
@@ -263,7 +257,7 @@ export const tourniquetScenario: Scenario = {
     },
   ],
   scoring: {
-    version: '0.3.0-draft',
+    version: '0.3.1-draft',
     awardId: 'badge-tourniquet',
     awardLabelKey: 'm05.award',
     passRequiresNoCritical: true,

@@ -1,7 +1,8 @@
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
-import { resolveAssetSrc } from '../assets/characterKit'
 import type { WindlassTurnStep } from '../engine/types'
 import { t } from '../content/i18n'
+import { TQ_BAND, TourniquetLimbStage } from './TourniquetLimbStage'
+import { resolveAssetSrc } from '../assets/characterKit'
 
 interface Props {
   step: WindlassTurnStep
@@ -18,17 +19,19 @@ export function WindlassTurn({ step, trainMode, disabled, onComplete }: Props) {
   const frameRef = useRef<HTMLDivElement>(null)
   const lastAngle = useRef<number | null>(null)
   const accumulated = useRef(0)
-  const [angle, setAngle] = useState(0)
+  const [angle, setAngle] = useState(-8)
   const [progress, setProgress] = useState(0)
   const [done, setDone] = useState(false)
   const need = step.stopProgress ?? 0.72
+  const useLimb = step.useLimbStage !== false
+  const awaitContinue = Boolean(step.awaitContinue ?? useLimb)
 
   function angleAt(clientX: number, clientY: number) {
     const frame = frameRef.current
     if (!frame) return 0
     const r = frame.getBoundingClientRect()
-    const cx = r.left + r.width * 0.52
-    const cy = r.top + r.height * 0.42
+    const cx = r.left + r.width * 0.545
+    const cy = r.top + r.height * TQ_BAND.cy
     return Math.atan2(clientY - cy, clientX - cx)
   }
 
@@ -51,16 +54,16 @@ export function WindlassTurn({ step, trainMode, disabled, onComplete }: Props) {
     if (delta < -Math.PI) delta += Math.PI * 2
     lastAngle.current = a
     accumulated.current += Math.abs(delta)
-    const nextAngle = angle + delta * (180 / Math.PI)
-    setAngle(nextAngle)
-    // ~1.25 full turns of absolute rotation → progress 1 (trainer threshold only)
+    setAngle((prev) => prev + delta * (180 / Math.PI))
     const p = Math.min(1, accumulated.current / (Math.PI * 2 * 1.25))
     setProgress(p)
     if (p >= need) {
       setDone(true)
       setProgress(1)
       lastAngle.current = null
-      window.setTimeout(() => onComplete(true, 1), 450)
+      if (!awaitContinue) {
+        window.setTimeout(() => onComplete(true, 1), 400)
+      }
     }
   }
 
@@ -71,41 +74,63 @@ export function WindlassTurn({ step, trainMode, disabled, onComplete }: Props) {
     }
   }
 
-  const sceneId =
-    done && step.successSceneAssetId ? step.successSceneAssetId : step.sceneAssetId
-  const bleed = done ? 0.05 : Math.max(0.12, 0.95 - progress * 0.9)
-
   return (
     <div className="windlass-turn">
-      <div
-        className={['windlass-turn__frame', done ? 'is-done' : ''].filter(Boolean).join(' ')}
-        ref={frameRef}
-        onPointerDown={onDown}
-        onPointerMove={onMove}
-        onPointerUp={onUp}
-        onPointerCancel={onUp}
-        role="button"
-        tabIndex={0}
-        aria-label={t(step.instructionKey)}
-      >
-        <img
-          className="windlass-turn__img"
-          src={resolveAssetSrc(sceneId)}
-          alt=""
-          draggable={false}
+      {useLimb ? (
+        <TourniquetLimbStage
+          phase={done ? 'secured' : 'turning'}
+          progress={progress}
+          windlassAngleDeg={angle}
+          trainMode={trainMode}
+          frameRef={frameRef}
+          onPointerDown={onDown}
+          onPointerMove={onMove}
+          onPointerUp={onUp}
+          onPointerCancel={onUp}
+          ariaLabel={t(step.instructionKey)}
         />
+      ) : (
         <div
-          className="windlass-turn__rod"
-          aria-hidden
-          style={{ transform: `translate(-50%, -50%) rotate(${angle}deg)` }}
-        />
-        <div className="windlass-turn__bleed" style={{ opacity: bleed }} />
-      </div>
+          className={['windlass-turn__frame', done ? 'is-done' : ''].filter(Boolean).join(' ')}
+          ref={frameRef}
+          onPointerDown={onDown}
+          onPointerMove={onMove}
+          onPointerUp={onUp}
+          role="button"
+          tabIndex={0}
+          aria-label={t(step.instructionKey)}
+        >
+          <img
+            className="windlass-turn__img"
+            src={resolveAssetSrc(
+              done && step.successSceneAssetId
+                ? step.successSceneAssetId
+                : step.sceneAssetId,
+            )}
+            alt=""
+            draggable={false}
+          />
+        </div>
+      )}
+
       <div className="windlass-turn__status" role="status">
         {done
           ? t(step.doneHintKey ?? 'm05.windlass.done')
           : t(step.turningHintKey ?? 'm05.windlass.hint')}
       </div>
+
+      {done && awaitContinue ? (
+        <div className="op-result">
+          <p className="op-result__text">{t('m05.windlass.result')}</p>
+          <button
+            type="button"
+            className="btn btn--primary"
+            onClick={() => onComplete(true, 1)}
+          >
+            {t('action.next')}
+          </button>
+        </div>
+      ) : null}
     </div>
   )
 }

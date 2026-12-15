@@ -1983,3 +1983,290 @@ body {
   font-size: 13px;
   line-height: 1.45;
 }
+
+/* == M05 layered proximal TQ (wound stays visible) == */
+.tq-limb {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+}
+
+.tq-limb__frame {
+  position: relative;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #e8ebf0;
+  max-height: min(48vh, 420px);
+  touch-action: none;
+  user-select: none;
+  margin: 0 auto;
+}
+
+.tq-limb__img {
+  display: block;
+  width: auto;
+  max-width: min(100%, 280px);
+  max-height: min(42vh, 360px);
+  height: auto;
+  object-fit: contain;
+  margin: 0;
+  pointer-events: none;
+}
+
+.tq-limb__device {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.tq-limb__strap {
+  fill: #1a1a1a;
+  stroke: #0d0d0d;
+  stroke-width: 0.35;
+}
+
+.tq-limb__buckle {
+  fill: #2b2b2b;
+  stroke: #111;
+  stroke-width: 0.3;
+}
+
+.tq-limb__free-end {
+  fill: #222;
+  stroke: #0a0a0a;
+  stroke-width: 0.25;
+}
+
+.tq-limb__clip {
+  fill: #e65100;
+  stroke: #bf360c;
+  stroke-width: 0.25;
+}
+
+.tq-limb__rod {
+  fill: #2a2a2a;
+  stroke: #111;
+  stroke-width: 0.2;
+}
+
+.tq-limb__rod-tip {
+  fill: #e65100;
+}
+
+.tq-limb__time-slot {
+  fill: #f5f5f5;
+  font-size: 2.2px;
+  font-weight: 700;
+}
+
+.tq-limb__bleed {
+  position: absolute;
+  left: 32%;
+  top: 36%;
+  width: 36%;
+  height: 28%;
+  border-radius: 42% 42% 55% 55%;
+  background: radial-gradient(circle at 45% 20%, #e53935cc, #7f000099 70%, transparent 78%);
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 0.2s ease;
+}
+
+.tq-limb__target {
+  position: absolute;
+  border: 2px dashed rgba(46, 125, 50, 0.85);
+  border-radius: 50%;
+  background: rgba(46, 125, 50, 0.18);
+  pointer-events: none;
+  z-index: 3;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+
+.tq-limb__scale {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.tq-limb__scale-line {
+  stroke: rgba(46, 125, 50, 0.9);
+  stroke-width: 0.01;
+}
+
+.tq-limb__scale-dot.wound {
+  fill: #c62828;
+  stroke: #fff;
+  stroke-width: 0.006;
+}
+
+.tq-limb__scale-dot.ok {
+  fill: #2e7d32;
+  stroke: #fff;
+  stroke-width: 0.006;
+}
+
+.tq-limb__scale-dot.joint {
+  fill: #f9a825;
+  stroke: #fff;
+  stroke-width: 0.006;
+}
+
+.tq-limb__label-bg {
+  fill: rgba(255, 255, 255, 0.92);
+  stroke: rgba(23, 48, 57, 0.25);
+  stroke-width: 0.004;
+}
+
+.tq-limb__label-bg.ok {
+  stroke: rgba(46, 125, 50, 0.45);
+}
+
+.tq-limb__label-bg.joint {
+  stroke: rgba(249, 168, 37, 0.55);
+}
+
+.tq-limb__label {
+  fill: #173039;
+  font-size: 0.032px;
+  font-weight: 800;
+  dominant-baseline: middle;
+}
+
+.tq-limb__label.ok {
+  fill: #1b5e20;
+}
+
+.tq-limb__label.joint {
+  fill: #e65100;
+}
+
+.tq-limb__pull-cue {
+  position: absolute;
+  z-index: 5;
+  transform: translate(-50%, -120%);
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.tq-limb__pull-arrow {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  border: 2px solid #2e7d32;
+  color: #2e7d32;
+  font-size: 1.1rem;
+  font-weight: 800;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+.tq-limb__pull-label {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #1b5e20;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.tq-limb__free-hit {
+  position: absolute;
+  z-index: 6;
+  border: 0;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+
+.tq-limb__free-hit:active {
+  cursor: grabbing;
+}
+
+.op-result {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  margin: 0 auto;
+  max-width: 36rem;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #e7f5ee;
+  border: 1px solid #c5ddd6;
+}
+
+.op-result__text {
+  margin: 0;
+  text-align: center;
+  color: var(--ink);
+  line-height: 1.35;
+}
+
+.time-mark__field {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+
+.time-mark__field-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.time-mark__input {
+  width: 7.5rem;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 2px solid #d8dee6;
+  background: #fff;
+  font-size: 1.25rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+
+.time-mark__input.is-ok {
+  border-color: var(--good);
+  background: #f0faf3;
+}
+
+.time-mark__input.is-bad {
+  border-color: var(--bad);
+  background: #fdf2f1;
+}
+
+.time-mark__wrong {
+  margin: 0;
+  color: #b71c1c;
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+.choice-select__scene--limb {
+  width: 100%;
+}
+
+.choice-select__scene--limb .tq-limb__img {
+  max-width: min(100%, 260px);
+  max-height: min(34vh, 280px);
+}
+
+@media (max-width: 768px) {
+  .tq-limb__img {
+    max-height: min(36vh, 280px);
+  }
+}

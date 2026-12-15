@@ -97,6 +97,11 @@ export interface ChoiceSelectStep extends StepBase {
   contextSceneAssetId?: string
   /** Banner above options (situation message) */
   contextMessageKey?: string
+  /**
+   * Layered TQ limb context (wound base + proximal device).
+   * Prefer this over a reference frame that covers the wound.
+   */
+  contextLimbPhase?: 'bare' | 'placed' | 'tight' | 'secured' | 'bleeding'
   /** Compact equipment tray (display only — not multi-select) */
   equipmentAssetIds?: string[]
   /** Preferred: labeled kit items (same size cards, UA captions) */
@@ -189,17 +194,27 @@ export interface DragPlaceStep extends StepBase {
     jointLabelKey: string
     distanceLabelKey: string
   }
+  /**
+   * After correct placement keep a layered limb scene (wound visible, device proximal)
+   * instead of swapping to a reference frame that may cover the wound.
+   */
+  successLimbPhase?: 'placed' | 'tight' | 'secured' | 'bleeding'
+  /** Require «Далі» before advancing so the learner can inspect the result */
+  awaitContinue?: boolean
 }
 
 /** Pull free strap end until snug (visual state change). */
 export interface StrapTightenStep extends StepBase {
   mechanic: 'strap-tighten'
   sceneAssetId: string
-  successSceneAssetId: string
+  successSceneAssetId?: string
   allowRetryInTrain?: boolean
   pullHintKey?: string
   /** Normalized pull distance (0..1 of frame diagonal) to complete */
   pullThreshold?: number
+  awaitContinue?: boolean
+  /** Use layered proximal TQ on wound base */
+  useLimbStage?: boolean
 }
 
 /**
@@ -216,6 +231,8 @@ export interface WindlassTurnStep extends StepBase {
   doneHintKey?: string
   /** User rotation progress 0..1 required to stop bleeding */
   stopProgress?: number
+  awaitContinue?: boolean
+  useLimbStage?: boolean
 }
 
 /** Lock windlass in the clip / securement. */
@@ -228,6 +245,8 @@ export interface DeviceSecureStep extends StepBase {
   controlHintKey?: string
   trainCueKey?: string
   wrongKey?: string
+  awaitContinue?: boolean
+  useLimbStage?: boolean
 }
 
 /**
