@@ -373,11 +373,19 @@ export interface RhythmStep extends StepBase {
   sceneAssetId: string
   requireRegionId: string
   regions: SceneHotspot[]
+  /**
+   * Max wall-clock for the drill (safety ceiling).
+   * When `targetPressCount` is set, completion prefers reaching that count.
+   */
   durationMs: number
+  /** Prefer count-based drills (e.g. 30). Draft educational length — not a clinical norm. */
+  targetPressCount?: number
   targetBpm: [number, number]
   goodIntervalMs: [number, number]
   minAccuracy: number
   minRhythmRatio: number
+  /** Minimum accepted presses to pass (draft). Defaults to max(2, ~80% of target). */
+  minPresses?: number
 }
 
 /**

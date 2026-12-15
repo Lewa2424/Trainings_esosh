@@ -1,25 +1,44 @@
 import type { Scenario } from '../../engine/types'
 
 /**
- * Provisional medical criteria — draft until expert review.
- * Correct hand option is scenario config only (not inferred from artwork).
- * hands-b chosen as provisional placeholder; B/C are visually close per kit README.
+ * Module 08 — Компресії грудної клітки (combined: compact intro + practice).
+ *
+ * Context: adult, unresponsive, no normal breathing, hard surface; help called.
+ * Browser does NOT measure depth, force, or chest recoil — explained in intro,
+ * never scored as fake cm/force metrics.
+ *
+ * Hand cards: local schematics `m08-hands-*` (kit hands-a/b/c are visually too close).
+ * Correct option is scenario config only — medical draft pending expert review.
+ *
+ * Sources (draft): MOZ №441 (09.03.2022); ERC 2025 Adult BLS — see module docs.
  */
 export const cprCompressionsScenario: Scenario = {
   id: 'cpr-compressions',
-  version: '0.1.0',
-  contentVersion: '0.1.0',
-  scoringVersion: '0.1.0',
-  assetKitVersion: '0.1.0',
+  version: '0.2.0-draft',
+  contentVersion: '0.2.0-draft',
+  scoringVersion: '0.2.0-draft',
+  assetKitVersion: 'library@0.2.0+m08-schematics',
   localeDefault: 'uk',
-  kind: 'interactive',
+  kind: 'combined',
   titleKey: 'cpr.title',
   subtitleKey: 'cpr.subtitle',
   disclaimerKey: 'cpr.disclaimer',
   modes: ['train', 'exam'],
   reviewStatus: 'draft',
+  info: {
+    heroAssetId: 'chest-closeup',
+    acknowledgeKey: 'nav.continuePractice',
+    acknowledgmentId: 'ack-cpr-compressions-read',
+    acknowledgmentLabelKey: 'cpr.ackLabel',
+    sections: [
+      { titleKey: 'cpr.sec.context.title', bodyKey: 'cpr.sec.context.body' },
+      { titleKey: 'cpr.sec.hands.title', bodyKey: 'cpr.sec.hands.body' },
+      { titleKey: 'cpr.sec.quality.title', bodyKey: 'cpr.sec.quality.body' },
+      { titleKey: 'cpr.sec.limits.title', bodyKey: 'cpr.sec.limits.body' },
+    ],
+  },
   ui: {
-    previewAssetIds: ['chest-closeup', 'hands-b'],
+    previewAssetIds: ['chest-closeup', 'm08-hands-correct'],
     showRhythmMetrics: true,
     showStepProgress: true,
   },
@@ -32,11 +51,23 @@ export const cprCompressionsScenario: Scenario = {
       hintKey: 'cpr.hands.hint',
       criticalOnFail: false,
       options: [
-        { id: 'a', assetId: 'hands-a' },
-        { id: 'b', assetId: 'hands-b' },
-        { id: 'c', assetId: 'hands-c' },
+        {
+          id: 'correct',
+          assetId: 'm08-hands-correct',
+          labelKey: 'cpr.hands.opt.correct',
+        },
+        {
+          id: 'flat',
+          assetId: 'm08-hands-flat',
+          labelKey: 'cpr.hands.opt.flat',
+        },
+        {
+          id: 'abdomen',
+          assetId: 'm08-hands-abdomen',
+          labelKey: 'cpr.hands.opt.abdomen',
+        },
       ],
-      correctOptionId: 'b',
+      correctOptionId: 'correct',
     },
     {
       id: 'compression-zone',
@@ -47,14 +78,19 @@ export const cprCompressionsScenario: Scenario = {
       criticalOnFail: true,
       sceneAssetId: 'chest-closeup',
       allowRetryInTrain: true,
+      successCalloutKey: 'cpr.zone.ok',
+      successDetailKey: 'cpr.zone.detail',
+      // Calibrated to chest-closeup lower-sternum band (not nipples/ribs/abdomen/xiphoid tip).
+      // Draft pending visual QA re-measure on all viewports.
       regions: [
         {
           id: 'sternum-lower',
           shape: 'ellipse',
           cx: 0.5,
-          cy: 0.58,
-          rx: 0.1,
-          ry: 0.16,
+          cy: 0.56,
+          rx: 0.09,
+          ry: 0.14,
+          labelKey: 'cpr.zone.region',
         },
       ],
       correctRegionIds: ['sternum-lower'],
@@ -73,22 +109,27 @@ export const cprCompressionsScenario: Scenario = {
           id: 'sternum-lower',
           shape: 'ellipse',
           cx: 0.5,
-          cy: 0.58,
-          rx: 0.12,
-          ry: 0.18,
+          cy: 0.56,
+          rx: 0.11,
+          ry: 0.16,
+          labelKey: 'cpr.zone.region',
         },
       ],
-      durationMs: 15000,
+      /** Safety ceiling only — exercise ends at targetPressCount when set */
+      durationMs: 45000,
+      targetPressCount: 30,
       targetBpm: [100, 120],
       goodIntervalMs: [500, 600],
       minAccuracy: 0.9,
       minRhythmRatio: 0.7,
+      minPresses: 24,
     },
   ],
   scoring: {
-    version: '0.1.0',
+    version: '0.2.0-draft',
     awardId: 'badge-cpr-rhythm',
     awardLabelKey: 'result.award.cpr',
     passRequiresNoCritical: true,
+    awardOnlyInExam: true,
   },
 }

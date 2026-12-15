@@ -3170,3 +3170,41 @@ body {
     max-height: min(54vh, 420px);
   }
 }
+
+/* M08 rhythm / completion (minimal shared chrome; see m08-shared-patch-proposal) */
+.completion-panel__note {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #eef3f5;
+  color: var(--ink-soft, #3d5560);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.hotspot-with-feedback--paused {
+  opacity: 0.72;
+  filter: grayscale(0.15);
+}
+
+.compression-rhythm__meta {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 8px;
+  font-size: 0.95rem;
+  color: var(--ink-soft, #3d5560);
+}
+
+.compression-rhythm__bar {
+  height: 6px;
+  margin: 8px 12px 0;
+  border-radius: 999px;
+  background: rgba(23, 48, 57, 0.12);
+  overflow: hidden;
+}
+
+.compression-rhythm__bar > div {
+  height: 100%;
+  background: var(--teal, #07826d);
+}

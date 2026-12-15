@@ -1,0 +1,92 @@
+{
+  "steps": [
+    {
+      "shot": "01-info-1366.png",
+      "url": "http://localhost:5180/"
+    },
+    {
+      "shot": "01-info-1920.png",
+      "url": "http://localhost:5180/"
+    },
+    {
+      "shot": "01-info-768.png",
+      "url": "http://localhost:5180/"
+    },
+    {
+      "shot": "01-info-390.png",
+      "url": "http://localhost:5180/"
+    },
+    {
+      "shot": "02-practice-idle-1366.png",
+      "url": "http://localhost:5180/"
+    },
+    {
+      "shot": "03-hands-train-1366.png",
+      "url": "http://localhost:5180/"
+    },
+    {
+      "shot": "03b-hands-wrong-1366.png",
+      "url": "http://localhost:5180/"
+    },
+    {
+      "shot": "04-zone-train-1366.png",
+      "url": "http://localhost:5180/"
+    },
+    {
+      "shot": "04b-zone-wrong-1366.png",
+      "url": "http://localhost:5180/"
+    },
+    {
+      "shot": "04c-zone-ok-1366.png",
+      "url": "http://localhost:5180/"
+    },
+    {
+      "shot": "05-rhythm-start-1366.png",
+      "url": "http://localhost:5180/"
+    },
+    {
+      "shot": "06-train-result-1366.png",
+      "url": "http://localhost:5180/"
+    },
+    {
+      "shot": "07-exam-hands-1366.png",
+      "url": "http://localhost:5180/"
+    },
+    {
+      "shot": "08-exam-fail-1366.png",
+      "url": "http://localhost:5180/"
+    },
+    {
+      "shot": "09-exam-rhythm-1366.png",
+      "url": "http://localhost:5180/"
+    },
+    {
+      "shot": "10-exam-pass-1366.png",
+      "url": "http://localhost:5180/"
+    },
+    {
+      "shot": "11-train-fast-fail-1366.png",
+      "url": "http://localhost:5180/"
+    },
+    {
+      "shot": "12-console-placeholder.png",
+      "url": "http://localhost:5180/"
+    },
+    {
+      "shot": "13-hands-train-390.png",
+      "url": "http://localhost:5180/"
+    }
+  ],
+  "defects": [],
+  "ok": true,
+  "trainResult": true,
+  "trainHasMeasuredNote": true,
+  "trainNoCm": true,
+  "examHandsNoHintSpoil": true,
+  "examFail": true,
+  "examFailNoAward": true,
+  "examNoLiveRate": true,
+  "examPass": true,
+  "fastFail": true,
+  "consoleErrors": []
+}
