@@ -139,12 +139,12 @@ export const firstAidCourse = {
       block: 'III',
       blockTitleUk: 'Дихання та реанімація',
       titleUk: 'Штучні вдихи та цикл СЛР',
-      kind: 'interactive',
-      status: 'planned',
+      kind: 'combined',
+      status: 'in-progress',
       scenarioId: 'rescue-breaths-cpr-cycle',
       awardId: 'badge-cpr-cycle',
       summaryUk:
-        'Навчитесь відкривати дихальні шляхи, використовувати бар’єр і пам’ятати цикл допомоги.',
+        'Коротке ознайомлення, підготовка шляхів/маски, умовні вдихи та цикл 30:2 або безперервні компресії.',
     },
     {
       order: 10,

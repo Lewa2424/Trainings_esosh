@@ -1,0 +1,409 @@
+/* Scoped M09 styles — do not move into global trainer.css without coordinator. */
+
+.m09 {
+  --m09-ink: #1a2332;
+  --m09-muted: #445066;
+  --m09-line: #d5dce8;
+  --m09-panel: #f7f9fc;
+  --m09-ok: #1f6b45;
+  --m09-warn: #8a5a00;
+  --m09-bad: #9b2c2c;
+  --m09-accent: #1d4f91;
+  color: var(--m09-ink);
+}
+
+.m09 .trainer__lead {
+  max-width: 42rem;
+}
+
+.m09-phase-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  margin: 0 0 0.75rem;
+  padding: 0.55rem 0.75rem;
+  background: var(--m09-panel);
+  border: 1px solid var(--m09-line);
+  border-radius: 8px;
+  font-size: 0.95rem;
+}
+
+.m09-phase-bar__ratio {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.m09-phase-bar__meta {
+  color: var(--m09-muted);
+}
+
+.m09-instruction {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.m09-hint {
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+  color: var(--m09-muted);
+  line-height: 1.4;
+}
+
+.m09-equip-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+}
+
+.m09-equip-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.65rem;
+  background: #fff;
+  border: 2px solid var(--m09-line);
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: center;
+  color: inherit;
+  font: inherit;
+}
+
+.m09-equip-card:hover,
+.m09-equip-card:focus-visible {
+  border-color: var(--m09-accent);
+  outline: none;
+}
+
+.m09-equip-card.is-selected {
+  border-color: var(--m09-accent);
+  box-shadow: 0 0 0 2px rgba(29, 79, 145, 0.2);
+}
+
+.m09-equip-card.is-correct {
+  border-color: var(--m09-ok);
+}
+
+.m09-equip-card.is-wrong {
+  border-color: var(--m09-bad);
+}
+
+.m09-equip-card__thumb {
+  width: 100%;
+  max-width: 160px;
+  height: 120px;
+  display: grid;
+  place-items: center;
+  background: #eef2f7;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.m09-equip-card__thumb img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.m09-equip-card__name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.m09-path-list {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0 0 1rem;
+}
+
+.m09-path-card {
+  text-align: left;
+  padding: 0.85rem 1rem;
+  border: 2px solid var(--m09-line);
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+
+.m09-path-card:hover,
+.m09-path-card:focus-visible {
+  border-color: var(--m09-accent);
+  outline: none;
+}
+
+.m09-path-card strong {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.m09-path-card span {
+  color: var(--m09-muted);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.m09-vent {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.m09-vent__stage {
+  position: relative;
+  max-width: 420px;
+  margin: 0 auto;
+  background: #111;
+  border-radius: 12px;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.m09-vent__chest-wrap {
+  display: grid;
+  place-items: center;
+  padding: 0.5rem;
+}
+
+.m09-vent__chest {
+  width: 100%;
+  max-height: min(42vh, 340px);
+  object-fit: contain;
+  transform-origin: center 55%;
+  transition: transform 0.35s ease;
+  user-select: none;
+  pointer-events: none;
+}
+
+.m09-vent__chest.is-rising {
+  transform: scaleY(1.045) scaleX(1.01);
+}
+
+.m09-vent__mask-badge {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.55rem;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--m09-ink);
+}
+
+.m09-vent__mask-badge img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+
+.m09-vent__hold {
+  display: grid;
+  place-items: center;
+  gap: 0.45rem;
+  margin: 0 auto;
+  width: min(100%, 280px);
+  min-height: 3.2rem;
+  padding: 0.85rem 1rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--m09-accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+}
+
+.m09-vent__hold:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.m09-vent__hold.is-holding {
+  background: #163a6b;
+}
+
+.m09-vent__progress {
+  height: 6px;
+  width: min(100%, 280px);
+  margin: 0 auto;
+  background: var(--m09-line);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.m09-vent__progress > span {
+  display: block;
+  height: 100%;
+  background: var(--m09-accent);
+  width: 0%;
+}
+
+.m09-status {
+  margin: 0.25rem 0 0;
+  padding: 0.55rem 0.7rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  background: var(--m09-panel);
+}
+
+.m09-status.is-ok {
+  background: #e7f5ec;
+  color: var(--m09-ok);
+}
+
+.m09-status.is-warn {
+  background: #fff4df;
+  color: var(--m09-warn);
+}
+
+.m09-status.is-bad {
+  background: #fdecec;
+  color: var(--m09-bad);
+}
+
+.m09-comp {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.m09-comp__frame {
+  position: relative;
+  max-width: 420px;
+  margin: 0 auto;
+  background: #111;
+  border-radius: 12px;
+  overflow: hidden;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.m09-comp__frame img {
+  display: block;
+  width: 100%;
+  max-height: min(42vh, 340px);
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+}
+
+.m09-comp__pulse {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: rgba(29, 79, 145, 0.45);
+  pointer-events: none;
+  animation: m09-pulse 0.35s ease-out;
+}
+
+.m09-comp__pulse.is-miss {
+  background: rgba(155, 44, 44, 0.45);
+}
+
+@keyframes m09-pulse {
+  from {
+    transform: scale(0.6);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+
+.m09-comp__meters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  justify-content: center;
+  font-size: 0.95rem;
+}
+
+.m09-comp__meters strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.m09-rate.is-slow,
+.m09-rate.is-fast {
+  color: var(--m09-warn);
+}
+
+.m09-rate.is-ok {
+  color: var(--m09-ok);
+}
+
+.m09-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.m09-note {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  color: var(--m09-muted);
+  line-height: 1.4;
+}
+
+.m09-result-metrics {
+  margin: 0.75rem 0;
+  padding: 0.75rem;
+  background: var(--m09-panel);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.m09-result-metrics ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+}
+
+/* Bound informational hero (InformationalViewer uses .info-hero). */
+.m09 .info-hero {
+  max-width: 420px;
+  margin: 0 auto 1rem;
+}
+
+.m09 .info-hero img {
+  width: 100%;
+  max-height: 360px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+  border-radius: 10px;
+  background: #eef2f7;
+}
+
+@media (max-width: 768px) {
+  .m09 .info-hero img {
+    max-height: 280px;
+  }
+}
+
+@media (max-width: 768px) {
+  .m09-info-hero,
+  .m09-info-hero img {
+    max-height: 260px;
+  }
+
+  .m09-vent__chest,
+  .m09-comp__frame img {
+    max-height: min(36vh, 280px);
+  }
+}
