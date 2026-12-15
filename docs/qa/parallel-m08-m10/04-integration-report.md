@@ -16,7 +16,7 @@
 | Merge M10 + wiring | `62c64b8` | from `55d67ac` / `c09d320` |
 | Merge QA Phase 1 docs | `41e95cb` | from `qa-m08-m10` |
 | Report body | `d34645f` | `04-integration-report.md` |
-| **Final HEAD** | `d3ff780` | tip of `integrate/m08-m10` (SHA pin) |
+| **Branch tip** | run `git rev-parse --short HEAD` on `integrate/m08-m10` | Do not treat READY |
 
 ## Merge order
 
