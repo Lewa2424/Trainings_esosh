@@ -7,6 +7,10 @@ export const assetSrc: Record<string, string> = {
   'hands-a': '/assets/character/v0.1/hands-a.png',
   'hands-b': '/assets/character/v0.1/hands-b.png',
   'hands-c': '/assets/character/v0.1/hands-c.png',
+  /** M08 schematic hand-position cards (kit photos are not visually distinct) */
+  'm08-hands-correct': '/assets/ui/m08-hands-correct.svg',
+  'm08-hands-flat': '/assets/ui/m08-hands-flat.svg',
+  'm08-hands-abdomen': '/assets/ui/m08-hands-abdomen.svg',
   'head-front-open': '/assets/character/v0.1/head-front-open.png',
   'head-front-closed': '/assets/character/v0.1/head-front-closed.png',
   'head-profile': '/assets/character/v0.1/head-profile.png',

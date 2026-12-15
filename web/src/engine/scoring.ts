@@ -75,18 +75,33 @@ export function summarizeRhythm(events: AssessmentEvent[]): {
   accuracy: number
   rhythmRatio: number
   avgBpm: number
+  goodIntervals: number
+  totalIntervals: number
 } {
   const taps = events.filter((e) => e.type === 'rhythm-tap')
   const presses = taps.length
   const correct = taps.filter((e) => e.ok).length
   const accuracy = presses ? correct / presses : 0
-  const goodIntervals = taps.filter((e) => e.meta?.goodInterval === true).length
-  const rhythmRatio = presses > 1 ? goodIntervals / (presses - 1) : 0
+  /** First tap has no prior interval — count goodInterval only from 2nd tap onward. */
+  const intervalEvents = taps.slice(1)
+  const goodIntervals = intervalEvents.filter(
+    (e) => e.meta?.goodInterval === true,
+  ).length
+  const totalIntervals = Math.max(0, presses - 1)
+  const rhythmRatio = totalIntervals > 0 ? goodIntervals / totalIntervals : 0
   const first = taps[0]?.at
   const last = taps[taps.length - 1]?.at
+  /** Single tap cannot define a rate — return 0 (fails target band). */
   const avgBpm =
     presses > 1 && first != null && last != null && last > first
       ? ((presses - 1) * 60000) / (last - first)
-      : presses * 4
-  return { presses, accuracy, rhythmRatio, avgBpm }
+      : 0
+  return {
+    presses,
+    accuracy,
+    rhythmRatio,
+    avgBpm,
+    goodIntervals,
+    totalIntervals,
+  }
 }

@@ -2,6 +2,15 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { resolveAssetSrc } from '../assets/characterKit'
 import { t } from '../content/i18n'
 import { buildAttemptResult, summarizeRhythm } from '../engine/scoring'
+import {
+  evaluateInterval,
+  recentBpm,
+  resolveMinPresses,
+  rhythmPassed,
+  shouldAcceptRhythmPress,
+  toneForTrainFeedback,
+  RHYTHM_DEBOUNCE_MS,
+} from '../mechanics/compressionRhythmLogic'
 import type {
   AssessmentEvent,
   AttemptResult,
@@ -253,6 +262,11 @@ export function ScenarioRunner({
   const rhythmState = useRef<'idle' | 'ready' | 'run' | 'done'>('idle')
   const rhythmTimer = useRef<number | null>(null)
   const rhythmStarted = useRef(0)
+  const rhythmLastAccepted = useRef<number | null>(null)
+  const rhythmPaused = useRef(false)
+  const rhythmPauseStarted = useRef<number | null>(null)
+  const rhythmPausedTotal = useRef(0)
+  const [rhythmIsPaused, setRhythmIsPaused] = useState(false)
 
   const rawStep = scenario.steps[stepIndex] as ScenarioStep | undefined
   const step: ScenarioStep | undefined =
@@ -290,8 +304,63 @@ export function ScenarioRunner({
     }
   }
 
-  function resetAll() {
+  function resetRhythmSession() {
     clearRhythmTimer()
+    rhythmEvents.current = []
+    rhythmState.current = 'idle'
+    rhythmLastAccepted.current = null
+    rhythmPaused.current = false
+    rhythmPauseStarted.current = null
+    rhythmPausedTotal.current = 0
+    rhythmStarted.current = 0
+    setRhythmIsPaused(false)
+  }
+
+  function rhythmActiveElapsed(now = performance.now()) {
+    if (!rhythmStarted.current) return 0
+    const openPause =
+      rhythmPaused.current && rhythmPauseStarted.current != null
+        ? now - rhythmPauseStarted.current
+        : 0
+    return now - rhythmStarted.current - rhythmPausedTotal.current - openPause
+  }
+
+  useEffect(() => {
+    function syncPauseFromFocus() {
+      const onRhythm =
+        running && step?.mechanic === 'rhythm' && rhythmState.current === 'run'
+      if (!onRhythm) return
+      const shouldPause = document.hidden || !document.hasFocus()
+      if (shouldPause && !rhythmPaused.current) {
+        rhythmPaused.current = true
+        rhythmPauseStarted.current = performance.now()
+        setRhythmIsPaused(true)
+        setStatus(t('cpr.rhythm.paused'))
+        setStatusTone('warn')
+      } else if (!shouldPause && rhythmPaused.current) {
+        if (rhythmPauseStarted.current != null) {
+          rhythmPausedTotal.current +=
+            performance.now() - rhythmPauseStarted.current
+        }
+        rhythmPauseStarted.current = null
+        rhythmPaused.current = false
+        setRhythmIsPaused(false)
+        if (step) setStatus(t(step.instructionKey))
+        setStatusTone('neutral')
+      }
+    }
+    document.addEventListener('visibilitychange', syncPauseFromFocus)
+    window.addEventListener('blur', syncPauseFromFocus)
+    window.addEventListener('focus', syncPauseFromFocus)
+    return () => {
+      document.removeEventListener('visibilitychange', syncPauseFromFocus)
+      window.removeEventListener('blur', syncPauseFromFocus)
+      window.removeEventListener('focus', syncPauseFromFocus)
+    }
+  }, [running, step])
+
+  function resetAll() {
+    resetRhythmSession()
     setRunning(false)
     setStepIndex(0)
     setSelectedOption(null)
@@ -309,8 +378,6 @@ export function ScenarioRunner({
     setStatus(t('status.ready'))
     setStatusTone('neutral')
     stepResults.current = []
-    rhythmEvents.current = []
-    rhythmState.current = 'idle'
     lastBreathingShown.current = null
     tqAppliedAt.current = 0
   }
@@ -325,7 +392,12 @@ export function ScenarioRunner({
     setStatusTone('neutral')
     if (first.mechanic === 'rhythm') {
       rhythmState.current = 'ready'
-      setTimeLeft(Math.ceil((first as RhythmStep).durationMs / 1000))
+      const rs = first as RhythmStep
+      setTimeLeft(
+        rs.targetPressCount != null
+          ? rs.targetPressCount
+          : Math.ceil(rs.durationMs / 1000),
+      )
     }
   }
 
@@ -405,9 +477,16 @@ export function ScenarioRunner({
     setStatus(t(next.instructionKey))
     setStatusTone('neutral')
     if (next.mechanic === 'rhythm') {
-      rhythmEvents.current = []
+      resetRhythmSession()
       rhythmState.current = 'ready'
-      setTimeLeft(Math.ceil((next as RhythmStep).durationMs / 1000))
+      const rs = next as RhythmStep
+      setTimeLeft(
+        rs.targetPressCount != null
+          ? rs.targetPressCount
+          : Math.ceil(rs.durationMs / 1000),
+      )
+      setCount(0)
+      setProgress(0)
     }
   }
 
@@ -837,49 +916,82 @@ export function ScenarioRunner({
   function handleRhythmTap(point: { x: number; y: number }, hitIds: string[]) {
     const rs = step as RhythmStep
     if (rhythmState.current === 'done' || rhythmState.current === 'idle') return
+    if (rhythmPaused.current) return
     const now = performance.now()
+    if (!shouldAcceptRhythmPress(now, rhythmLastAccepted.current, RHYTHM_DEBOUNCE_MS)) {
+      return
+    }
     if (rhythmState.current === 'ready') {
       rhythmState.current = 'run'
       rhythmStarted.current = now
+      rhythmPausedTotal.current = 0
       rhythmTimer.current = window.setInterval(() => {
-        const elapsed = performance.now() - rhythmStarted.current
-        setTimeLeft(Math.max(0, Math.ceil((rs.durationMs - elapsed) / 1000)))
-        setProgress(Math.min(100, (elapsed / rs.durationMs) * 100))
+        if (rhythmPaused.current || rhythmState.current === 'done') return
+        const elapsed = rhythmActiveElapsed()
+        if (rs.targetPressCount != null) {
+          const n = rhythmEvents.current.length
+          setTimeLeft(Math.max(0, rs.targetPressCount - n))
+          setProgress(Math.min(100, (n / rs.targetPressCount) * 100))
+        } else {
+          setTimeLeft(Math.max(0, Math.ceil((rs.durationMs - elapsed) / 1000)))
+          setProgress(Math.min(100, (elapsed / rs.durationMs) * 100))
+        }
         if (elapsed >= rs.durationMs) finishRhythm(rs)
       }, 50)
     }
-    if (now - rhythmStarted.current >= rs.durationMs) {
+    if (rhythmActiveElapsed(now) >= rs.durationMs) {
       finishRhythm(rs)
       return
     }
     const ok = hitIds.includes(rs.requireRegionId)
     const last = rhythmEvents.current.at(-1)
     let goodInterval = false
+    let intervalMs: number | undefined
     if (last) {
-      const delta = now - last.at
-      goodInterval =
-        delta >= rs.goodIntervalMs[0] && delta <= rs.goodIntervalMs[1]
+      intervalMs = now - last.at
+      goodInterval = evaluateInterval(intervalMs, rs.goodIntervalMs)
     }
+    rhythmLastAccepted.current = now
     rhythmEvents.current.push({
       stepId: rs.id,
       type: 'rhythm-tap',
       ok,
       at: now,
-      meta: { goodInterval, x: point.x, y: point.y },
+      meta: {
+        goodInterval,
+        ...(intervalMs != null ? { intervalMs } : {}),
+        x: point.x,
+        y: point.y,
+      },
     })
-    setCount(rhythmEvents.current.length)
+    const presses = rhythmEvents.current.length
+    setCount(presses)
     setPulse({ x: point.x, y: point.y, ok: mode === 'exam' ? true : ok })
     if (trainMode) {
-      const recent = rhythmEvents.current.slice(-6)
-      if (recent.length > 1) {
-        const bpm =
-          (60000 * (recent.length - 1)) /
-          (recent[recent.length - 1].at - recent[0].at)
+      const bpm = recentBpm(
+        rhythmEvents.current.map((e) => ({
+          at: e.at,
+          ok: e.ok,
+          goodInterval: Boolean(e.meta?.goodInterval),
+          x: Number(e.meta?.x ?? 0),
+          y: Number(e.meta?.y ?? 0),
+        })),
+      )
+      if (bpm != null) {
         setRate(Math.round(bpm))
-        if (!ok) setStatusTone('bad')
-        else if (bpm < rs.targetBpm[0] || bpm > rs.targetBpm[1]) setStatusTone('warn')
-        else setStatusTone('good')
+        const tone = toneForTrainFeedback(ok, bpm, rs.targetBpm)
+        setStatusTone(tone)
+        if (!ok) setStatus(t('cpr.rhythm.zoneBad'))
+        else if (tone === 'warn' && bpm < rs.targetBpm[0]) setStatus(t('cpr.rhythm.slow'))
+        else if (tone === 'warn') setStatus(t('cpr.rhythm.fast'))
+        else setStatus(t('cpr.rhythm.good'))
+      } else if (!ok) {
+        setStatusTone('bad')
+        setStatus(t('cpr.rhythm.zoneBad'))
       }
+    }
+    if (rs.targetPressCount != null && presses >= rs.targetPressCount) {
+      finishRhythm(rs)
     }
   }
 
@@ -888,14 +1000,18 @@ export function ScenarioRunner({
     rhythmState.current = 'done'
     clearRhythmTimer()
     setProgress(100)
-    setTimeLeft(0)
+    setRhythmIsPaused(false)
     const summary = summarizeRhythm(rhythmEvents.current)
     setRate(Math.round(summary.avgBpm))
-    const passed =
-      summary.accuracy >= rs.minAccuracy &&
-      summary.rhythmRatio >= rs.minRhythmRatio &&
-      summary.avgBpm >= rs.targetBpm[0] &&
-      summary.avgBpm <= rs.targetBpm[1]
+    if (rs.targetPressCount != null) setTimeLeft(0)
+    else setTimeLeft(0)
+    const minPresses = resolveMinPresses(rs.targetPressCount, rs.minPresses)
+    const passed = rhythmPassed(summary, {
+      targetBpm: rs.targetBpm,
+      minAccuracy: rs.minAccuracy,
+      minRhythmRatio: rs.minRhythmRatio,
+      minPresses,
+    })
     completeStep({
       stepId: rs.id,
       passed,
@@ -905,6 +1021,10 @@ export function ScenarioRunner({
         accuracy: Number(summary.accuracy.toFixed(3)),
         rhythmRatio: Number(summary.rhythmRatio.toFixed(3)),
         avgBpm: Math.round(summary.avgBpm),
+        goodIntervals: summary.goodIntervals,
+        totalIntervals: summary.totalIntervals,
+        measured: 'zone+interval+count',
+        notMeasured: 'depth_force_recoil',
       },
     })
   }
@@ -985,6 +1105,9 @@ export function ScenarioRunner({
                   <strong>{t('m02.result.errors')}</strong>
                 </div>
               ) : null}
+              {scenario.id === 'cpr-compressions' ? (
+                <p className="completion-panel__note">{t('cpr.result.measured')}</p>
+              ) : null}
             </div>
           ) : null}
 
@@ -1049,7 +1172,16 @@ export function ScenarioRunner({
           {running &&
             step &&
             (step.mechanic === 'hotspot' || step.mechanic === 'rhythm') && (
-              <div className="hotspot-with-feedback">
+              <div
+                className={[
+                  'hotspot-with-feedback',
+                  step.mechanic === 'rhythm' && rhythmIsPaused
+                    ? 'hotspot-with-feedback--paused'
+                    : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+              >
                 <HotspotScene
                   sceneAssetId={step.sceneAssetId}
                   regions={step.regions}
@@ -1240,19 +1372,38 @@ export function ScenarioRunner({
             ) : null}
             {showRhythm ? (
               <>
-                <div className="metric">
-                  <small>{t('metric.rate')}</small>
-                  <strong>{rate ?? '—'}</strong>
-                  <span className="unit">/ хв</span>
-                </div>
-                <div className="metric">
-                  <small>{t('metric.time')}</small>
-                  <strong>{timeLeft}</strong>
-                  <span className="unit">с</span>
-                </div>
+                {trainMode && running && step?.mechanic === 'rhythm' ? (
+                  <div className="metric">
+                    <small>{t('metric.rate')}</small>
+                    <strong>{rate ?? '—'}</strong>
+                    <span className="unit">/ хв</span>
+                  </div>
+                ) : null}
+                {running &&
+                step?.mechanic === 'rhythm' &&
+                (step as RhythmStep).targetPressCount != null ? (
+                  <div className="metric">
+                    <small>{t('metric.remaining')}</small>
+                    <strong>{timeLeft}</strong>
+                  </div>
+                ) : (
+                  <div className="metric">
+                    <small>{t('metric.time')}</small>
+                    <strong>{timeLeft}</strong>
+                    <span className="unit">с</span>
+                  </div>
+                )}
                 <div className="metric">
                   <small>{t('metric.count')}</small>
                   <strong>{count}</strong>
+                  {running &&
+                  step?.mechanic === 'rhythm' &&
+                  (step as RhythmStep).targetPressCount != null ? (
+                    <span className="unit">
+                      {' '}
+                      / {(step as RhythmStep).targetPressCount}
+                    </span>
+                  ) : null}
                 </div>
               </>
             ) : null}

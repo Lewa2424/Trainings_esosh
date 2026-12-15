@@ -126,12 +126,12 @@ export const firstAidCourse = {
       block: 'III',
       blockTitleUk: 'Дихання та реанімація',
       titleUk: 'Компресії грудної клітки',
-      kind: 'interactive',
+      kind: 'combined',
       status: 'in-progress',
       scenarioId: 'cpr-compressions',
       awardId: 'badge-cpr-rhythm',
       summaryUk:
-        'Потренуєтесь обрати положення рук, зону компресій і утримувати потрібний темп.',
+        'Коротке ознайомлення, потім практика: положення рук, зона компресій і навчальний ритм 100–120/хв.',
     },
     {
       order: 9,
