@@ -28,7 +28,16 @@ export function ImageSelect({
           />
         </div>
       ) : null}
-      <div className="image-select" role="listbox" aria-label={t(step.titleKey)}>
+      <div
+        className={[
+          'image-select',
+          step.id === 'hand-position' ? 'image-select--portrait' : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+        role="listbox"
+        aria-label={t(step.titleKey)}
+      >
         {step.options.map((opt) => {
           const selected = selectedId === opt.id
           const correctIds = step.correctOptionIds?.length

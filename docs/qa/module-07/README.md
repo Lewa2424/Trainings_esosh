@@ -9,7 +9,7 @@
 | Рука поштовху без білого прямокутника | OK · `m07-backblow-hand.png` RGBA (кути alpha=0; перевірка magenta) |
 | Пропорції / орієнтація руки + нахил | OK · `m07-bent-back` + CSS strike 420 мс |
 | Синхрон анімації та лічильника | OK · лічильник після `HAND_ANIM_MS` (1/5 після удару) |
-| Три варіанти рук на одному торсі ESOSH | OK · `abd-hands-*` + `m07-clasp-hands` |
+| Три варіанти рук (пакет step07, однаковий масштаб) | OK · `abd-hands-*` з `ESOSH_M07_step07_hand_positions` |
 | Без сцени-спойлера на виборі рук | OK · лише `abd-hands-*`; exam без `choking-rescuer-pose` |
 | Без підсвітки зони в контролі | OK · `.series-tap__target` count=0 у exam |
 | Без овалів / геометричних «людинок» | OK · фото Character Kit |

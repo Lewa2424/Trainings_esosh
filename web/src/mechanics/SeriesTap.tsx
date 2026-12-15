@@ -72,6 +72,7 @@ export function SeriesTap({ step, trainMode, onComplete }: Props) {
     busyRef.current = true
     setAnimating(true)
     const next = count + 1
+    const delayMs = handSrc ? HAND_ANIM_MS : 120
 
     window.setTimeout(() => {
       setCount(next)
@@ -87,7 +88,7 @@ export function SeriesTap({ step, trainMode, onComplete }: Props) {
       if (next >= step.maxCount) {
         finishOk(next, step.endState === 'cleared')
       }
-    }, HAND_ANIM_MS)
+    }, delayMs)
   }
 
   const target = step.regions.find((r) => step.correctRegionIds.includes(r.id))

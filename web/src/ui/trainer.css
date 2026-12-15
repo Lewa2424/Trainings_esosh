@@ -392,6 +392,26 @@ body {
   background: #eef1f5;
 }
 
+.image-select--portrait {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.image-select--portrait .image-select__option img {
+  aspect-ratio: 10 / 13;
+  max-height: min(42vh, 220px);
+  background: #f4f7f9;
+}
+
+@media (max-width: 768px) {
+  .image-select--portrait {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .image-select--portrait .image-select__option img {
+    max-height: min(34vh, 190px);
+  }
+}
+
 .image-select__label {
   font-size: 12px;
   font-weight: 700;
@@ -1738,16 +1758,16 @@ body {
 
 .series-tap__hand {
   position: absolute;
-  left: var(--hand-x, 52%);
-  top: var(--hand-y, 34%);
-  width: min(30%, 78px);
+  left: var(--hand-x, 50%);
+  top: var(--hand-y, 24.5%);
+  width: min(28%, 72px);
   height: auto;
-  max-width: 84px;
+  max-width: 80px;
   background: transparent;
   border: none;
   box-shadow: none;
   pointer-events: none;
-  transform: translate(-15%, -125%) rotate(-48deg) scale(0.9);
+  transform: translate(-20%, -130%) rotate(-42deg) scale(0.9);
   opacity: 0;
   filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.28));
   z-index: 3;
@@ -1759,18 +1779,18 @@ body {
 
 @keyframes series-hand-strike {
   0% {
-    transform: translate(-8%, -135%) rotate(-52deg) scale(0.88);
+    transform: translate(-12%, -140%) rotate(-48deg) scale(0.88);
     opacity: 0;
   }
   35% {
     opacity: 1;
   }
   50% {
-    transform: translate(-38%, -42%) rotate(-28deg) scale(1.02);
+    transform: translate(-40%, -35%) rotate(-22deg) scale(1.02);
     opacity: 1;
   }
   100% {
-    transform: translate(-14%, -128%) rotate(-50deg) scale(0.9);
+    transform: translate(-18%, -132%) rotate(-44deg) scale(0.9);
     opacity: 0;
   }
 }
@@ -1876,9 +1896,13 @@ body {
 
 .series-tap__target {
   position: absolute;
-  border: 2px dashed rgba(46, 125, 50, 0.7);
+  border: 2.5px dashed #ffffff;
   border-radius: 50%;
-  background: rgba(46, 125, 50, 0.12);
+  background: rgba(129, 199, 132, 0.45);
+  box-shadow:
+    0 0 0 3px rgba(46, 125, 50, 0.95),
+    0 0 0 6px rgba(255, 255, 255, 0.92),
+    inset 0 0 12px rgba(255, 255, 255, 0.35);
   pointer-events: none;
   animation: drag-target-pulse 1.6s ease-in-out infinite;
 }

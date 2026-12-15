@@ -1,0 +1,28 @@
+{
+  "module": "M07",
+  "step": 7,
+  "medical_status": "draft",
+  "assets": [
+    {
+      "file": "assets/m07-hands-a.png",
+      "label_uk": "Між пупком і реберною дугою",
+      "intended_role": "intended_correct_pending_medical_review",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "file": "assets/m07-hands-b.png",
+      "label_uk": "На рівні ребер",
+      "intended_role": "intended_incorrect",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "file": "assets/m07-hands-c.png",
+      "label_uk": "Нижче пупка",
+      "intended_role": "intended_incorrect",
+      "width": 1448,
+      "height": 1086
+    }
+  ]
+}
