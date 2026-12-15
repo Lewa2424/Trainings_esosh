@@ -321,7 +321,15 @@ export function ScenarioRunner({
       return
     }
     setStatusTone('bad')
-    setStatus(t(step.instructionKey))
+    const wrongExplain =
+      mechanic === 'choice-select' && step.mechanic === 'choice-select'
+        ? step.options.find((o) => o.id === optionId)?.wrongExplainKey
+        : undefined
+    setStatus(
+      wrongExplain
+        ? t(wrongExplain)
+        : t(step.instructionKey),
+    )
     if (mode === 'exam') {
       completeStep({
         stepId: step.id,
@@ -832,8 +840,23 @@ export function ScenarioRunner({
 
           <div className={`status status--${statusTone}`} role="status">
             {status}
-            {trainMode && running && step?.hintKey && !hotspotFeedback && !choiceReveal ? (
+            {trainMode &&
+            running &&
+            step?.hintKey &&
+            !hotspotFeedback &&
+            !choiceReveal &&
+            statusTone !== 'bad' ? (
               <div className="status__hint">{t(step.hintKey)}</div>
+            ) : null}
+            {trainMode &&
+            running &&
+            step?.hintKey &&
+            !hotspotFeedback &&
+            !choiceReveal &&
+            statusTone === 'bad' ? (
+              <div className="status__hint">
+                {t('feedback.tryInstead')}: {t(step.hintKey)}
+              </div>
             ) : null}
           </div>
 

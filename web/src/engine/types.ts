@@ -76,6 +76,8 @@ export interface ImageSelectStep extends StepBase {
 export interface ChoiceOption {
   id: string
   labelKey: string
+  /** Train-mode explanation when this incorrect option is chosen */
+  wrongExplainKey?: string
 }
 
 /** Text / dialogue choices (e.g. emergency call script). Correctness from scenario only. */

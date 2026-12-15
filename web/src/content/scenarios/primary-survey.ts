@@ -87,8 +87,16 @@ export const primarySurveyScenario: Scenario = {
       criticalOnFail: true,
       options: [
         { id: 'assign-bystander', labelKey: 'm02.help.opt.assign' },
-        { id: 'fetch-kit', labelKey: 'm02.help.opt.kit' },
-        { id: 'wait-awake', labelKey: 'm02.help.opt.wait' },
+        {
+          id: 'fetch-kit',
+          labelKey: 'm02.help.opt.kit',
+          wrongExplainKey: 'm02.help.why.kit',
+        },
+        {
+          id: 'wait-awake',
+          labelKey: 'm02.help.opt.wait',
+          wrongExplainKey: 'm02.help.why.wait',
+        },
       ],
       correctOptionId: 'assign-bystander',
     },
@@ -104,8 +112,16 @@ export const primarySurveyScenario: Scenario = {
       successRevealKey: 'm02.airway.reveal',
       options: [
         { id: 'tilt-chin', labelKey: 'm02.airway.opt.tilt' },
-        { id: 'chin-to-chest', labelKey: 'm02.airway.opt.chinDown' },
-        { id: 'leave-head', labelKey: 'm02.airway.opt.leave' },
+        {
+          id: 'chin-to-chest',
+          labelKey: 'm02.airway.opt.chinDown',
+          wrongExplainKey: 'm02.airway.why.chinDown',
+        },
+        {
+          id: 'leave-head',
+          labelKey: 'm02.airway.opt.leave',
+          wrongExplainKey: 'm02.airway.why.leave',
+        },
       ],
       correctOptionId: 'tilt-chin',
     },
@@ -142,8 +158,16 @@ export const primarySurveyScenario: Scenario = {
       criticalOnFail: true,
       options: [
         { id: 'start-cpr', labelKey: 'm02.next.opt.cpr' },
-        { id: 'recovery', labelKey: 'm02.next.opt.recovery' },
-        { id: 'wait-medics', labelKey: 'm02.next.opt.wait' },
+        {
+          id: 'recovery',
+          labelKey: 'm02.next.opt.recovery',
+          wrongExplainKey: 'm02.next.why.recoveryNoBreath',
+        },
+        {
+          id: 'wait-medics',
+          labelKey: 'm02.next.opt.wait',
+          wrongExplainKey: 'm02.next.why.wait',
+        },
       ],
       correctOptionId: 'start-cpr',
       branchOn: {
@@ -156,8 +180,16 @@ export const primarySurveyScenario: Scenario = {
             hintKey: 'm02.next.hint.absent',
             options: [
               { id: 'start-cpr', labelKey: 'm02.next.opt.cpr' },
-              { id: 'recovery', labelKey: 'm02.next.opt.recovery' },
-              { id: 'wait-medics', labelKey: 'm02.next.opt.wait' },
+              {
+                id: 'recovery',
+                labelKey: 'm02.next.opt.recovery',
+                wrongExplainKey: 'm02.next.why.recoveryNoBreath',
+              },
+              {
+                id: 'wait-medics',
+                labelKey: 'm02.next.opt.wait',
+                wrongExplainKey: 'm02.next.why.wait',
+              },
             ],
             correctOptionId: 'start-cpr',
             criticalOnFail: true,
@@ -167,8 +199,16 @@ export const primarySurveyScenario: Scenario = {
             hintKey: 'm02.next.hint.abnormal',
             options: [
               { id: 'start-cpr', labelKey: 'm02.next.opt.cpr' },
-              { id: 'recovery', labelKey: 'm02.next.opt.recovery' },
-              { id: 'wait-medics', labelKey: 'm02.next.opt.wait' },
+              {
+                id: 'recovery',
+                labelKey: 'm02.next.opt.recovery',
+                wrongExplainKey: 'm02.next.why.recoveryAbnormal',
+              },
+              {
+                id: 'wait-medics',
+                labelKey: 'm02.next.opt.wait',
+                wrongExplainKey: 'm02.next.why.wait',
+              },
             ],
             correctOptionId: 'start-cpr',
             criticalOnFail: true,
@@ -178,8 +218,16 @@ export const primarySurveyScenario: Scenario = {
             hintKey: 'm02.next.hint.normal',
             options: [
               { id: 'recovery', labelKey: 'm02.next.opt.recoveryNormal' },
-              { id: 'start-cpr', labelKey: 'm02.next.opt.cprWrong' },
-              { id: 'leave', labelKey: 'm02.next.opt.leave' },
+              {
+                id: 'start-cpr',
+                labelKey: 'm02.next.opt.cprWrong',
+                wrongExplainKey: 'm02.next.why.cprWhenBreathing',
+              },
+              {
+                id: 'leave',
+                labelKey: 'm02.next.opt.leave',
+                wrongExplainKey: 'm02.next.why.leave',
+              },
             ],
             correctOptionId: 'recovery',
             criticalOnFail: true,

@@ -656,6 +656,8 @@ body {
 }
 
 .choice-select__option {
+  display: grid;
+  gap: 8px;
   text-align: left;
   padding: 12px 14px;
   border: 2px solid #d8d2c8;
@@ -664,6 +666,23 @@ body {
   color: var(--ink);
   font: inherit;
   cursor: pointer;
+  width: 100%;
+}
+
+.choice-select__label {
+  display: block;
+}
+
+.choice-select__why {
+  display: block;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fbedeb;
+  border-left: 3px solid var(--bad);
+  color: var(--ink);
+  font-size: 0.92rem;
+  line-height: 1.45;
+  font-weight: 500;
 }
 
 .choice-select__option:hover:not(:disabled) {
