@@ -49,7 +49,7 @@ export const M11_SCENE_NATURAL: Record<string, { w: number; h: number }> = {
   'recovery-supine-reference': { w: 249, h: 60 },
   'recovery-arm-position-a': { w: 236, h: 59 },
   'recovery-arm-position-b': { w: 246, h: 66 },
-  'recovery-knee-bent': { w: 255, h: 84 },
+  'recovery-knee-bent': { w: 1417, h: 497 },
   'recovery-side-position-a': { w: 243, h: 72 },
   'recovery-side-position-b': { w: 262, h: 68 },
 }

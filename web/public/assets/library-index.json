@@ -841,10 +841,10 @@
                        "path":  "/assets/reference-frames/recovery-knee-bent.png",
                        "file":  "recovery-knee-bent.png",
                        "kind":  "reference-frame",
-                       "width":  255,
-                       "height":  84,
-                       "likelyAlpha":  false,
-                       "bytes":  29169
+                       "width":  1417,
+                       "height":  497,
+                       "likelyAlpha":  true,
+                       "bytes":  547821
                    },
                    {
                        "path":  "/assets/reference-frames/recovery-side-position-a.png",

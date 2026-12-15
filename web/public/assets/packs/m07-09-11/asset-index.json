@@ -321,9 +321,9 @@
     {
       "id": "recovery-knee-bent",
       "path": "reference-frames/recovery-knee-bent.png",
-      "width": 255,
-      "height": 84,
-      "alpha": false,
+      "width": 1417,
+      "height": 497,
+      "alpha": true,
       "modules": [
         11
       ],
