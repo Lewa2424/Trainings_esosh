@@ -157,7 +157,8 @@ export function CompressionRhythm({
   function ensureRunning(now: number) {
     if (startedAtRef.current != null) return
     startedAtRef.current = now
-    const durationMs = config.durationMs ?? 45000
+    /** Time limit only when explicitly set; count-only sessions finish on presses. */
+    const durationMs = config.durationMs
     timerRef.current = window.setInterval(() => {
       if (pausedRef.current || doneRef.current) return
       const elapsed = activeElapsed()
@@ -166,10 +167,10 @@ export function CompressionRhythm({
         setProgress(
           Math.min(100, (pressesRef.current.length / target) * 100),
         )
-      } else {
+      } else if (durationMs != null) {
         setProgress(Math.min(100, (elapsed / durationMs) * 100))
       }
-      if (elapsed >= durationMs) finish()
+      if (durationMs != null && elapsed >= durationMs) finish()
     }, 50)
   }
 

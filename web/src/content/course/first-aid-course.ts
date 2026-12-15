@@ -151,13 +151,13 @@ export const firstAidCourse = {
       id: 'aed',
       block: 'III',
       blockTitleUk: 'Дихання та реанімація',
-      titleUk: 'Автоматичний зовнішній дефібрилятор (AED)',
-      kind: 'interactive',
-      status: 'planned',
+      titleUk: 'Автоматичний зовнішній дефібрилятор (АЗД / AED)',
+      kind: 'combined',
+      status: 'in-progress',
       scenarioId: 'aed',
       awardId: 'badge-aed',
       summaryUk:
-        'Потренуєтесь увімкнути AED, підготувати електроди та дотримуватись безпеки розряду.',
+        'Потренуєтесь увімкнути АЗД, розмістити електроди та дотримуватись безпеки аналізу й розряду.',
     },
     {
       order: 11,

@@ -1,4 +1,4 @@
-# Coordinator setup — parallel M08–M10
+﻿# Coordinator setup — parallel M08–M10
 
 Дата: 2026-12-15  
 Роль: COORDINATOR (setup only; product work not started)  
