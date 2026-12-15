@@ -1,0 +1,1012 @@
+{
+    "version":  "0.2.0",
+    "generatedAt":  "2026-12-15T07:51:43",
+    "characterCanonId":  "standing",
+    "counts":  {
+                   "equipment":  1,
+                   "ui":  5,
+                   "reference-frame":  47,
+                   "rescuer":  1,
+                   "scene":  4,
+                   "sprite":  36,
+                   "total":  110,
+                   "character":  16
+               },
+    "notes":  [
+                  "Runtime library only; packs/ are archival zip copies.",
+                  "aed-pad-a and aed-pad-b currently identical SVG — keep separate IDs for interaction.",
+                  "Obsolete probe crops moved to docs/legacy-crops/."
+              ],
+    "assets":  [
+                   {
+                       "path":  "/assets/character/v0.1/asset-index.json",
+                       "file":  "asset-index.json",
+                       "kind":  "character",
+                       "width":  null,
+                       "height":  null,
+                       "likelyAlpha":  null,
+                       "bytes":  1232
+                   },
+                   {
+                       "path":  "/assets/character/v0.1/chest-closeup.png",
+                       "file":  "chest-closeup.png",
+                       "kind":  "character",
+                       "width":  263,
+                       "height":  140,
+                       "likelyAlpha":  true,
+                       "bytes":  59836
+                   },
+                   {
+                       "path":  "/assets/character/v0.1/hands-a.png",
+                       "file":  "hands-a.png",
+                       "kind":  "character",
+                       "width":  176,
+                       "height":  103,
+                       "likelyAlpha":  true,
+                       "bytes":  33331
+                   },
+                   {
+                       "path":  "/assets/character/v0.1/hands-b.png",
+                       "file":  "hands-b.png",
+                       "kind":  "character",
+                       "width":  176,
+                       "height":  103,
+                       "likelyAlpha":  true,
+                       "bytes":  33428
+                   },
+                   {
+                       "path":  "/assets/character/v0.1/hands-c.png",
+                       "file":  "hands-c.png",
+                       "kind":  "character",
+                       "width":  176,
+                       "height":  103,
+                       "likelyAlpha":  true,
+                       "bytes":  32295
+                   },
+                   {
+                       "path":  "/assets/character/v0.1/head-front-closed.png",
+                       "file":  "head-front-closed.png",
+                       "kind":  "character",
+                       "width":  95,
+                       "height":  131,
+                       "likelyAlpha":  true,
+                       "bytes":  24810
+                   },
+                   {
+                       "path":  "/assets/character/v0.1/head-front-open.png",
+                       "file":  "head-front-open.png",
+                       "kind":  "character",
+                       "width":  99,
+                       "height":  131,
+                       "likelyAlpha":  true,
+                       "bytes":  25581
+                   },
+                   {
+                       "path":  "/assets/character/v0.1/head-profile.png",
+                       "file":  "head-profile.png",
+                       "kind":  "character",
+                       "width":  91,
+                       "height":  130,
+                       "likelyAlpha":  true,
+                       "bytes":  24335
+                   },
+                   {
+                       "path":  "/assets/character/v0.1/lateral.png",
+                       "file":  "lateral.png",
+                       "kind":  "character",
+                       "width":  421,
+                       "height":  117,
+                       "likelyAlpha":  true,
+                       "bytes":  84034
+                   },
+                   {
+                       "path":  "/assets/character/v0.1/README.txt",
+                       "file":  "README.txt",
+                       "kind":  "character",
+                       "width":  null,
+                       "height":  null,
+                       "likelyAlpha":  null,
+                       "bytes":  1125
+                   },
+                   {
+                       "path":  "/assets/character/v0.1/semi-seated.png",
+                       "file":  "semi-seated.png",
+                       "kind":  "character",
+                       "width":  153,
+                       "height":  170,
+                       "likelyAlpha":  true,
+                       "bytes":  45219
+                   },
+                   {
+                       "path":  "/assets/character/v0.1/sitting.png",
+                       "file":  "sitting.png",
+                       "kind":  "character",
+                       "width":  156,
+                       "height":  120,
+                       "likelyAlpha":  true,
+                       "bytes":  33679
+                   },
+                   {
+                       "path":  "/assets/character/v0.1/standing-back.png",
+                       "file":  "standing-back.png",
+                       "kind":  "character",
+                       "width":  64,
+                       "height":  190,
+                       "likelyAlpha":  true,
+                       "bytes":  24679
+                   },
+                   {
+                       "path":  "/assets/character/v0.1/standing-side.png",
+                       "file":  "standing-side.png",
+                       "kind":  "character",
+                       "width":  36,
+                       "height":  191,
+                       "likelyAlpha":  true,
+                       "bytes":  15504
+                   },
+                   {
+                       "path":  "/assets/character/v0.1/standing.png",
+                       "file":  "standing.png",
+                       "kind":  "character",
+                       "width":  207,
+                       "height":  642,
+                       "likelyAlpha":  true,
+                       "bytes":  215494
+                   },
+                   {
+                       "path":  "/assets/character/v0.1/supine-side.png",
+                       "file":  "supine-side.png",
+                       "kind":  "character",
+                       "width":  407,
+                       "height":  82,
+                       "likelyAlpha":  true,
+                       "bytes":  57936
+                   },
+                   {
+                       "path":  "/assets/scenes/electrical-workshop.png",
+                       "file":  "electrical-workshop.png",
+                       "kind":  "scene",
+                       "width":  836,
+                       "height":  471,
+                       "likelyAlpha":  false,
+                       "bytes":  564591
+                   },
+                   {
+                       "path":  "/assets/scenes/living-room.png",
+                       "file":  "living-room.png",
+                       "kind":  "scene",
+                       "width":  836,
+                       "height":  471,
+                       "likelyAlpha":  false,
+                       "bytes":  507875
+                   },
+                   {
+                       "path":  "/assets/scenes/road-accident.png",
+                       "file":  "road-accident.png",
+                       "kind":  "scene",
+                       "width":  836,
+                       "height":  470,
+                       "likelyAlpha":  false,
+                       "bytes":  737017
+                   },
+                   {
+                       "path":  "/assets/scenes/warehouse.png",
+                       "file":  "warehouse.png",
+                       "kind":  "scene",
+                       "width":  836,
+                       "height":  470,
+                       "likelyAlpha":  false,
+                       "bytes":  562839
+                   },
+                   {
+                       "path":  "/assets/sprites/aed-bare-chest-top.png",
+                       "file":  "aed-bare-chest-top.png",
+                       "kind":  "sprite",
+                       "width":  274,
+                       "height":  341,
+                       "likelyAlpha":  true,
+                       "bytes":  135642
+                   },
+                   {
+                       "path":  "/assets/sprites/aed-device-front.png",
+                       "file":  "aed-device-front.png",
+                       "kind":  "sprite",
+                       "width":  250,
+                       "height":  310,
+                       "likelyAlpha":  true,
+                       "bytes":  101604
+                   },
+                   {
+                       "path":  "/assets/sprites/aed-pad-pair-reference.png",
+                       "file":  "aed-pad-pair-reference.png",
+                       "kind":  "sprite",
+                       "width":  270,
+                       "height":  289,
+                       "likelyAlpha":  true,
+                       "bytes":  104314
+                   },
+                   {
+                       "path":  "/assets/sprites/airway-head-profile.png",
+                       "file":  "airway-head-profile.png",
+                       "kind":  "sprite",
+                       "width":  344,
+                       "height":  212,
+                       "likelyAlpha":  true,
+                       "bytes":  123126
+                   },
+                   {
+                       "path":  "/assets/sprites/cpr-pocket-mask.png",
+                       "file":  "cpr-pocket-mask.png",
+                       "kind":  "sprite",
+                       "width":  304,
+                       "height":  231,
+                       "likelyAlpha":  true,
+                       "bytes":  110153
+                   },
+                   {
+                       "path":  "/assets/sprites/elastic-bandage.png",
+                       "file":  "elastic-bandage.png",
+                       "kind":  "sprite",
+                       "width":  321,
+                       "height":  252,
+                       "likelyAlpha":  true,
+                       "bytes":  112755
+                   },
+                   {
+                       "path":  "/assets/sprites/forearm-palm-up.png",
+                       "file":  "forearm-palm-up.png",
+                       "kind":  "sprite",
+                       "width":  364,
+                       "height":  111,
+                       "likelyAlpha":  true,
+                       "bytes":  55901
+                   },
+                   {
+                       "path":  "/assets/sprites/gauze-pads.png",
+                       "file":  "gauze-pads.png",
+                       "kind":  "sprite",
+                       "width":  299,
+                       "height":  239,
+                       "likelyAlpha":  true,
+                       "bytes":  102399
+                   },
+                   {
+                       "path":  "/assets/sprites/gauze-roll.png",
+                       "file":  "gauze-roll.png",
+                       "kind":  "sprite",
+                       "width":  313,
+                       "height":  263,
+                       "likelyAlpha":  true,
+                       "bytes":  126638
+                   },
+                   {
+                       "path":  "/assets/sprites/gloved-hand-palm-down.png",
+                       "file":  "gloved-hand-palm-down.png",
+                       "kind":  "sprite",
+                       "width":  351,
+                       "height":  147,
+                       "likelyAlpha":  true,
+                       "bytes":  72119
+                   },
+                   {
+                       "path":  "/assets/sprites/gloves-blue-pair-alt.png",
+                       "file":  "gloves-blue-pair-alt.png",
+                       "kind":  "sprite",
+                       "width":  283,
+                       "height":  219,
+                       "likelyAlpha":  true,
+                       "bytes":  94332
+                   },
+                   {
+                       "path":  "/assets/sprites/gloves-pair.png",
+                       "file":  "gloves-pair.png",
+                       "kind":  "sprite",
+                       "width":  304,
+                       "height":  263,
+                       "likelyAlpha":  true,
+                       "bytes":  110262
+                   },
+                   {
+                       "path":  "/assets/sprites/hand-holding-gauze.png",
+                       "file":  "hand-holding-gauze.png",
+                       "kind":  "sprite",
+                       "width":  351,
+                       "height":  237,
+                       "likelyAlpha":  true,
+                       "bytes":  103969
+                   },
+                   {
+                       "path":  "/assets/sprites/lateral-pose-a.png",
+                       "file":  "lateral-pose-a.png",
+                       "kind":  "sprite",
+                       "width":  321,
+                       "height":  101,
+                       "likelyAlpha":  true,
+                       "bytes":  54508
+                   },
+                   {
+                       "path":  "/assets/sprites/lateral-pose-b.png",
+                       "file":  "lateral-pose-b.png",
+                       "kind":  "sprite",
+                       "width":  350,
+                       "height":  97,
+                       "likelyAlpha":  true,
+                       "bytes":  57498
+                   },
+                   {
+                       "path":  "/assets/sprites/lower-leg.png",
+                       "file":  "lower-leg.png",
+                       "kind":  "sprite",
+                       "width":  369,
+                       "height":  118,
+                       "likelyAlpha":  true,
+                       "bytes":  57823
+                   },
+                   {
+                       "path":  "/assets/sprites/m07-choking-standing.png",
+                       "file":  "m07-choking-standing.png",
+                       "kind":  "sprite",
+                       "width":  134,
+                       "height":  349,
+                       "likelyAlpha":  true,
+                       "bytes":  77705
+                   },
+                   {
+                       "path":  "/assets/sprites/m12-thermal-blanket.png",
+                       "file":  "m12-thermal-blanket.png",
+                       "kind":  "sprite",
+                       "width":  346,
+                       "height":  242,
+                       "likelyAlpha":  true,
+                       "bytes":  114576
+                   },
+                   {
+                       "path":  "/assets/sprites/m13-gel-pack.png",
+                       "file":  "m13-gel-pack.png",
+                       "kind":  "sprite",
+                       "width":  320,
+                       "height":  216,
+                       "likelyAlpha":  true,
+                       "bytes":  117806
+                   },
+                   {
+                       "path":  "/assets/sprites/m13-roll-splint.png",
+                       "file":  "m13-roll-splint.png",
+                       "kind":  "sprite",
+                       "width":  361,
+                       "height":  237,
+                       "likelyAlpha":  true,
+                       "bytes":  97516
+                   },
+                   {
+                       "path":  "/assets/sprites/m13-trauma-shears.png",
+                       "file":  "m13-trauma-shears.png",
+                       "kind":  "sprite",
+                       "width":  347,
+                       "height":  245,
+                       "likelyAlpha":  true,
+                       "bytes":  55341
+                   },
+                   {
+                       "path":  "/assets/sprites/m13-triangular-bandage.png",
+                       "file":  "m13-triangular-bandage.png",
+                       "kind":  "sprite",
+                       "width":  334,
+                       "height":  258,
+                       "likelyAlpha":  true,
+                       "bytes":  101872
+                   },
+                   {
+                       "path":  "/assets/sprites/m14-sterile-dressing.png",
+                       "file":  "m14-sterile-dressing.png",
+                       "kind":  "sprite",
+                       "width":  311,
+                       "height":  219,
+                       "likelyAlpha":  true,
+                       "bytes":  101840
+                   },
+                   {
+                       "path":  "/assets/sprites/m15-damaged-cable.png",
+                       "file":  "m15-damaged-cable.png",
+                       "kind":  "sprite",
+                       "width":  333,
+                       "height":  183,
+                       "likelyAlpha":  true,
+                       "bytes":  40595
+                   },
+                   {
+                       "path":  "/assets/sprites/m15-isolator-visual.png",
+                       "file":  "m15-isolator-visual.png",
+                       "kind":  "sprite",
+                       "width":  227,
+                       "height":  317,
+                       "likelyAlpha":  true,
+                       "bytes":  95337
+                   },
+                   {
+                       "path":  "/assets/sprites/m15-power-plug.png",
+                       "file":  "m15-power-plug.png",
+                       "kind":  "sprite",
+                       "width":  335,
+                       "height":  253,
+                       "likelyAlpha":  true,
+                       "bytes":  55758
+                   },
+                   {
+                       "path":  "/assets/sprites/m16-first-aid-bag.png",
+                       "file":  "m16-first-aid-bag.png",
+                       "kind":  "sprite",
+                       "width":  338,
+                       "height":  301,
+                       "likelyAlpha":  true,
+                       "bytes":  170869
+                   },
+                   {
+                       "path":  "/assets/sprites/m16-medical-gloves.png",
+                       "file":  "m16-medical-gloves.png",
+                       "kind":  "sprite",
+                       "width":  316,
+                       "height":  289,
+                       "likelyAlpha":  true,
+                       "bytes":  120507
+                   },
+                   {
+                       "path":  "/assets/sprites/m16-traffic-cone.png",
+                       "file":  "m16-traffic-cone.png",
+                       "kind":  "sprite",
+                       "width":  229,
+                       "height":  313,
+                       "likelyAlpha":  true,
+                       "bytes":  62683
+                   },
+                   {
+                       "path":  "/assets/sprites/marker.png",
+                       "file":  "marker.png",
+                       "kind":  "sprite",
+                       "width":  312,
+                       "height":  197,
+                       "likelyAlpha":  true,
+                       "bytes":  39235
+                   },
+                   {
+                       "path":  "/assets/sprites/neutral-standing-alt.png",
+                       "file":  "neutral-standing-alt.png",
+                       "kind":  "sprite",
+                       "width":  121,
+                       "height":  349,
+                       "likelyAlpha":  true,
+                       "bytes":  70633
+                   },
+                   {
+                       "path":  "/assets/sprites/sealed-dressing.png",
+                       "file":  "sealed-dressing.png",
+                       "kind":  "sprite",
+                       "width":  327,
+                       "height":  201,
+                       "likelyAlpha":  true,
+                       "bytes":  96168
+                   },
+                   {
+                       "path":  "/assets/sprites/supine-side-alt.png",
+                       "file":  "supine-side-alt.png",
+                       "kind":  "sprite",
+                       "width":  345,
+                       "height":  72,
+                       "likelyAlpha":  true,
+                       "bytes":  44274
+                   },
+                   {
+                       "path":  "/assets/sprites/supine-top-candidate.png",
+                       "file":  "supine-top-candidate.png",
+                       "kind":  "sprite",
+                       "width":  142,
+                       "height":  350,
+                       "likelyAlpha":  true,
+                       "bytes":  76456
+                   },
+                   {
+                       "path":  "/assets/sprites/tourniquet.png",
+                       "file":  "tourniquet.png",
+                       "kind":  "sprite",
+                       "width":  340,
+                       "height":  197,
+                       "likelyAlpha":  true,
+                       "bytes":  125835
+                   },
+                   {
+                       "path":  "/assets/sprites/trauma-shears.png",
+                       "file":  "trauma-shears.png",
+                       "kind":  "sprite",
+                       "width":  328,
+                       "height":  203,
+                       "likelyAlpha":  true,
+                       "bytes":  48374
+                   },
+                   {
+                       "path":  "/assets/reference-frames/aed-closed-reference.png",
+                       "file":  "aed-closed-reference.png",
+                       "kind":  "reference-frame",
+                       "width":  184,
+                       "height":  234,
+                       "likelyAlpha":  false,
+                       "bytes":  49860
+                   },
+                   {
+                       "path":  "/assets/reference-frames/aed-open-reference.png",
+                       "file":  "aed-open-reference.png",
+                       "kind":  "reference-frame",
+                       "width":  199,
+                       "height":  243,
+                       "likelyAlpha":  false,
+                       "bytes":  64168
+                   },
+                   {
+                       "path":  "/assets/reference-frames/airway-head-hands.png",
+                       "file":  "airway-head-hands.png",
+                       "kind":  "reference-frame",
+                       "width":  189,
+                       "height":  148,
+                       "likelyAlpha":  false,
+                       "bytes":  46899
+                   },
+                   {
+                       "path":  "/assets/reference-frames/airway-mask-hands.png",
+                       "file":  "airway-mask-hands.png",
+                       "kind":  "reference-frame",
+                       "width":  160,
+                       "height":  148,
+                       "likelyAlpha":  false,
+                       "bytes":  41965
+                   },
+                   {
+                       "path":  "/assets/reference-frames/barrier-film-reference.png",
+                       "file":  "barrier-film-reference.png",
+                       "kind":  "reference-frame",
+                       "width":  110,
+                       "height":  93,
+                       "likelyAlpha":  false,
+                       "bytes":  17693
+                   },
+                   {
+                       "path":  "/assets/reference-frames/casualty-arm-injury.png",
+                       "file":  "casualty-arm-injury.png",
+                       "kind":  "reference-frame",
+                       "width":  319,
+                       "height":  190,
+                       "likelyAlpha":  false,
+                       "bytes":  96665
+                   },
+                   {
+                       "path":  "/assets/reference-frames/casualty-leg-injury.png",
+                       "file":  "casualty-leg-injury.png",
+                       "kind":  "reference-frame",
+                       "width":  259,
+                       "height":  214,
+                       "likelyAlpha":  false,
+                       "bytes":  86732
+                   },
+                   {
+                       "path":  "/assets/reference-frames/choking-bent-forward.png",
+                       "file":  "choking-bent-forward.png",
+                       "kind":  "reference-frame",
+                       "width":  172,
+                       "height":  235,
+                       "likelyAlpha":  false,
+                       "bytes":  55165
+                   },
+                   {
+                       "path":  "/assets/reference-frames/choking-rescuer-pose.png",
+                       "file":  "choking-rescuer-pose.png",
+                       "kind":  "reference-frame",
+                       "width":  208,
+                       "height":  250,
+                       "likelyAlpha":  false,
+                       "bytes":  81974
+                   },
+                   {
+                       "path":  "/assets/reference-frames/dressing-bloodied.png",
+                       "file":  "dressing-bloodied.png",
+                       "kind":  "reference-frame",
+                       "width":  195,
+                       "height":  142,
+                       "likelyAlpha":  false,
+                       "bytes":  48552
+                   },
+                   {
+                       "path":  "/assets/reference-frames/dressing-covered.png",
+                       "file":  "dressing-covered.png",
+                       "kind":  "reference-frame",
+                       "width":  202,
+                       "height":  154,
+                       "likelyAlpha":  false,
+                       "bytes":  47689
+                   },
+                   {
+                       "path":  "/assets/reference-frames/gloved-hand-grip.png",
+                       "file":  "gloved-hand-grip.png",
+                       "kind":  "reference-frame",
+                       "width":  229,
+                       "height":  106,
+                       "likelyAlpha":  false,
+                       "bytes":  34807
+                   },
+                   {
+                       "path":  "/assets/reference-frames/gloved-open-hand-side.png",
+                       "file":  "gloved-open-hand-side.png",
+                       "kind":  "reference-frame",
+                       "width":  230,
+                       "height":  123,
+                       "likelyAlpha":  false,
+                       "bytes":  31412
+                   },
+                   {
+                       "path":  "/assets/reference-frames/m13-arm-splint-art-reference.png",
+                       "file":  "m13-arm-splint-art-reference.png",
+                       "kind":  "reference-frame",
+                       "width":  201,
+                       "height":  163,
+                       "likelyAlpha":  false,
+                       "bytes":  53183
+                   },
+                   {
+                       "path":  "/assets/reference-frames/m13-forearm-bruise.png",
+                       "file":  "m13-forearm-bruise.png",
+                       "kind":  "reference-frame",
+                       "width":  117,
+                       "height":  163,
+                       "likelyAlpha":  false,
+                       "bytes":  28674
+                   },
+                   {
+                       "path":  "/assets/reference-frames/m13-leg-splint-art-reference.png",
+                       "file":  "m13-leg-splint-art-reference.png",
+                       "kind":  "reference-frame",
+                       "width":  238,
+                       "height":  163,
+                       "likelyAlpha":  false,
+                       "bytes":  61429
+                   },
+                   {
+                       "path":  "/assets/reference-frames/m13-sling-art-reference.png",
+                       "file":  "m13-sling-art-reference.png",
+                       "kind":  "reference-frame",
+                       "width":  202,
+                       "height":  163,
+                       "likelyAlpha":  false,
+                       "bytes":  61933
+                   },
+                   {
+                       "path":  "/assets/reference-frames/m14-blanket-character-reference.png",
+                       "file":  "m14-blanket-character-reference.png",
+                       "kind":  "reference-frame",
+                       "width":  186,
+                       "height":  154,
+                       "likelyAlpha":  false,
+                       "bytes":  57174
+                   },
+                   {
+                       "path":  "/assets/reference-frames/m14-cooling-art-reference.png",
+                       "file":  "m14-cooling-art-reference.png",
+                       "kind":  "reference-frame",
+                       "width":  187,
+                       "height":  152,
+                       "likelyAlpha":  false,
+                       "bytes":  49074
+                   },
+                   {
+                       "path":  "/assets/reference-frames/m14-dressing-art-reference.png",
+                       "file":  "m14-dressing-art-reference.png",
+                       "kind":  "reference-frame",
+                       "width":  202,
+                       "height":  152,
+                       "likelyAlpha":  false,
+                       "bytes":  53154
+                   },
+                   {
+                       "path":  "/assets/reference-frames/m14-skin-blisters.png",
+                       "file":  "m14-skin-blisters.png",
+                       "kind":  "reference-frame",
+                       "width":  134,
+                       "height":  153,
+                       "likelyAlpha":  false,
+                       "bytes":  37232
+                   },
+                   {
+                       "path":  "/assets/reference-frames/m14-skin-redness.png",
+                       "file":  "m14-skin-redness.png",
+                       "kind":  "reference-frame",
+                       "width":  136,
+                       "height":  153,
+                       "likelyAlpha":  false,
+                       "bytes":  35877
+                   },
+                   {
+                       "path":  "/assets/reference-frames/m15-skin-injury-reference.png",
+                       "file":  "m15-skin-injury-reference.png",
+                       "kind":  "reference-frame",
+                       "width":  242,
+                       "height":  146,
+                       "likelyAlpha":  false,
+                       "bytes":  62946
+                   },
+                   {
+                       "path":  "/assets/reference-frames/m16-construction-scene-reference.png",
+                       "file":  "m16-construction-scene-reference.png",
+                       "kind":  "reference-frame",
+                       "width":  247,
+                       "height":  156,
+                       "likelyAlpha":  false,
+                       "bytes":  91116
+                   },
+                   {
+                       "path":  "/assets/reference-frames/m16-electrical-scene-reference.png",
+                       "file":  "m16-electrical-scene-reference.png",
+                       "kind":  "reference-frame",
+                       "width":  229,
+                       "height":  156,
+                       "likelyAlpha":  false,
+                       "bytes":  80469
+                   },
+                   {
+                       "path":  "/assets/reference-frames/m16-kitchen-scene-reference.png",
+                       "file":  "m16-kitchen-scene-reference.png",
+                       "kind":  "reference-frame",
+                       "width":  230,
+                       "height":  156,
+                       "likelyAlpha":  false,
+                       "bytes":  67688
+                   },
+                   {
+                       "path":  "/assets/reference-frames/m16-warehouse-scene-reference.png",
+                       "file":  "m16-warehouse-scene-reference.png",
+                       "kind":  "reference-frame",
+                       "width":  239,
+                       "height":  156,
+                       "likelyAlpha":  false,
+                       "bytes":  81313
+                   },
+                   {
+                       "path":  "/assets/reference-frames/mask-case-reference.png",
+                       "file":  "mask-case-reference.png",
+                       "kind":  "reference-frame",
+                       "width":  101,
+                       "height":  103,
+                       "likelyAlpha":  false,
+                       "bytes":  15991
+                   },
+                   {
+                       "path":  "/assets/reference-frames/packing-cavity.png",
+                       "file":  "packing-cavity.png",
+                       "kind":  "reference-frame",
+                       "width":  118,
+                       "height":  129,
+                       "likelyAlpha":  false,
+                       "bytes":  30202
+                   },
+                   {
+                       "path":  "/assets/reference-frames/packing-covered.png",
+                       "file":  "packing-covered.png",
+                       "kind":  "reference-frame",
+                       "width":  116,
+                       "height":  129,
+                       "likelyAlpha":  false,
+                       "bytes":  27811
+                   },
+                   {
+                       "path":  "/assets/reference-frames/packing-filled.png",
+                       "file":  "packing-filled.png",
+                       "kind":  "reference-frame",
+                       "width":  115,
+                       "height":  129,
+                       "likelyAlpha":  false,
+                       "bytes":  29351
+                   },
+                   {
+                       "path":  "/assets/reference-frames/packing-hand.png",
+                       "file":  "packing-hand.png",
+                       "kind":  "reference-frame",
+                       "width":  116,
+                       "height":  129,
+                       "likelyAlpha":  false,
+                       "bytes":  28801
+                   },
+                   {
+                       "path":  "/assets/reference-frames/pressure-hand.png",
+                       "file":  "pressure-hand.png",
+                       "kind":  "reference-frame",
+                       "width":  204,
+                       "height":  143,
+                       "likelyAlpha":  false,
+                       "bytes":  52130
+                   },
+                   {
+                       "path":  "/assets/reference-frames/recovery-arm-position-a.png",
+                       "file":  "recovery-arm-position-a.png",
+                       "kind":  "reference-frame",
+                       "width":  236,
+                       "height":  59,
+                       "likelyAlpha":  false,
+                       "bytes":  23165
+                   },
+                   {
+                       "path":  "/assets/reference-frames/recovery-arm-position-b.png",
+                       "file":  "recovery-arm-position-b.png",
+                       "kind":  "reference-frame",
+                       "width":  246,
+                       "height":  66,
+                       "likelyAlpha":  false,
+                       "bytes":  24836
+                   },
+                   {
+                       "path":  "/assets/reference-frames/recovery-knee-bent.png",
+                       "file":  "recovery-knee-bent.png",
+                       "kind":  "reference-frame",
+                       "width":  255,
+                       "height":  84,
+                       "likelyAlpha":  false,
+                       "bytes":  29169
+                   },
+                   {
+                       "path":  "/assets/reference-frames/recovery-side-position-a.png",
+                       "file":  "recovery-side-position-a.png",
+                       "kind":  "reference-frame",
+                       "width":  243,
+                       "height":  72,
+                       "likelyAlpha":  false,
+                       "bytes":  27122
+                   },
+                   {
+                       "path":  "/assets/reference-frames/recovery-side-position-b.png",
+                       "file":  "recovery-side-position-b.png",
+                       "kind":  "reference-frame",
+                       "width":  262,
+                       "height":  68,
+                       "likelyAlpha":  false,
+                       "bytes":  28139
+                   },
+                   {
+                       "path":  "/assets/reference-frames/recovery-supine-reference.png",
+                       "file":  "recovery-supine-reference.png",
+                       "kind":  "reference-frame",
+                       "width":  249,
+                       "height":  60,
+                       "likelyAlpha":  false,
+                       "bytes":  23262
+                   },
+                   {
+                       "path":  "/assets/reference-frames/thermal-blanket-reference.png",
+                       "file":  "thermal-blanket-reference.png",
+                       "kind":  "reference-frame",
+                       "width":  135,
+                       "height":  92,
+                       "likelyAlpha":  false,
+                       "bytes":  22027
+                   },
+                   {
+                       "path":  "/assets/reference-frames/tourniquet-limb-band.png",
+                       "file":  "tourniquet-limb-band.png",
+                       "kind":  "reference-frame",
+                       "width":  137,
+                       "height":  180,
+                       "likelyAlpha":  false,
+                       "bytes":  45890
+                   },
+                   {
+                       "path":  "/assets/reference-frames/tourniquet-limb-windlass.png",
+                       "file":  "tourniquet-limb-windlass.png",
+                       "kind":  "reference-frame",
+                       "width":  136,
+                       "height":  180,
+                       "likelyAlpha":  false,
+                       "bytes":  45550
+                   },
+                   {
+                       "path":  "/assets/reference-frames/tourniquet-limb-wound.png",
+                       "file":  "tourniquet-limb-wound.png",
+                       "kind":  "reference-frame",
+                       "width":  137,
+                       "height":  180,
+                       "likelyAlpha":  false,
+                       "bytes":  46022
+                   },
+                   {
+                       "path":  "/assets/reference-frames/wound-cavity.png",
+                       "file":  "wound-cavity.png",
+                       "kind":  "reference-frame",
+                       "width":  112,
+                       "height":  115,
+                       "likelyAlpha":  false,
+                       "bytes":  25780
+                   },
+                   {
+                       "path":  "/assets/reference-frames/wound-linear.png",
+                       "file":  "wound-linear.png",
+                       "kind":  "reference-frame",
+                       "width":  117,
+                       "height":  115,
+                       "likelyAlpha":  false,
+                       "bytes":  26173
+                   },
+                   {
+                       "path":  "/assets/reference-frames/wound-open.png",
+                       "file":  "wound-open.png",
+                       "kind":  "reference-frame",
+                       "width":  114,
+                       "height":  115,
+                       "likelyAlpha":  false,
+                       "bytes":  26170
+                   },
+                   {
+                       "path":  "/assets/reference-frames/wound-small.png",
+                       "file":  "wound-small.png",
+                       "kind":  "reference-frame",
+                       "width":  113,
+                       "height":  115,
+                       "likelyAlpha":  false,
+                       "bytes":  23243
+                   },
+                   {
+                       "path":  "/assets/equipment/first-aid-kit.png",
+                       "file":  "first-aid-kit.png",
+                       "kind":  "equipment",
+                       "width":  95,
+                       "height":  80,
+                       "likelyAlpha":  true,
+                       "bytes":  13322
+                   },
+                   {
+                       "path":  "/assets/rescuer/gloved-hands.png",
+                       "file":  "gloved-hands.png",
+                       "kind":  "rescuer",
+                       "width":  137,
+                       "height":  88,
+                       "likelyAlpha":  true,
+                       "bytes":  24225
+                   },
+                   {
+                       "path":  "/assets/ui/aed-pad-a.svg",
+                       "file":  "aed-pad-a.svg",
+                       "kind":  "ui",
+                       "width":  null,
+                       "height":  null,
+                       "likelyAlpha":  true,
+                       "bytes":  404
+                   },
+                   {
+                       "path":  "/assets/ui/aed-pad-b.svg",
+                       "file":  "aed-pad-b.svg",
+                       "kind":  "ui",
+                       "width":  null,
+                       "height":  null,
+                       "likelyAlpha":  true,
+                       "bytes":  404
+                   },
+                   {
+                       "path":  "/assets/ui/phone-frame.svg",
+                       "file":  "phone-frame.svg",
+                       "kind":  "ui",
+                       "width":  null,
+                       "height":  null,
+                       "likelyAlpha":  true,
+                       "bytes":  374
+                   },
+                   {
+                       "path":  "/assets/ui/selection-marker.svg",
+                       "file":  "selection-marker.svg",
+                       "kind":  "ui",
+                       "width":  null,
+                       "height":  null,
+                       "likelyAlpha":  true,
+                       "bytes":  225
+                   },
+                   {
+                       "path":  "/assets/ui/time-label.svg",
+                       "file":  "time-label.svg",
+                       "kind":  "ui",
+                       "width":  null,
+                       "height":  null,
+                       "likelyAlpha":  true,
+                       "bytes":  262
+                   }
+               ]
+}

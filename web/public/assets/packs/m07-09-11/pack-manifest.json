@@ -1,0 +1,39 @@
+{
+  "id": "esosh-pack-m07-09-11",
+  "version": "0.1.0",
+  "sourceArchive": "ESOSH_07_09-11_for_Cursor.zip",
+  "status": "prototype",
+  "scope": [7, 9, 10, 11],
+  "medicalReview": "not reviewed",
+  "notes": [
+    "Additive pack. Does not replace Character Kit, m01-03, m04-06, or module 08 CPR assets.",
+    "AED electrodes aed-pad-a and aed-pad-b are independent interactive objects (ui-vector).",
+    "aed-pad-pair-reference is reference-only — not for exam placement.",
+    "Body-position changes for module 11: swap pose images / layers; do not invent medical step order from frames.",
+    "Intermediate recovery poses are draft; sequence only from medically reviewed scenario config.",
+    "Do not transfer hotspot coordinates between different poses."
+  ],
+  "interactiveObjects": {
+    "aed-pad-a": { "src": "/assets/ui/aed-pad-a.svg", "kind": "ui-vector", "independent": true },
+    "aed-pad-b": { "src": "/assets/ui/aed-pad-b.svg", "kind": "ui-vector", "independent": true }
+  },
+  "poseSwapSets": {
+    "recovery-position": {
+      "module": 11,
+      "method": "image-and-layer-swap",
+      "candidates": [
+        "lateral-pose-a",
+        "lateral-pose-b",
+        "supine-side-alt",
+        "recovery-supine-reference",
+        "recovery-arm-position-a",
+        "recovery-arm-position-b",
+        "recovery-knee-bent",
+        "recovery-side-position-a",
+        "recovery-side-position-b"
+      ],
+      "sequenceSource": "scenario-config-only"
+    }
+  },
+  "sourceIndex": "asset-index.json"
+}

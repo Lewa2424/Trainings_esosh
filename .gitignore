@@ -1,0 +1,10 @@
+node_modules/
+web/dist/
+web/node_modules/
+.DS_Store
+*.log
+_extract_*/
+_kit_extract/
+*.zip
+.playwright-mcp/
+daemon-cwd/

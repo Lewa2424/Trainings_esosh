@@ -1,0 +1,200 @@
+export type TrainerMode = 'train' | 'exam'
+
+export type SessionPhase =
+  | 'idle'
+  | 'briefing'
+  | 'step'
+  | 'feedback'
+  | 'result'
+
+export type MechanicType =
+  | 'image-select'
+  | 'choice-select'
+  | 'hotspot'
+  | 'hazard-detect'
+  | 'rhythm'
+
+export interface EllipseHotspot {
+  id: string
+  shape: 'ellipse'
+  /** Normalized 0..1 relative to scene image */
+  cx: number
+  cy: number
+  rx: number
+  ry: number
+  labelKey?: string
+}
+
+export interface RectHotspot {
+  id: string
+  shape: 'rect'
+  /** Normalized 0..1 relative to scene image */
+  x: number
+  y: number
+  w: number
+  h: number
+  labelKey?: string
+}
+
+export type SceneHotspot = EllipseHotspot | RectHotspot
+
+export interface ImageSelectOption {
+  id: string
+  assetId: string
+  /** Optional i18n key for accessible / visible option label */
+  labelKey?: string
+}
+
+export interface StepBase {
+  id: string
+  mechanic: MechanicType
+  titleKey: string
+  instructionKey: string
+  hintKey?: string
+  criticalOnFail?: boolean
+}
+
+export interface ImageSelectStep extends StepBase {
+  mechanic: 'image-select'
+  options: ImageSelectOption[]
+  /** Correctness comes only from scenario config */
+  correctOptionId: string
+  /** Optional working scene shown behind / above the option strip */
+  contextSceneAssetId?: string
+}
+
+export interface ChoiceOption {
+  id: string
+  labelKey: string
+}
+
+/** Text / dialogue choices (e.g. emergency call script). Correctness from scenario only. */
+export interface ChoiceSelectStep extends StepBase {
+  mechanic: 'choice-select'
+  options: ChoiceOption[]
+  correctOptionId: string
+  /** Optional chrome image (e.g. phone frame) */
+  frameAssetId?: string
+  /** Optional working scene behind choices */
+  contextSceneAssetId?: string
+}
+
+export interface HotspotStep extends StepBase {
+  mechanic: 'hotspot'
+  sceneAssetId: string
+  regions: SceneHotspot[]
+  correctRegionIds: string[]
+  allowRetryInTrain?: boolean
+}
+
+/** Find all required hazards on a scene (multi-select). Distractors optional. */
+export interface HazardDetectStep extends StepBase {
+  mechanic: 'hazard-detect'
+  sceneAssetId: string
+  regions: SceneHotspot[]
+  requiredHazardIds: string[]
+  distractorIds?: string[]
+  /** Draft coordinates pending visual QA / expert scene approval */
+  coordinatesStatus: 'draft' | 'verified'
+  minRequiredFound: number
+  allowFalseMarksInTrain?: boolean
+}
+
+export interface RhythmStep extends StepBase {
+  mechanic: 'rhythm'
+  sceneAssetId: string
+  requireRegionId: string
+  regions: SceneHotspot[]
+  durationMs: number
+  targetBpm: [number, number]
+  goodIntervalMs: [number, number]
+  minAccuracy: number
+  minRhythmRatio: number
+}
+
+export type ScenarioStep =
+  | ImageSelectStep
+  | ChoiceSelectStep
+  | HotspotStep
+  | HazardDetectStep
+  | RhythmStep
+
+export interface ScenarioOverlay {
+  assetId: string
+  /** Normalized placement of overlay on scene */
+  x?: number
+  y?: number
+  w?: number
+  h?: number
+}
+
+export interface ScenarioScoring {
+  version: string
+  awardId: string
+  /** i18n key for demo award label (not CPR-specific) */
+  awardLabelKey?: string
+  passRequiresNoCritical: boolean
+}
+
+/** Per-scenario chrome — never inherit CPR defaults silently */
+export interface ScenarioUi {
+  /** Idle / briefing preview images (required for non-CPR modules) */
+  previewAssetIds: string[]
+  /** Show compression rate / tap count / rhythm meter / countdown */
+  showRhythmMetrics?: boolean
+  /** Show hazard-found counter in the side panel */
+  showHazardMetrics?: boolean
+  /** Show generic step progress N/M */
+  showStepProgress?: boolean
+}
+
+export interface Scenario {
+  id: string
+  version: string
+  contentVersion: string
+  scoringVersion: string
+  assetKitVersion: string
+  localeDefault: 'uk'
+  titleKey: string
+  subtitleKey: string
+  disclaimerKey: string
+  modes: TrainerMode[]
+  reviewStatus: 'draft' | 'medical-reviewed'
+  steps: ScenarioStep[]
+  scoring: ScenarioScoring
+  ui: ScenarioUi
+}
+
+export interface AssessmentEvent {
+  stepId: string
+  type: string
+  ok: boolean
+  critical?: boolean
+  meta?: Record<string, number | string | boolean>
+  at: number
+}
+
+export interface StepResult {
+  stepId: string
+  passed: boolean
+  criticalError: boolean
+  metrics: Record<string, number | string | boolean>
+}
+
+export interface AttemptResult {
+  scenarioId: string
+  scenarioVersion: string
+  scoringVersion: string
+  mode: TrainerMode
+  passed: boolean
+  criticalErrors: number
+  steps: StepResult[]
+  awardId?: string
+  startedAt: number
+  finishedAt: number
+}
+
+export interface ProgressRecord {
+  attempts: AttemptResult[]
+  awards: string[]
+}

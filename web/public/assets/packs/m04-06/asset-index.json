@@ -1,0 +1,404 @@
+{
+  "version": "0.1.0",
+  "scope": [
+    4,
+    5,
+    6
+  ],
+  "medicalReview": "not reviewed",
+  "assets": [
+    {
+      "id": "tourniquet",
+      "path": "sprites/tourniquet.png",
+      "width": 340,
+      "height": 197,
+      "alpha": true,
+      "modules": [
+        5
+      ],
+      "kind": "transparent-sprite",
+      "note": "AI-generated, chroma-keyed; limb edges at frame boundary intentional where applicable. Not a validated medical illustration.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "gauze-roll",
+      "path": "sprites/gauze-roll.png",
+      "width": 313,
+      "height": 263,
+      "alpha": true,
+      "modules": [
+        4,
+        6
+      ],
+      "kind": "transparent-sprite",
+      "note": "AI-generated, chroma-keyed; limb edges at frame boundary intentional where applicable. Not a validated medical illustration.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "gauze-pads",
+      "path": "sprites/gauze-pads.png",
+      "width": 299,
+      "height": 239,
+      "alpha": true,
+      "modules": [
+        4,
+        6
+      ],
+      "kind": "transparent-sprite",
+      "note": "AI-generated, chroma-keyed; limb edges at frame boundary intentional where applicable. Not a validated medical illustration.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "sealed-dressing",
+      "path": "sprites/sealed-dressing.png",
+      "width": 327,
+      "height": 201,
+      "alpha": true,
+      "modules": [
+        4,
+        6
+      ],
+      "kind": "transparent-sprite",
+      "note": "AI-generated, chroma-keyed; limb edges at frame boundary intentional where applicable. Not a validated medical illustration.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "marker",
+      "path": "sprites/marker.png",
+      "width": 312,
+      "height": 197,
+      "alpha": true,
+      "modules": [
+        5
+      ],
+      "kind": "transparent-sprite",
+      "note": "AI-generated, chroma-keyed; limb edges at frame boundary intentional where applicable. Not a validated medical illustration.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "trauma-shears",
+      "path": "sprites/trauma-shears.png",
+      "width": 328,
+      "height": 203,
+      "alpha": true,
+      "modules": [
+        4,
+        5,
+        6
+      ],
+      "kind": "transparent-sprite",
+      "note": "AI-generated, chroma-keyed; limb edges at frame boundary intentional where applicable. Not a validated medical illustration.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "gloves-pair",
+      "path": "sprites/gloves-pair.png",
+      "width": 304,
+      "height": 263,
+      "alpha": true,
+      "modules": [
+        4,
+        5,
+        6
+      ],
+      "kind": "transparent-sprite",
+      "note": "AI-generated, chroma-keyed; limb edges at frame boundary intentional where applicable. Not a validated medical illustration.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "hand-holding-gauze",
+      "path": "sprites/hand-holding-gauze.png",
+      "width": 351,
+      "height": 237,
+      "alpha": true,
+      "modules": [
+        4,
+        6
+      ],
+      "kind": "transparent-sprite",
+      "note": "AI-generated, chroma-keyed; limb edges at frame boundary intentional where applicable. Not a validated medical illustration.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "forearm-palm-up",
+      "path": "sprites/forearm-palm-up.png",
+      "width": 364,
+      "height": 111,
+      "alpha": true,
+      "modules": [
+        4,
+        5,
+        6
+      ],
+      "kind": "transparent-sprite",
+      "note": "AI-generated, chroma-keyed; limb edges at frame boundary intentional where applicable. Not a validated medical illustration.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "lower-leg",
+      "path": "sprites/lower-leg.png",
+      "width": 369,
+      "height": 118,
+      "alpha": true,
+      "modules": [
+        4,
+        5,
+        6
+      ],
+      "kind": "transparent-sprite",
+      "note": "AI-generated, chroma-keyed; limb edges at frame boundary intentional where applicable. Not a validated medical illustration.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "gloved-hand-palm-down",
+      "path": "sprites/gloved-hand-palm-down.png",
+      "width": 351,
+      "height": 147,
+      "alpha": true,
+      "modules": [
+        4,
+        6
+      ],
+      "kind": "transparent-sprite",
+      "note": "AI-generated, chroma-keyed; limb edges at frame boundary intentional where applicable. Not a validated medical illustration.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "elastic-bandage",
+      "path": "sprites/elastic-bandage.png",
+      "width": 321,
+      "height": 252,
+      "alpha": true,
+      "modules": [
+        4,
+        6
+      ],
+      "kind": "transparent-sprite",
+      "note": "AI-generated, chroma-keyed; limb edges at frame boundary intentional where applicable. Not a validated medical illustration.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "wound-linear",
+      "path": "reference-frames/wound-linear.png",
+      "width": 117,
+      "height": 115,
+      "alpha": false,
+      "modules": [
+        4
+      ],
+      "kind": "reference-frame",
+      "note": "Opaque visual draft crop; may contain baked background and inconsistent anatomy. Do not use as a correct-action example before expert review.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "wound-open",
+      "path": "reference-frames/wound-open.png",
+      "width": 114,
+      "height": 115,
+      "alpha": false,
+      "modules": [
+        4,
+        6
+      ],
+      "kind": "reference-frame",
+      "note": "Opaque visual draft crop; may contain baked background and inconsistent anatomy. Do not use as a correct-action example before expert review.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "wound-small",
+      "path": "reference-frames/wound-small.png",
+      "width": 113,
+      "height": 115,
+      "alpha": false,
+      "modules": [
+        4
+      ],
+      "kind": "reference-frame",
+      "note": "Opaque visual draft crop; may contain baked background and inconsistent anatomy. Do not use as a correct-action example before expert review.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "wound-cavity",
+      "path": "reference-frames/wound-cavity.png",
+      "width": 112,
+      "height": 115,
+      "alpha": false,
+      "modules": [
+        6
+      ],
+      "kind": "reference-frame",
+      "note": "Opaque visual draft crop; may contain baked background and inconsistent anatomy. Do not use as a correct-action example before expert review.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "pressure-hand",
+      "path": "reference-frames/pressure-hand.png",
+      "width": 204,
+      "height": 143,
+      "alpha": false,
+      "modules": [
+        4
+      ],
+      "kind": "reference-frame",
+      "note": "Opaque visual draft crop; may contain baked background and inconsistent anatomy. Do not use as a correct-action example before expert review.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "dressing-bloodied",
+      "path": "reference-frames/dressing-bloodied.png",
+      "width": 195,
+      "height": 142,
+      "alpha": false,
+      "modules": [
+        4
+      ],
+      "kind": "reference-frame",
+      "note": "Opaque visual draft crop; may contain baked background and inconsistent anatomy. Do not use as a correct-action example before expert review.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "dressing-covered",
+      "path": "reference-frames/dressing-covered.png",
+      "width": 202,
+      "height": 154,
+      "alpha": false,
+      "modules": [
+        4
+      ],
+      "kind": "reference-frame",
+      "note": "Opaque visual draft crop; may contain baked background and inconsistent anatomy. Do not use as a correct-action example before expert review.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "tourniquet-limb-wound",
+      "path": "reference-frames/tourniquet-limb-wound.png",
+      "width": 137,
+      "height": 180,
+      "alpha": false,
+      "modules": [
+        5
+      ],
+      "kind": "reference-frame",
+      "note": "Opaque visual draft crop; may contain baked background and inconsistent anatomy. Do not use as a correct-action example before expert review.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "tourniquet-limb-band",
+      "path": "reference-frames/tourniquet-limb-band.png",
+      "width": 137,
+      "height": 180,
+      "alpha": false,
+      "modules": [
+        5
+      ],
+      "kind": "reference-frame",
+      "note": "Opaque visual draft crop; may contain baked background and inconsistent anatomy. Do not use as a correct-action example before expert review.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "tourniquet-limb-windlass",
+      "path": "reference-frames/tourniquet-limb-windlass.png",
+      "width": 136,
+      "height": 180,
+      "alpha": false,
+      "modules": [
+        5
+      ],
+      "kind": "reference-frame",
+      "note": "Opaque visual draft crop; may contain baked background and inconsistent anatomy. Do not use as a correct-action example before expert review.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "packing-cavity",
+      "path": "reference-frames/packing-cavity.png",
+      "width": 118,
+      "height": 129,
+      "alpha": false,
+      "modules": [
+        6
+      ],
+      "kind": "reference-frame",
+      "note": "Opaque visual draft crop; may contain baked background and inconsistent anatomy. Do not use as a correct-action example before expert review.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "packing-hand",
+      "path": "reference-frames/packing-hand.png",
+      "width": 116,
+      "height": 129,
+      "alpha": false,
+      "modules": [
+        6
+      ],
+      "kind": "reference-frame",
+      "note": "Opaque visual draft crop; may contain baked background and inconsistent anatomy. Do not use as a correct-action example before expert review.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "packing-filled",
+      "path": "reference-frames/packing-filled.png",
+      "width": 115,
+      "height": 129,
+      "alpha": false,
+      "modules": [
+        6
+      ],
+      "kind": "reference-frame",
+      "note": "Opaque visual draft crop; may contain baked background and inconsistent anatomy. Do not use as a correct-action example before expert review.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "packing-covered",
+      "path": "reference-frames/packing-covered.png",
+      "width": 116,
+      "height": 129,
+      "alpha": false,
+      "modules": [
+        6
+      ],
+      "kind": "reference-frame",
+      "note": "Opaque visual draft crop; may contain baked background and inconsistent anatomy. Do not use as a correct-action example before expert review.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "casualty-arm-injury",
+      "path": "reference-frames/casualty-arm-injury.png",
+      "width": 319,
+      "height": 190,
+      "alpha": false,
+      "modules": [
+        4
+      ],
+      "kind": "reference-frame",
+      "note": "Opaque visual draft crop; may contain baked background and inconsistent anatomy. Do not use as a correct-action example before expert review.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "casualty-leg-injury",
+      "path": "reference-frames/casualty-leg-injury.png",
+      "width": 259,
+      "height": 214,
+      "alpha": false,
+      "modules": [
+        4,
+        5
+      ],
+      "kind": "reference-frame",
+      "note": "Opaque visual draft crop; may contain baked background and inconsistent anatomy. Do not use as a correct-action example before expert review.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "time-label",
+      "path": "ui/time-label.svg",
+      "width": 360,
+      "height": 140,
+      "alpha": true,
+      "modules": [
+        5
+      ],
+      "kind": "ui",
+      "note": "Blank visual label; actual fields rendered by accessible HTML.",
+      "reviewStatus": "draft"
+    }
+  ]
+}

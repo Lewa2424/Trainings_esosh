@@ -1,0 +1,107 @@
+{
+  "id": "esosh-pack-m01-03",
+  "version": "0.1.0",
+  "sourceArchive": "ESOSH_01-03_for_Cursor.zip",
+  "status": "prototype",
+  "notes": [
+    "Does not replace Character Kit CPR hands/chest set.",
+    "Hazard hotspot coordinates must be set per approved scenario, not inferred from every visible object.",
+    "Module 03 phone content is HTML inside ui.phone-frame; simulateOnly."
+  ],
+  "assets": {
+    "scene.road-accident": {
+      "src": "/assets/scenes/road-accident.png",
+      "width": 836,
+      "height": 470,
+      "modules": [1]
+    },
+    "scene.warehouse": {
+      "src": "/assets/scenes/warehouse.png",
+      "width": 836,
+      "height": 470,
+      "modules": [1]
+    },
+    "scene.living-room": {
+      "src": "/assets/scenes/living-room.png",
+      "width": 836,
+      "height": 471,
+      "modules": [1]
+    },
+    "scene.electrical-workshop": {
+      "src": "/assets/scenes/electrical-workshop.png",
+      "width": 836,
+      "height": 471,
+      "modules": [1]
+    },
+    "character.standing": {
+      "src": "/assets/character/v0.1/standing.png",
+      "width": 207,
+      "height": 642
+    },
+    "character.supine-side": {
+      "src": "/assets/character/v0.1/supine-side.png",
+      "width": 407,
+      "height": 82
+    },
+    "character.lateral": {
+      "src": "/assets/character/v0.1/lateral.png",
+      "width": 421,
+      "height": 117
+    },
+    "character.chest-closeup": {
+      "src": "/assets/character/v0.1/chest-closeup.png",
+      "width": 263,
+      "height": 140
+    },
+    "character.head-front-open": {
+      "src": "/assets/character/v0.1/head-front-open.png",
+      "width": 99,
+      "height": 131
+    },
+    "character.head-front-closed": {
+      "src": "/assets/character/v0.1/head-front-closed.png",
+      "width": 95,
+      "height": 131
+    },
+    "character.head-profile": {
+      "src": "/assets/character/v0.1/head-profile.png",
+      "width": 91,
+      "height": 130
+    },
+    "character.standing-side": {
+      "src": "/assets/character/v0.1/standing-side.png",
+      "width": 36,
+      "height": 191
+    },
+    "character.standing-back": {
+      "src": "/assets/character/v0.1/standing-back.png",
+      "width": 64,
+      "height": 190
+    },
+    "character.sitting": {
+      "src": "/assets/character/v0.1/sitting.png",
+      "width": 156,
+      "height": 120
+    },
+    "character.semi-seated": {
+      "src": "/assets/character/v0.1/semi-seated.png",
+      "width": 153,
+      "height": 170
+    },
+    "rescuer.gloved-hands": {
+      "src": "/assets/rescuer/gloved-hands.png",
+      "width": 137,
+      "height": 88
+    },
+    "equipment.first-aid-kit": {
+      "src": "/assets/equipment/first-aid-kit.png",
+      "width": 95,
+      "height": 80
+    },
+    "ui.phone-frame": {
+      "src": "/assets/ui/phone-frame.svg",
+      "width": 420,
+      "height": 820
+    }
+  }
+}

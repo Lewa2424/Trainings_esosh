@@ -1,0 +1,426 @@
+{
+  "version": "0.1.0",
+  "scope": [
+    7,
+    9,
+    10,
+    11
+  ],
+  "medicalReview": "not reviewed",
+  "assets": [
+    {
+      "id": "m07-choking-standing",
+      "path": "sprites/m07-choking-standing.png",
+      "width": 134,
+      "height": 349,
+      "alpha": true,
+      "modules": [
+        7
+      ],
+      "kind": "transparent-sprite",
+      "note": "Standing choking cue; pose draft.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "neutral-standing-alt",
+      "path": "sprites/neutral-standing-alt.png",
+      "width": 121,
+      "height": 349,
+      "alpha": true,
+      "modules": [
+        7,
+        11
+      ],
+      "kind": "transparent-sprite",
+      "note": "Alternate generated character; identity not exact.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "supine-top-candidate",
+      "path": "sprites/supine-top-candidate.png",
+      "width": 142,
+      "height": 350,
+      "alpha": true,
+      "modules": [
+        9,
+        10,
+        11,
+        2
+      ],
+      "kind": "reference-only",
+      "note": "Near-overhead candidate; camera orientation needs confirmation; not canonical.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "aed-bare-chest-top",
+      "path": "sprites/aed-bare-chest-top.png",
+      "width": 274,
+      "height": 341,
+      "alpha": true,
+      "modules": [
+        10,
+        9
+      ],
+      "kind": "transparent-sprite",
+      "note": "Bare torso crop; placement anchors require clinical review.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "airway-head-profile",
+      "path": "sprites/airway-head-profile.png",
+      "width": 344,
+      "height": 212,
+      "alpha": true,
+      "modules": [
+        9,
+        11
+      ],
+      "kind": "transparent-sprite",
+      "note": "Profile with eyes closed; not a validated airway position.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "cpr-pocket-mask",
+      "path": "sprites/cpr-pocket-mask.png",
+      "width": 304,
+      "height": 231,
+      "alpha": true,
+      "modules": [
+        9
+      ],
+      "kind": "reference-only",
+      "note": "Chroma-keyed translucent mask; may retain color cast; replace for final.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "aed-device-front",
+      "path": "sprites/aed-device-front.png",
+      "width": 250,
+      "height": 310,
+      "alpha": true,
+      "modules": [
+        10
+      ],
+      "kind": "transparent-sprite",
+      "note": "Generic AED; buttons are not functional until UI binds them.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "aed-pad-pair-reference",
+      "path": "sprites/aed-pad-pair-reference.png",
+      "width": 270,
+      "height": 289,
+      "alpha": true,
+      "modules": [
+        10
+      ],
+      "kind": "reference-only",
+      "note": "Paired wired pads with pictograms; reference only, not for exam.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "supine-side-alt",
+      "path": "sprites/supine-side-alt.png",
+      "width": 345,
+      "height": 72,
+      "alpha": true,
+      "modules": [
+        9,
+        11
+      ],
+      "kind": "transparent-sprite",
+      "note": "Alternative horizontal pose; not canonical replacement.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "lateral-pose-a",
+      "path": "sprites/lateral-pose-a.png",
+      "width": 321,
+      "height": 101,
+      "alpha": true,
+      "modules": [
+        11
+      ],
+      "kind": "transparent-sprite",
+      "note": "Side-lying candidate A; not validated final recovery position.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "lateral-pose-b",
+      "path": "sprites/lateral-pose-b.png",
+      "width": 350,
+      "height": 97,
+      "alpha": true,
+      "modules": [
+        11
+      ],
+      "kind": "transparent-sprite",
+      "note": "Side-lying candidate B; not validated as sequence step.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "gloves-blue-pair-alt",
+      "path": "sprites/gloves-blue-pair-alt.png",
+      "width": 283,
+      "height": 219,
+      "alpha": true,
+      "modules": [
+        7,
+        9,
+        10,
+        11
+      ],
+      "kind": "transparent-sprite",
+      "note": "Gloves pair; optional alternate.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "choking-bent-forward",
+      "path": "reference-frames/choking-bent-forward.png",
+      "width": 172,
+      "height": 235,
+      "alpha": false,
+      "modules": [
+        7
+      ],
+      "kind": "reference-only",
+      "note": "Unvalidated generated pose or equipment reference; not an instructional illustration; do not infer sequence or correct answer from image.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "choking-rescuer-pose",
+      "path": "reference-frames/choking-rescuer-pose.png",
+      "width": 208,
+      "height": 250,
+      "alpha": false,
+      "modules": [
+        7
+      ],
+      "kind": "reference-only",
+      "note": "Unvalidated generated pose or equipment reference; not an instructional illustration; do not infer sequence or correct answer from image.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "gloved-open-hand-side",
+      "path": "reference-frames/gloved-open-hand-side.png",
+      "width": 230,
+      "height": 123,
+      "alpha": false,
+      "modules": [
+        7,
+        11
+      ],
+      "kind": "reference-only",
+      "note": "Unvalidated generated pose or equipment reference; not an instructional illustration; do not infer sequence or correct answer from image.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "gloved-hand-grip",
+      "path": "reference-frames/gloved-hand-grip.png",
+      "width": 229,
+      "height": 106,
+      "alpha": false,
+      "modules": [
+        7
+      ],
+      "kind": "reference-only",
+      "note": "Unvalidated generated pose or equipment reference; not an instructional illustration; do not infer sequence or correct answer from image.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "airway-head-hands",
+      "path": "reference-frames/airway-head-hands.png",
+      "width": 189,
+      "height": 148,
+      "alpha": false,
+      "modules": [
+        9
+      ],
+      "kind": "reference-only",
+      "note": "Unvalidated generated pose or equipment reference; not an instructional illustration; do not infer sequence or correct answer from image.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "airway-mask-hands",
+      "path": "reference-frames/airway-mask-hands.png",
+      "width": 160,
+      "height": 148,
+      "alpha": false,
+      "modules": [
+        9
+      ],
+      "kind": "reference-only",
+      "note": "Unvalidated generated pose or equipment reference; not an instructional illustration; do not infer sequence or correct answer from image.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "aed-closed-reference",
+      "path": "reference-frames/aed-closed-reference.png",
+      "width": 184,
+      "height": 234,
+      "alpha": false,
+      "modules": [
+        10
+      ],
+      "kind": "reference-only",
+      "note": "Unvalidated generated pose or equipment reference; not an instructional illustration; do not infer sequence or correct answer from image.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "aed-open-reference",
+      "path": "reference-frames/aed-open-reference.png",
+      "width": 199,
+      "height": 243,
+      "alpha": false,
+      "modules": [
+        10
+      ],
+      "kind": "reference-only",
+      "note": "Unvalidated generated pose or equipment reference; not an instructional illustration; do not infer sequence or correct answer from image.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "recovery-supine-reference",
+      "path": "reference-frames/recovery-supine-reference.png",
+      "width": 249,
+      "height": 60,
+      "alpha": false,
+      "modules": [
+        11
+      ],
+      "kind": "reference-only",
+      "note": "Unvalidated generated pose or equipment reference; not an instructional illustration; do not infer sequence or correct answer from image.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "recovery-arm-position-a",
+      "path": "reference-frames/recovery-arm-position-a.png",
+      "width": 236,
+      "height": 59,
+      "alpha": false,
+      "modules": [
+        11
+      ],
+      "kind": "reference-only",
+      "note": "Unvalidated generated pose or equipment reference; not an instructional illustration; do not infer sequence or correct answer from image.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "recovery-arm-position-b",
+      "path": "reference-frames/recovery-arm-position-b.png",
+      "width": 246,
+      "height": 66,
+      "alpha": false,
+      "modules": [
+        11
+      ],
+      "kind": "reference-only",
+      "note": "Unvalidated generated pose or equipment reference; not an instructional illustration; do not infer sequence or correct answer from image.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "recovery-knee-bent",
+      "path": "reference-frames/recovery-knee-bent.png",
+      "width": 255,
+      "height": 84,
+      "alpha": false,
+      "modules": [
+        11
+      ],
+      "kind": "reference-only",
+      "note": "Unvalidated generated pose or equipment reference; not an instructional illustration; do not infer sequence or correct answer from image.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "recovery-side-position-a",
+      "path": "reference-frames/recovery-side-position-a.png",
+      "width": 243,
+      "height": 72,
+      "alpha": false,
+      "modules": [
+        11
+      ],
+      "kind": "reference-only",
+      "note": "Unvalidated generated pose or equipment reference; not an instructional illustration; do not infer sequence or correct answer from image.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "recovery-side-position-b",
+      "path": "reference-frames/recovery-side-position-b.png",
+      "width": 262,
+      "height": 68,
+      "alpha": false,
+      "modules": [
+        11
+      ],
+      "kind": "reference-only",
+      "note": "Unvalidated generated pose or equipment reference; not an instructional illustration; do not infer sequence or correct answer from image.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "barrier-film-reference",
+      "path": "reference-frames/barrier-film-reference.png",
+      "width": 110,
+      "height": 93,
+      "alpha": false,
+      "modules": [
+        9
+      ],
+      "kind": "reference-only",
+      "note": "Unvalidated generated pose or equipment reference; not an instructional illustration; do not infer sequence or correct answer from image.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "mask-case-reference",
+      "path": "reference-frames/mask-case-reference.png",
+      "width": 101,
+      "height": 103,
+      "alpha": false,
+      "modules": [
+        9
+      ],
+      "kind": "reference-only",
+      "note": "Unvalidated generated pose or equipment reference; not an instructional illustration; do not infer sequence or correct answer from image.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "thermal-blanket-reference",
+      "path": "reference-frames/thermal-blanket-reference.png",
+      "width": 135,
+      "height": 92,
+      "alpha": false,
+      "modules": [
+        11
+      ],
+      "kind": "reference-only",
+      "note": "Unvalidated generated pose or equipment reference; not an instructional illustration; do not infer sequence or correct answer from image.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "aed-pad-a",
+      "path": "ui/aed-pad-a.svg",
+      "width": 160,
+      "height": 210,
+      "alpha": true,
+      "modules": [
+        10
+      ],
+      "kind": "ui-vector",
+      "note": "Neutral generic pad silhouette; no anatomical marks; UI placeholder, not device-specific.",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "aed-pad-b",
+      "path": "ui/aed-pad-b.svg",
+      "width": 160,
+      "height": 210,
+      "alpha": true,
+      "modules": [
+        10
+      ],
+      "kind": "ui-vector",
+      "note": "Neutral generic pad silhouette; no anatomical marks; UI placeholder, not device-specific.",
+      "reviewStatus": "draft"
+    }
+  ]
+}

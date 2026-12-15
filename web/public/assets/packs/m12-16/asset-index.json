@@ -1,0 +1,475 @@
+{
+  "version": "0.1.0",
+  "scope": [
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "medicalReview": "not reviewed",
+  "releaseStatus": "prototype-only",
+  "assets": [
+    {
+      "id": "m13-roll-splint",
+      "path": "sprites/m13-roll-splint.png",
+      "modules": [
+        13,
+        16
+      ],
+      "kind": "transparent-sprite",
+      "note": "Rolled flexible splint, equipment selection; not an applied splint.",
+      "reviewStatus": "draft",
+      "width": 361,
+      "height": 237,
+      "alpha": true
+    },
+    {
+      "id": "m13-triangular-bandage",
+      "path": "sprites/m13-triangular-bandage.png",
+      "modules": [
+        13,
+        16
+      ],
+      "kind": "transparent-sprite",
+      "note": "Folded triangular bandage.",
+      "reviewStatus": "draft",
+      "width": 334,
+      "height": 258,
+      "alpha": true
+    },
+    {
+      "id": "m12-thermal-blanket",
+      "path": "sprites/m12-thermal-blanket.png",
+      "modules": [
+        12,
+        13,
+        14,
+        16
+      ],
+      "kind": "transparent-sprite",
+      "note": "Folded emergency blanket.",
+      "reviewStatus": "draft",
+      "width": 346,
+      "height": 242,
+      "alpha": true
+    },
+    {
+      "id": "m14-sterile-dressing",
+      "path": "sprites/m14-sterile-dressing.png",
+      "modules": [
+        14,
+        13,
+        16
+      ],
+      "kind": "transparent-sprite",
+      "note": "Packaged dressing; suitability depends on scenario.",
+      "reviewStatus": "draft",
+      "width": 311,
+      "height": 219,
+      "alpha": true
+    },
+    {
+      "id": "m13-gel-pack",
+      "path": "sprites/m13-gel-pack.png",
+      "modules": [
+        13,
+        16
+      ],
+      "kind": "transparent-sprite",
+      "note": "Cold pack as a selectable object; not a burn-care recommendation.",
+      "reviewStatus": "draft",
+      "width": 320,
+      "height": 216,
+      "alpha": true
+    },
+    {
+      "id": "m13-trauma-shears",
+      "path": "sprites/m13-trauma-shears.png",
+      "modules": [
+        13,
+        16
+      ],
+      "kind": "transparent-sprite",
+      "note": "Shears.",
+      "reviewStatus": "draft",
+      "width": 347,
+      "height": 245,
+      "alpha": true
+    },
+    {
+      "id": "m15-power-plug",
+      "path": "sprites/m15-power-plug.png",
+      "modules": [
+        15,
+        16
+      ],
+      "kind": "transparent-sprite",
+      "note": "Power plug, cropped cable end.",
+      "reviewStatus": "draft",
+      "width": 335,
+      "height": 253,
+      "alpha": true
+    },
+    {
+      "id": "m15-damaged-cable",
+      "path": "sprites/m15-damaged-cable.png",
+      "modules": [
+        15,
+        16
+      ],
+      "kind": "transparent-sprite",
+      "note": "Exposed conductor as a hazard identification prop, not a manipulation task.",
+      "reviewStatus": "draft",
+      "width": 333,
+      "height": 183,
+      "alpha": true
+    },
+    {
+      "id": "m16-traffic-cone",
+      "path": "sprites/m16-traffic-cone.png",
+      "modules": [
+        12,
+        16
+      ],
+      "kind": "transparent-sprite",
+      "note": "Scene prop.",
+      "reviewStatus": "draft",
+      "width": 229,
+      "height": 313,
+      "alpha": true
+    },
+    {
+      "id": "m16-first-aid-bag",
+      "path": "sprites/m16-first-aid-bag.png",
+      "modules": [
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "kind": "transparent-sprite",
+      "note": "First aid bag.",
+      "reviewStatus": "draft",
+      "width": 338,
+      "height": 301,
+      "alpha": true
+    },
+    {
+      "id": "m16-medical-gloves",
+      "path": "sprites/m16-medical-gloves.png",
+      "modules": [
+        12,
+        13,
+        14,
+        16
+      ],
+      "kind": "transparent-sprite",
+      "note": "Medical gloves; NOT electrical protective equipment.",
+      "reviewStatus": "draft",
+      "width": 316,
+      "height": 289,
+      "alpha": true
+    },
+    {
+      "id": "m15-isolator-visual",
+      "path": "sprites/m15-isolator-visual.png",
+      "modules": [
+        15,
+        16
+      ],
+      "kind": "transparent-sprite",
+      "note": "Generic isolator appearance only; do not infer energized/de-energized state from handle or image.",
+      "reviewStatus": "draft",
+      "width": 227,
+      "height": 317,
+      "alpha": true
+    },
+    {
+      "id": "m13-forearm-bruise",
+      "path": "reference-frames/m13-forearm-bruise.png",
+      "modules": [
+        13,
+        16
+      ],
+      "kind": "reference-only",
+      "note": "Visual injury cue; bruise alone does not establish fracture.",
+      "reviewStatus": "draft",
+      "width": 117,
+      "height": 163,
+      "alpha": false
+    },
+    {
+      "id": "m13-sling-art-reference",
+      "path": "reference-frames/m13-sling-art-reference.png",
+      "modules": [
+        13
+      ],
+      "kind": "reference-only",
+      "note": "Art reference only; not a validated application example.",
+      "reviewStatus": "draft",
+      "width": 202,
+      "height": 163,
+      "alpha": false
+    },
+    {
+      "id": "m13-arm-splint-art-reference",
+      "path": "reference-frames/m13-arm-splint-art-reference.png",
+      "modules": [
+        13
+      ],
+      "kind": "reference-only",
+      "note": "Art reference only; not a validated application example.",
+      "reviewStatus": "draft",
+      "width": 201,
+      "height": 163,
+      "alpha": false
+    },
+    {
+      "id": "m13-leg-splint-art-reference",
+      "path": "reference-frames/m13-leg-splint-art-reference.png",
+      "modules": [
+        13
+      ],
+      "kind": "reference-only",
+      "note": "Art reference only; not a validated application example.",
+      "reviewStatus": "draft",
+      "width": 238,
+      "height": 163,
+      "alpha": false
+    },
+    {
+      "id": "m14-skin-redness",
+      "path": "reference-frames/m14-skin-redness.png",
+      "modules": [
+        14,
+        16
+      ],
+      "kind": "reference-only",
+      "note": "Skin redness cue; do not infer depth/severity solely from this frame.",
+      "reviewStatus": "draft",
+      "width": 136,
+      "height": 153,
+      "alpha": false
+    },
+    {
+      "id": "m14-skin-blisters",
+      "path": "reference-frames/m14-skin-blisters.png",
+      "modules": [
+        14,
+        16
+      ],
+      "kind": "reference-only",
+      "note": "Blister cue; do not infer depth/severity solely from this frame.",
+      "reviewStatus": "draft",
+      "width": 134,
+      "height": 153,
+      "alpha": false
+    },
+    {
+      "id": "m14-cooling-art-reference",
+      "path": "reference-frames/m14-cooling-art-reference.png",
+      "modules": [
+        14
+      ],
+      "kind": "reference-only",
+      "note": "Static art reference; no timing or treatment criteria inferred.",
+      "reviewStatus": "draft",
+      "width": 187,
+      "height": 152,
+      "alpha": false
+    },
+    {
+      "id": "m14-dressing-art-reference",
+      "path": "reference-frames/m14-dressing-art-reference.png",
+      "modules": [
+        14
+      ],
+      "kind": "reference-only",
+      "note": "Static art reference, not approved treatment illustration.",
+      "reviewStatus": "draft",
+      "width": 202,
+      "height": 152,
+      "alpha": false
+    },
+    {
+      "id": "m14-blanket-character-reference",
+      "path": "reference-frames/m14-blanket-character-reference.png",
+      "modules": [
+        14,
+        16
+      ],
+      "kind": "reference-only",
+      "note": "Alternate face/pose, noncanonical reference; not a treatment indication.",
+      "reviewStatus": "draft",
+      "width": 186,
+      "height": 154,
+      "alpha": false
+    },
+    {
+      "id": "m15-skin-injury-reference",
+      "path": "reference-frames/m15-skin-injury-reference.png",
+      "modules": [
+        15
+      ],
+      "kind": "reference-only",
+      "note": "Visual skin injury only; does not diagnose electrical injury.",
+      "reviewStatus": "draft",
+      "width": 242,
+      "height": 146,
+      "alpha": false
+    },
+    {
+      "id": "m16-warehouse-scene-reference",
+      "path": "reference-frames/m16-warehouse-scene-reference.png",
+      "modules": [
+        12,
+        13,
+        16
+      ],
+      "kind": "reference-only",
+      "note": "Composite scene sketch; use independent background and character layers for runtime.",
+      "reviewStatus": "draft",
+      "width": 239,
+      "height": 156,
+      "alpha": false
+    },
+    {
+      "id": "m16-kitchen-scene-reference",
+      "path": "reference-frames/m16-kitchen-scene-reference.png",
+      "modules": [
+        14,
+        16
+      ],
+      "kind": "reference-only",
+      "note": "Composite scene sketch; not a validated clinical case.",
+      "reviewStatus": "draft",
+      "width": 230,
+      "height": 156,
+      "alpha": false
+    },
+    {
+      "id": "m16-electrical-scene-reference",
+      "path": "reference-frames/m16-electrical-scene-reference.png",
+      "modules": [
+        15,
+        16
+      ],
+      "kind": "reference-only",
+      "note": "Composite scene sketch; no approach or rescue instruction.",
+      "reviewStatus": "draft",
+      "width": 229,
+      "height": 156,
+      "alpha": false
+    },
+    {
+      "id": "m16-construction-scene-reference",
+      "path": "reference-frames/m16-construction-scene-reference.png",
+      "modules": [
+        12,
+        13,
+        16
+      ],
+      "kind": "reference-only",
+      "note": "Composite scene sketch; use independent layers for runtime.",
+      "reviewStatus": "draft",
+      "width": 247,
+      "height": 156,
+      "alpha": false
+    },
+    {
+      "id": "m16-selection-marker",
+      "path": "ui/selection-marker.svg",
+      "modules": [
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "kind": "ui",
+      "note": "Generic neutral marker; not an answer key.",
+      "reviewStatus": "draft"
+    }
+  ],
+  "reuseFromPreviousPacks": [
+    {
+      "previousPack": "ESOSH_Character_Kit_v01",
+      "path": "supine-side.png",
+      "modules": [
+        12,
+        15,
+        16
+      ],
+      "note": "Use already integrated asset ID; path is original archive path, not the application URL."
+    },
+    {
+      "previousPack": "ESOSH_Character_Kit_v01",
+      "path": "standing.png",
+      "modules": [
+        13,
+        14,
+        16
+      ],
+      "note": "Use already integrated asset ID; path is original archive path, not the application URL."
+    },
+    {
+      "previousPack": "ESOSH_Modules_01-03_Assets_v01",
+      "path": "assets/character/sitting.png",
+      "modules": [
+        13,
+        14,
+        16
+      ],
+      "note": "Use already integrated asset ID; path is original archive path, not the application URL."
+    },
+    {
+      "previousPack": "ESOSH_Modules_01-03_Assets_v01",
+      "path": "assets/scenes/road-accident.png",
+      "modules": [
+        12,
+        16
+      ],
+      "note": "Use already integrated asset ID; path is original archive path, not the application URL."
+    },
+    {
+      "previousPack": "ESOSH_Modules_01-03_Assets_v01",
+      "path": "assets/scenes/warehouse.png",
+      "modules": [
+        12,
+        13,
+        16
+      ],
+      "note": "Use already integrated asset ID; path is original archive path, not the application URL."
+    },
+    {
+      "previousPack": "ESOSH_Modules_01-03_Assets_v01",
+      "path": "assets/scenes/living-room.png",
+      "modules": [
+        14,
+        16
+      ],
+      "note": "Use already integrated asset ID; path is original archive path, not the application URL."
+    },
+    {
+      "previousPack": "ESOSH_Modules_01-03_Assets_v01",
+      "path": "assets/scenes/electrical-workshop.png",
+      "modules": [
+        15,
+        16
+      ],
+      "note": "Use already integrated asset ID; path is original archive path, not the application URL."
+    },
+    {
+      "previousPack": "ESOSH_07_09-11_Assets_v01",
+      "path": "sprites/supine-side-alt.png",
+      "modules": [
+        12,
+        15,
+        16
+      ],
+      "note": "Use already integrated asset ID; path is original archive path, not the application URL."
+    }
+  ]
+}

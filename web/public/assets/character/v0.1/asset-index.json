@@ -1,0 +1,62 @@
+{
+  "version": "0.1.0",
+  "status": "prototype",
+  "assets": [
+    {
+      "id": "chest-closeup",
+      "file": "chest-closeup.png",
+      "width": 263,
+      "height": 140,
+      "transparent": true,
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "hands-a",
+      "file": "hands-a.png",
+      "width": 176,
+      "height": 103,
+      "transparent": false,
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "hands-b",
+      "file": "hands-b.png",
+      "width": 176,
+      "height": 103,
+      "transparent": false,
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "hands-c",
+      "file": "hands-c.png",
+      "width": 176,
+      "height": 103,
+      "transparent": false,
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "lateral",
+      "file": "lateral.png",
+      "width": 421,
+      "height": 117,
+      "transparent": true,
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "standing",
+      "file": "standing.png",
+      "width": 207,
+      "height": 642,
+      "transparent": true,
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "supine-side",
+      "file": "supine-side.png",
+      "width": 407,
+      "height": 82,
+      "transparent": true,
+      "reviewStatus": "draft"
+    }
+  ]
+}

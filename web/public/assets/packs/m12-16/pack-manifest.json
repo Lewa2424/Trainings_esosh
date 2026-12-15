@@ -1,0 +1,29 @@
+{
+  "id": "esosh-pack-m12-16",
+  "version": "0.1.0",
+  "sourceArchive": "ESOSH_12-16_for_Cursor.zip",
+  "status": "prototype",
+  "scope": [12, 13, 14, 15, 16],
+  "medicalReview": "not reviewed",
+  "releaseStatus": "prototype-only",
+  "notes": [
+    "Final graphics pack for course coverage 12–16. Additive only.",
+    "Does not replace Character Kit or packs m01-03 / m04-06 / m07-09-11 / module 08.",
+    "reuseFromPreviousPacks: resolve via already-integrated IDs (standing, scenes.*, etc.).",
+    "Module 16 is a composition of existing scenes, characters, equipment and mechanics — no separate engine.",
+    "Medical gloves are NOT electrical PPE. Isolator image does not imply de-energized state.",
+    "Do not infer burn depth, fracture, or treatment sequence from reference frames."
+  ],
+  "module16": {
+    "mode": "situational-exam",
+    "reuse": true,
+    "notSequentialReplay": true,
+    "composeFrom": [
+      "scenes from m01-03",
+      "character poses from kit + packs",
+      "equipment sprites from m04-06 / m07-09-11 / m12-16",
+      "mechanics: hazard-detect, hotspot, image-select, rhythm, drag-drop (future), branching"
+    ]
+  },
+  "sourceIndex": "asset-index.json"
+}

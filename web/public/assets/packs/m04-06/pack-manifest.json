@@ -1,0 +1,21 @@
+{
+  "id": "esosh-pack-m04-06",
+  "version": "0.1.0",
+  "sourceArchive": "ESOSH_04-06_for_Cursor.zip",
+  "status": "prototype",
+  "scope": [4, 5, 6],
+  "medicalReview": "not reviewed",
+  "notes": [
+    "Does not replace Character Kit, m01-03 pack, or module 08 CPR assets.",
+    "sprites/: transparent PNG for interactive drag/place manipulations.",
+    "reference-frames/: opaque draft visuals only — not validated medical steps.",
+    "Correctness and clinical rules live in scenario JSON after expert sources, never in filenames/images.",
+    "ui/time-label.svg is a blank shell; time fields must be HTML."
+  ],
+  "runtimeRoots": {
+    "sprites": "/assets/sprites/",
+    "reference-frames": "/assets/reference-frames/",
+    "ui": "/assets/ui/"
+  },
+  "sourceIndex": "asset-index.json"
+}

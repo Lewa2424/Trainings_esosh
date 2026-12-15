@@ -1,0 +1,284 @@
+{
+  "version": "0.1.0",
+  "pack": "ESOSH modules 01–03",
+  "status": "prototype / draft",
+  "assets": [
+    {
+      "id": "scene.road-accident",
+      "path": "assets/scenes/road-accident.png",
+      "modules": [
+        1
+      ],
+      "description": "ДТП, два автомобілі, уламки, проїзна частина",
+      "source": "generated scene grid",
+      "quality": "draft",
+      "dimensions": [
+        836,
+        470
+      ],
+      "transparent": false
+    },
+    {
+      "id": "scene.warehouse",
+      "path": "assets/scenes/warehouse.png",
+      "modules": [
+        1
+      ],
+      "description": "Склад, навантажувач, стелажі, вантаж",
+      "source": "generated scene grid",
+      "quality": "draft",
+      "dimensions": [
+        836,
+        470
+      ],
+      "transparent": false
+    },
+    {
+      "id": "scene.living-room",
+      "path": "assets/scenes/living-room.png",
+      "modules": [
+        1
+      ],
+      "description": "Житлова кімната, нейтральна побутова сцена",
+      "source": "generated scene grid",
+      "quality": "draft",
+      "dimensions": [
+        836,
+        471
+      ],
+      "transparent": false
+    },
+    {
+      "id": "scene.electrical-workshop",
+      "path": "assets/scenes/electrical-workshop.png",
+      "modules": [
+        1
+      ],
+      "description": "Майстерня, електричні шафи та робочі зони",
+      "source": "generated scene grid",
+      "quality": "draft",
+      "dimensions": [
+        836,
+        471
+      ],
+      "transparent": false
+    },
+    {
+      "id": "character.standing",
+      "path": "assets/character/standing.png",
+      "modules": [
+        1,
+        2
+      ],
+      "description": "Канон персонажа: стоїть",
+      "source": "existing Character Kit v0.1",
+      "quality": "draft",
+      "dimensions": [
+        207,
+        642
+      ],
+      "transparent": true
+    },
+    {
+      "id": "character.supine-side",
+      "path": "assets/character/supine-side.png",
+      "modules": [
+        1,
+        2
+      ],
+      "description": "Лежить на спині, вид збоку",
+      "source": "existing Character Kit v0.1",
+      "quality": "draft",
+      "dimensions": [
+        407,
+        82
+      ],
+      "transparent": true
+    },
+    {
+      "id": "character.lateral",
+      "path": "assets/character/lateral.png",
+      "modules": [
+        2
+      ],
+      "description": "Лежить на боці (візуальний референс, не еталон алгоритму)",
+      "source": "existing Character Kit v0.1",
+      "quality": "draft",
+      "dimensions": [
+        421,
+        117
+      ],
+      "transparent": true
+    },
+    {
+      "id": "character.chest-closeup",
+      "path": "assets/character/chest-closeup.png",
+      "modules": [
+        2,
+        8
+      ],
+      "description": "Крупний план грудної клітки",
+      "source": "existing Character Kit v0.1",
+      "quality": "draft",
+      "dimensions": [
+        263,
+        140
+      ],
+      "transparent": true
+    },
+    {
+      "id": "character.head-front-open",
+      "path": "assets/character/head-front-open.png",
+      "modules": [
+        2
+      ],
+      "description": "Голова спереду, очі відкриті",
+      "source": "generated reference sheet crop",
+      "quality": "draft",
+      "dimensions": [
+        99,
+        131
+      ],
+      "transparent": true
+    },
+    {
+      "id": "character.head-front-closed",
+      "path": "assets/character/head-front-closed.png",
+      "modules": [
+        2
+      ],
+      "description": "Голова спереду, очі заплющені",
+      "source": "generated reference sheet crop",
+      "quality": "draft",
+      "dimensions": [
+        95,
+        131
+      ],
+      "transparent": true
+    },
+    {
+      "id": "character.head-profile",
+      "path": "assets/character/head-profile.png",
+      "modules": [
+        2
+      ],
+      "description": "Голова, профіль",
+      "source": "generated reference sheet crop",
+      "quality": "draft",
+      "dimensions": [
+        91,
+        130
+      ],
+      "transparent": true
+    },
+    {
+      "id": "character.standing-side",
+      "path": "assets/character/standing-side.png",
+      "modules": [
+        1
+      ],
+      "description": "Стоїть, профіль",
+      "source": "generated reference sheet crop",
+      "quality": "draft",
+      "dimensions": [
+        36,
+        191
+      ],
+      "transparent": true
+    },
+    {
+      "id": "character.standing-back",
+      "path": "assets/character/standing-back.png",
+      "modules": [
+        1
+      ],
+      "description": "Стоїть, вид ззаду",
+      "source": "generated reference sheet crop",
+      "quality": "draft",
+      "dimensions": [
+        64,
+        190
+      ],
+      "transparent": true
+    },
+    {
+      "id": "character.sitting",
+      "path": "assets/character/sitting.png",
+      "modules": [
+        1,
+        2
+      ],
+      "description": "Сидить",
+      "source": "generated reference sheet crop",
+      "quality": "draft",
+      "dimensions": [
+        156,
+        120
+      ],
+      "transparent": true
+    },
+    {
+      "id": "character.semi-seated",
+      "path": "assets/character/semi-seated.png",
+      "modules": [
+        1,
+        2
+      ],
+      "description": "Напівсидить",
+      "source": "generated reference sheet crop",
+      "quality": "draft",
+      "dimensions": [
+        153,
+        170
+      ],
+      "transparent": true
+    },
+    {
+      "id": "rescuer.gloved-hands",
+      "path": "assets/rescuer/gloved-hands.png",
+      "modules": [
+        1,
+        2
+      ],
+      "description": "Руки рятувальника в рукавичках",
+      "source": "generated reference sheet crop",
+      "quality": "draft",
+      "dimensions": [
+        137,
+        88
+      ],
+      "transparent": true
+    },
+    {
+      "id": "equipment.first-aid-kit",
+      "path": "assets/equipment/first-aid-kit.png",
+      "modules": [
+        1,
+        2
+      ],
+      "description": "Аптечка",
+      "source": "generated reference sheet crop",
+      "quality": "draft",
+      "dimensions": [
+        95,
+        80
+      ],
+      "transparent": true
+    },
+    {
+      "id": "ui.phone-frame",
+      "path": "assets/ui/phone-frame.svg",
+      "modules": [
+        3
+      ],
+      "description": "Рамка телефона; вміст екрана накладає HTML",
+      "source": "programmatic SVG",
+      "quality": "draft",
+      "dimensions": [
+        420,
+        820
+      ],
+      "transparent": true
+    }
+  ]
+}

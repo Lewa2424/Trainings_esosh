@@ -1,0 +1,144 @@
+{
+  "id": "esosh-character-kit",
+  "version": "0.1.0",
+  "status": "prototype",
+  "sourceArchive": "ESOSH_assets_for_Cursor.zip",
+  "extendedBy": ["ESOSH_01-03_for_Cursor.zip"],
+  "notes": [
+    "Draft assets; not a medical reference.",
+    "CPR hands-a/b/c kept from Character Kit v0.1; not overwritten by m01-03 pack.",
+    "Extra poses/heads from pack m01-03 added under same folder.",
+    "supine-side is a side view, not top-down."
+  ],
+  "character": {
+    "id": "victim-adult-male-v1",
+    "canonAssetId": "standing"
+  },
+  "assets": {
+    "standing": {
+      "id": "standing",
+      "src": "/assets/character/v0.1/standing.png",
+      "width": 207,
+      "height": 642,
+      "transparent": true,
+      "reviewStatus": "draft"
+    },
+    "supine-side": {
+      "id": "supine-side",
+      "src": "/assets/character/v0.1/supine-side.png",
+      "width": 407,
+      "height": 82,
+      "transparent": true,
+      "reviewStatus": "draft",
+      "view": "side"
+    },
+    "lateral": {
+      "id": "lateral",
+      "src": "/assets/character/v0.1/lateral.png",
+      "width": 421,
+      "height": 117,
+      "transparent": true,
+      "reviewStatus": "draft"
+    },
+    "chest-closeup": {
+      "id": "chest-closeup",
+      "src": "/assets/character/v0.1/chest-closeup.png",
+      "width": 263,
+      "height": 140,
+      "transparent": true,
+      "reviewStatus": "draft",
+      "anchors": {
+        "sternumLowerHalf": { "x": 0.5, "y": 0.58 }
+      },
+      "hotspots": {
+        "compressionZone": {
+          "shape": "ellipse",
+          "cx": 0.5,
+          "cy": 0.58,
+          "rx": 0.1,
+          "ry": 0.16
+        }
+      }
+    },
+    "hands-a": {
+      "id": "hands-a",
+      "src": "/assets/character/v0.1/hands-a.png",
+      "width": 176,
+      "height": 103,
+      "transparent": false,
+      "reviewStatus": "draft"
+    },
+    "hands-b": {
+      "id": "hands-b",
+      "src": "/assets/character/v0.1/hands-b.png",
+      "width": 176,
+      "height": 103,
+      "transparent": false,
+      "reviewStatus": "draft"
+    },
+    "hands-c": {
+      "id": "hands-c",
+      "src": "/assets/character/v0.1/hands-c.png",
+      "width": 176,
+      "height": 103,
+      "transparent": false,
+      "reviewStatus": "draft"
+    },
+    "head-front-open": {
+      "id": "head-front-open",
+      "src": "/assets/character/v0.1/head-front-open.png",
+      "width": 99,
+      "height": 131,
+      "transparent": true,
+      "reviewStatus": "draft"
+    },
+    "head-front-closed": {
+      "id": "head-front-closed",
+      "src": "/assets/character/v0.1/head-front-closed.png",
+      "width": 95,
+      "height": 131,
+      "transparent": true,
+      "reviewStatus": "draft"
+    },
+    "head-profile": {
+      "id": "head-profile",
+      "src": "/assets/character/v0.1/head-profile.png",
+      "width": 91,
+      "height": 130,
+      "transparent": true,
+      "reviewStatus": "draft"
+    },
+    "standing-side": {
+      "id": "standing-side",
+      "src": "/assets/character/v0.1/standing-side.png",
+      "width": 36,
+      "height": 191,
+      "transparent": true,
+      "reviewStatus": "draft"
+    },
+    "standing-back": {
+      "id": "standing-back",
+      "src": "/assets/character/v0.1/standing-back.png",
+      "width": 64,
+      "height": 190,
+      "transparent": true,
+      "reviewStatus": "draft"
+    },
+    "sitting": {
+      "id": "sitting",
+      "src": "/assets/character/v0.1/sitting.png",
+      "width": 156,
+      "height": 120,
+      "transparent": true,
+      "reviewStatus": "draft"
+    },
+    "semi-seated": {
+      "id": "semi-seated",
+      "src": "/assets/character/v0.1/semi-seated.png",
+      "width": 153,
+      "height": 170,
+      "transparent": true,
+      "reviewStatus": "draft"
+    }
+  }
+}
