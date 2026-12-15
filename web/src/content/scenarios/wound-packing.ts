@@ -1,14 +1,14 @@
 import type { Scenario } from '../../engine/types'
 
 /**
- * Module 06 — Тампонування рани.
- * DRAFT — educational packing awareness using reference frames (not alpha wound layers).
+ * Module 06 — Тампонування рани (interactive).
+ * Asset gaps: docs/dev-module-notes.md
  */
 export const woundPackingScenario: Scenario = {
   id: 'wound-packing',
-  version: '0.1.0-draft',
-  contentVersion: '0.1.0-draft',
-  scoringVersion: '0.1.0-draft',
+  version: '0.2.0-draft',
+  contentVersion: '0.2.0-draft',
+  scoringVersion: '0.2.0-draft',
   assetKitVersion: 'library@0.2.0',
   localeDefault: 'uk',
   kind: 'interactive',
@@ -18,10 +18,7 @@ export const woundPackingScenario: Scenario = {
   modes: ['train', 'exam'],
   reviewStatus: 'draft',
   ui: {
-    previewAssetIds: [
-      'gauze-roll',
-      'packing-filled',
-    ],
+    previewAssetIds: ['packing-cavity', 'gauze-roll'],
     showStepProgress: true,
     showRhythmMetrics: false,
   },
@@ -33,6 +30,7 @@ export const woundPackingScenario: Scenario = {
       instructionKey: 'm06.indicate.instruction',
       hintKey: 'm06.indicate.hint',
       criticalOnFail: true,
+      contextSceneAssetId: 'packing-cavity',
       options: [
         { id: 'junctional', labelKey: 'm06.indicate.opt.junctional' },
         { id: 'nosebleed', labelKey: 'm06.indicate.opt.nose' },
@@ -47,6 +45,7 @@ export const woundPackingScenario: Scenario = {
       instructionKey: 'm06.material.instruction',
       hintKey: 'm06.material.hint',
       criticalOnFail: true,
+      contextSceneAssetId: 'packing-cavity',
       options: [
         {
           id: 'gauze',
@@ -68,29 +67,25 @@ export const woundPackingScenario: Scenario = {
     },
     {
       id: 'pack-fill',
-      mechanic: 'image-select',
+      mechanic: 'hotspot',
       titleKey: 'm06.fill.title',
       instructionKey: 'm06.fill.instruction',
       hintKey: 'm06.fill.hint',
       criticalOnFail: true,
-      options: [
+      sceneAssetId: 'packing-cavity',
+      allowRetryInTrain: true,
+      regions: [
         {
-          id: 'filled',
-          assetId: 'packing-filled',
-          labelKey: 'm06.fill.opt.filled',
-        },
-        {
-          id: 'empty',
-          assetId: 'packing-cavity',
-          labelKey: 'm06.fill.opt.empty',
-        },
-        {
-          id: 'hand-only',
-          assetId: 'packing-hand',
-          labelKey: 'm06.fill.opt.hand',
+          id: 'cavity',
+          shape: 'ellipse',
+          cx: 0.5,
+          cy: 0.52,
+          rx: 0.16,
+          ry: 0.14,
+          labelKey: 'm06.fill.zone',
         },
       ],
-      correctOptionId: 'filled',
+      correctRegionIds: ['cavity'],
     },
     {
       id: 'cover-pressure',
@@ -99,6 +94,7 @@ export const woundPackingScenario: Scenario = {
       instructionKey: 'm06.cover.instruction',
       hintKey: 'm06.cover.hint',
       criticalOnFail: false,
+      contextSceneAssetId: 'packing-filled',
       options: [
         {
           id: 'covered',
@@ -120,8 +116,9 @@ export const woundPackingScenario: Scenario = {
     },
   ],
   scoring: {
-    version: '0.1.0-draft',
+    version: '0.2.0-draft',
     awardId: 'badge-wound-packing',
+    awardLabelKey: 'm06.award',
     passRequiresNoCritical: true,
   },
 }

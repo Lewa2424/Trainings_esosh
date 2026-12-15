@@ -4,25 +4,30 @@
 
 ## Методична модель
 
-| Тип | Призначення | Попередня класифікація |
+| Тип | Призначення | Модулі |
 |---|---|---|
 | `informational` | Ознайомчий матеріал без оцінки | 01, 03, 12, 14 |
 | `interactive` | Практичний тренажер | 04–06, 08–11, 13, 16 |
 | `combined` | Текст + подальша практика | 02, 07, 15 |
 
-Тип задається `scenario.kind` (+ `course.modules[].kind`).  
-Движок: `ModuleRunner` → `InformationalViewer` / `ScenarioRunner` / `CombinedModuleRunner`.
-
-## Статуси
+## Статуси каталогу
 
 | № | kind | Каталог | Примітка |
 |---|---|---|---|
-| **01** | informational | **ready** | Ознайомчий demo QA |
-| 02–07, 09–16 | за класифікацією | planned | scaffolds |
-| **08** | interactive | in-progress | CPR; регресія після UI |
+| **01** | informational | **ready** | Прийнято + UI cleanup |
+| **02** | combined | **ready** | Info + практика ABC |
+| **03** | informational | **ready** | Виклик допомоги |
+| **04** | interactive | **ready** | Зовнішня кровотеча |
+| **05** | interactive | **ready** | Турнікет |
+| **06** | interactive | **ready** | Тампонування |
+| 07, 09–16 | за класифікацією | planned | — |
+| **08** | interactive | in-progress | CPR; поза контрольною точкою |
 
-Механіка `hazard-detect` збережена в бібліотеці (не в М01).
+## Контрольна точка
 
-## QA М01 informational
+Див. `docs/checkpoint-m01-m06.md`.
 
-`docs/qa/module-01-info/` — без train/exam/таймерів/hotspot; лише «Ознайомився. Далі».
+## Навігація
+
+Послідовно: «Ознайомився. Далі» / «Наступний модуль» → наступний openable.  
+Окремий запуск: «Завершити · до каталогу».
