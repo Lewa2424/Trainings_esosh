@@ -16,7 +16,12 @@ import './aed.css'
 import { AedCompressionFragment } from './AedCompressionFragment'
 import { AedDevicePanel, type AedDeviceScreen } from './AedDevicePanel'
 import { AedPadPlace } from './AedPadPlace'
-import type { AedPhase, DeviceOutcome } from './aedTypes'
+import {
+  AED_PADS,
+  padTargetCenter,
+  type AedPhase,
+  type DeviceOutcome,
+} from './aedTypes'
 
 export interface AedTrainerProps {
   scenario: Scenario
@@ -648,30 +653,26 @@ export function AedTrainer({
                   onShockBlocked={onShockBlocked}
                 />
                 <div>
-                  <div
-                    className="aed-pads__frame"
-                    style={{ maxHeight: 'min(40vh, 320px)' }}
-                  >
+                  <div className="aed-pads__frame aed-pads__frame--summary">
                     <img
                       className="aed-pads__img"
                       src={resolveAssetSrc('aed-bare-chest-top')}
                       alt=""
                       draggable={false}
                     />
-                    <img
-                      className="aed-pads__on-chest"
-                      src={resolveAssetSrc('aed-pad-a')}
-                      alt=""
-                      draggable={false}
-                      style={{ left: '36%', top: '32%' }}
-                    />
-                    <img
-                      className="aed-pads__on-chest"
-                      src={resolveAssetSrc('aed-pad-b')}
-                      alt=""
-                      draggable={false}
-                      style={{ left: '58%', top: '54%' }}
-                    />
+                    {AED_PADS.map((pad) => {
+                      const c = padTargetCenter(pad)
+                      return (
+                        <img
+                          key={pad.id}
+                          className="aed-pads__on-chest"
+                          src={resolveAssetSrc(pad.assetId)}
+                          alt=""
+                          draggable={false}
+                          style={{ left: `${c.x * 100}%`, top: `${c.y * 100}%` }}
+                        />
+                      )
+                    })}
                   </div>
                   {phase === 'clear-before-analysis' ? (
                     <div className="aed-choice" style={{ marginTop: '0.65rem' }}>

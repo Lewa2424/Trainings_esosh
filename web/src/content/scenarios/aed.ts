@@ -71,10 +71,10 @@ export const aedScenario: Scenario = {
       target: {
         id: 'upper-right',
         shape: 'ellipse',
-        cx: 0.36,
-        cy: 0.32,
-        rx: 0.1,
-        ry: 0.08,
+        cx: 0.37,
+        cy: 0.44,
+        rx: 0.095,
+        ry: 0.065,
       },
     },
     {

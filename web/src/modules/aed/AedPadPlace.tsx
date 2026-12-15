@@ -5,6 +5,7 @@ import { t } from '../../content/i18n'
 import {
   AED_PADS,
   AED_WRONG_ZONES,
+  padTargetCenter,
   type AedPadId,
 } from './aedTypes'
 
@@ -70,7 +71,10 @@ export function AedPadPlace({ trainMode, disabled, onComplete }: Props) {
     const p = clientPointToNormalized(clientX, clientY, frame)
 
     if (pointInHotspot(p.x, p.y, pad.target)) {
-      const next = [...placed.filter((x) => x.id !== padId), { id: padId, x: pad.target.shape === 'ellipse' ? pad.target.cx : pad.target.x + pad.target.w / 2, y: pad.target.shape === 'ellipse' ? pad.target.cy : pad.target.y + pad.target.h / 2 }]
+      const next = [
+        ...placed.filter((x) => x.id !== padId),
+        { id: padId, ...padTargetCenter(pad) },
+      ]
       setPlaced(next)
       setArmed(false)
       setActiveId(null)

@@ -16,10 +16,21 @@
   max-width: 160px;
 }
 
+.aed-device--compact .aed-device__lcd {
+  padding: 0.15rem 0.25rem;
+  overflow: hidden;
+}
+
+.aed-device--compact .aed-device__lcd-text {
+  font-size: 0.6rem;
+  line-height: 1.15;
+}
+
+/* Exact aspect of aed-device-front.png (250×310): overlay % map 1:1 to the artwork */
 .aed-device__frame {
   position: relative;
   width: 100%;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 250 / 310;
 }
 
 .aed-device__img {
@@ -31,12 +42,13 @@
   pointer-events: none;
 }
 
+/* Display area in the artwork: x 56–194, y 79–162 px */
 .aed-device__lcd {
   position: absolute;
-  left: 18%;
-  right: 18%;
-  top: 14%;
-  height: 22%;
+  left: 22.4%;
+  right: 22.4%;
+  top: 25.5%;
+  height: 26.8%;
   border-radius: 0.35rem;
   display: flex;
   align-items: center;
@@ -62,9 +74,7 @@
 
 .aed-device__btn {
   position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 16%;
+  transform: translate(-50%, -50%);
   aspect-ratio: 1;
   border-radius: 50%;
   border: 2px solid transparent;
@@ -74,16 +84,22 @@
   padding: 0;
 }
 
+/* Green button in the artwork: centre (125, 190) px, Ø ≈ 34 px */
 .aed-device__btn--power {
-  top: 48%;
+  left: 50%;
+  top: 61.3%;
+  width: 15%;
 }
 
 .aed-device__btn--power.is-on {
   box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.55);
 }
 
+/* Orange button in the artwork: centre (124, 241) px, Ø ≈ 44 px */
 .aed-device__btn--shock {
-  top: 64%;
+  left: 49.6%;
+  top: 77.8%;
+  width: 19%;
 }
 
 .aed-device__btn--shock.is-armed {
@@ -174,16 +190,21 @@
   width: 100%;
 }
 
+/*
+ * Frame == image (aed-bare-chest-top 274×341): hotspot coordinates are normalized
+ * to the frame, so the frame must never letterbox the torso. Size is driven by height.
+ */
 .aed-pads__frame {
+  --aed-scene-h: min(46vh, 400px);
   position: relative;
-  width: 100%;
-  max-height: min(52vh, 420px);
-  aspect-ratio: 3 / 4;
+  width: min(100%, calc(var(--aed-scene-h) * 274 / 341));
+  aspect-ratio: 274 / 341;
   margin: 0 auto;
-  border-radius: 0.6rem;
-  overflow: hidden;
-  background: #0b0b0b;
   touch-action: none;
+}
+
+.aed-pads__frame--summary {
+  --aed-scene-h: min(40vh, 320px);
 }
 
 .aed-pads__frame.is-armed {
@@ -424,7 +445,7 @@
   }
 
   .aed-pads__frame {
-    max-height: min(46vh, 360px);
+    --aed-scene-h: min(46vh, 380px);
   }
 
   .aed-info-hero {
@@ -434,7 +455,7 @@
 
 @media (max-width: 420px) {
   .aed-pads__frame {
-    max-height: min(42vh, 300px);
+    --aed-scene-h: min(44vh, 360px);
   }
 
   .aed-device__lcd-text {
