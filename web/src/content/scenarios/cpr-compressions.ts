@@ -26,7 +26,7 @@ export const cprCompressionsScenario: Scenario = {
   modes: ['train', 'exam'],
   reviewStatus: 'draft',
   info: {
-    heroAssetId: 'chest-closeup',
+    // No hero on intro: large chest-closeup belongs in practice hotspots only.
     acknowledgeKey: 'nav.continuePractice',
     acknowledgmentId: 'ack-cpr-compressions-read',
     acknowledgmentLabelKey: 'cpr.ackLabel',
