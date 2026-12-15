@@ -221,7 +221,13 @@ export interface InfoSection {
 
 /** Structured reading material for informational / combined modules */
 export interface InformationalContent {
-  heroAssetId: string
+  /** Raster/SVG hero; omit when using a structured visual */
+  heroAssetId?: string
+  /**
+   * Built-in informational illustration (HTML/CSS/SVG).
+   * Used when a static asset would be an empty frame or unsuitable.
+   */
+  visual?: 'emergency-call'
   sections: InfoSection[]
   /** i18n key for the acknowledge CTA */
   acknowledgeKey?: string

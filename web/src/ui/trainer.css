@@ -715,6 +715,231 @@ body {
   align-items: start;
 }
 
+.info-layout--emergency {
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+/* Module 03 — emergency call illustration */
+.info-emergency {
+  margin: 0;
+}
+
+.info-emergency__stage {
+  display: grid;
+  gap: 16px;
+  padding: 18px;
+  background: #f4f8f8;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.info-emergency__row {
+  display: grid;
+  grid-template-columns: minmax(160px, 220px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.info-emergency__phone {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+}
+
+.info-emergency__bezel {
+  width: 100%;
+  max-width: 210px;
+  padding: 10px 10px 14px;
+  border-radius: 28px;
+  background: linear-gradient(160deg, #2a3a40 0%, #1a262b 100%);
+  box-shadow: 0 12px 28px rgba(23, 48, 57, 0.18);
+}
+
+.info-emergency__notch {
+  width: 38%;
+  height: 6px;
+  margin: 2px auto 10px;
+  border-radius: 999px;
+  background: #0e1619;
+}
+
+.info-emergency__screen {
+  display: grid;
+  gap: 14px;
+  padding: 14px 12px 16px;
+  border-radius: 18px;
+  background: #ffffff;
+  color: var(--ink);
+  min-height: 280px;
+}
+
+.info-emergency__screen-title {
+  margin: 0;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  letter-spacing: 0.02em;
+}
+
+.info-emergency__number-block {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.info-emergency__icon {
+  display: grid;
+  place-items: center;
+  color: var(--teal);
+}
+
+.info-emergency__number {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.info-emergency__digits {
+  font-family: var(--font-display);
+  font-size: 2.35rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--teal);
+  letter-spacing: 0.04em;
+  /* Plain text — never a tel: link */
+  user-select: text;
+  pointer-events: none;
+}
+
+.info-emergency__number-label {
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.info-emergency__divider {
+  height: 1px;
+  background: var(--line);
+  margin: 0 8px;
+}
+
+.info-emergency__sim-note {
+  margin: 0;
+  max-width: 210px;
+  text-align: center;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+
+.info-emergency__memo {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+
+.info-emergency__memo-title {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+}
+
+.info-emergency__memo-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.info-emergency__memo-list li {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 8px;
+  align-items: start;
+  color: var(--ink);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.info-emergency__memo-list svg {
+  margin-top: 2px;
+  color: var(--teal-deep);
+}
+
+.info-emergency__dialog {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+
+.info-emergency__dialog-title {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+}
+
+.info-emergency__dialog-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+
+.info-emergency__dialog-list li {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f3f7f7;
+}
+
+.info-emergency__dialog-list p {
+  margin: 0;
+  color: var(--ink);
+  line-height: 1.45;
+}
+
+.info-emergency__role {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--teal-deep);
+}
+
+.info-emergency__role--caller {
+  color: #2f5f7a;
+}
+
+.info-emergency__stay {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #e7f2ef;
+  border: 1px solid #c5ddd6;
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.info-emergency__stay svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: var(--teal);
+}
+
 .info-hero {
   margin: 0;
   display: flex;
@@ -803,6 +1028,19 @@ body {
 
   .info-hero img {
     max-height: 280px;
+  }
+
+  .info-emergency__row {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .info-emergency__memo {
+    width: 100%;
+  }
+
+  .info-emergency__bezel {
+    max-width: 200px;
   }
 }
 

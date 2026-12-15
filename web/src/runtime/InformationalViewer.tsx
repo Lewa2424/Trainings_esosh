@@ -5,6 +5,7 @@ import { buildAcknowledgmentResult } from '../engine/scoring'
 import type { AttemptResult, Scenario } from '../engine/types'
 import type { ProgressStore } from '../progress/localStore'
 import { createLocalProgressStore } from '../progress/localStore'
+import { EmergencyCallVisual } from '../ui/EmergencyCallVisual'
 import '../ui/trainer.css'
 import { toExternalAttemptPayload } from './exportTypes'
 
@@ -96,14 +97,24 @@ export function InformationalViewer({
       <h1>{t(scenario.titleKey)}</h1>
       <p className="trainer__lead">{t(scenario.subtitleKey)}</p>
 
-      <div className="info-layout">
-        <figure className="info-hero">
-          <img
-            src={resolveAssetSrc(info.heroAssetId)}
-            alt=""
-            draggable={false}
-          />
-        </figure>
+      <div
+        className={
+          info.visual === 'emergency-call'
+            ? 'info-layout info-layout--emergency'
+            : 'info-layout'
+        }
+      >
+        {info.visual === 'emergency-call' ? (
+          <EmergencyCallVisual />
+        ) : info.heroAssetId ? (
+          <figure className="info-hero">
+            <img
+              src={resolveAssetSrc(info.heroAssetId)}
+              alt=""
+              draggable={false}
+            />
+          </figure>
+        ) : null}
 
         <div className="info-body">
           {info.sections.map((section) => (
