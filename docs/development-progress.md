@@ -17,7 +17,7 @@
 | **01** | informational | **ready** | Прийнято |
 | **02** | combined | **ready** | Прийнято |
 | **03** | informational | **ready** | Прийнято |
-| **04** | combined | **готовий до приймання** | v0.3: intro + hotspot/hold/drag/assess A+B; QA `module-04-v03`; мед. draft |
+| **04** | combined | **готовий до приймання** | v0.3.1: kit UI, wound size, drag UX; QA `module-04-v03-fix`; мед. draft |
 | **05** | interactive | **ready** | Турнікет |
 | **06** | interactive | **ready** | Тампонування |
 | 07, 09–16 | за класифікацією | planned | — |

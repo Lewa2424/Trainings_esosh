@@ -95,6 +95,8 @@ export interface ChoiceSelectStep extends StepBase {
   contextMessageKey?: string
   /** Compact equipment tray (display only — not multi-select) */
   equipmentAssetIds?: string[]
+  /** Preferred: labeled kit items (same size cards, UA captions) */
+  equipmentItems?: { assetId: string; labelKey: string }[]
   equipmentLabelKey?: string
   /**
    * After a correct pick, briefly show this asset (e.g. airway head-tilt result)
@@ -167,6 +169,10 @@ export interface DragPlaceStep extends StepBase {
   target: SceneHotspot
   allowRetryInTrain?: boolean
   wrongPlaceKey?: string
+  /** How to interact (shown in exam without revealing the target) */
+  controlHintKey?: string
+  /** Short train cue under the item (drag / tap) */
+  trainCueKey?: string
 }
 
 /**

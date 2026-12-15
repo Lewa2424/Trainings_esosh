@@ -11,64 +11,130 @@ interface Props {
   onComplete: (ok: boolean) => void
 }
 
+const TAP_SLOP_PX = 24
+
+/**
+ * Place an item on a scene target by drag-and-drop or tap-select + tap-target.
+ */
 export function DragPlace({ step, trainMode, disabled, onComplete }: Props) {
   const frameRef = useRef<HTMLDivElement>(null)
   const [dragging, setDragging] = useState(false)
+  const [armed, setArmed] = useState(false)
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null)
   const [placed, setPlaced] = useState(false)
   const [wrong, setWrong] = useState(false)
+  const [hasMoved, setHasMoved] = useState(false)
   const dragOrigin = useRef<{ x: number; y: number } | null>(null)
+  const hasMovedRef = useRef(false)
 
-  function onItemPointerDown(e: ReactPointerEvent<HTMLButtonElement>) {
-    if (disabled || placed) return
-    e.preventDefault()
-    e.currentTarget.setPointerCapture(e.pointerId)
-    dragOrigin.current = { x: e.clientX, y: e.clientY }
-    setDragging(true)
-    setWrong(false)
+  function tryPlace(clientX: number, clientY: number) {
     const frame = frameRef.current
-    if (frame) {
-      const p = clientPointToNormalized(e.clientX, e.clientY, frame)
-      setPos(p)
-    }
-  }
-
-  function onItemPointerMove(e: ReactPointerEvent<HTMLButtonElement>) {
-    if (!dragging || !frameRef.current) return
-    const p = clientPointToNormalized(e.clientX, e.clientY, frameRef.current)
-    setPos(p)
-  }
-
-  function onItemPointerUp(e: ReactPointerEvent<HTMLButtonElement>) {
-    if (!dragging || !frameRef.current) return
-    setDragging(false)
-    const p = clientPointToNormalized(e.clientX, e.clientY, frameRef.current)
+    if (!frame) return
+    const p = clientPointToNormalized(clientX, clientY, frame)
     const ok = pointInHotspot(p.x, p.y, step.target)
     if (ok) {
       setPlaced(true)
+      setArmed(false)
       setPos(null)
+      setWrong(false)
       window.setTimeout(() => onComplete(true), 700)
       return
     }
     setWrong(true)
+    setArmed(false)
     setPos(null)
     if (!trainMode || !step.allowRetryInTrain) {
       onComplete(false)
     }
   }
 
+  function onItemPointerDown(e: ReactPointerEvent<HTMLButtonElement>) {
+    if (disabled || placed) return
+    e.preventDefault()
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId)
+    } catch {
+      /* synthetic / unsupported capture — drag still works via move/up */
+    }
+    dragOrigin.current = { x: e.clientX, y: e.clientY }
+    hasMovedRef.current = false
+    setHasMoved(false)
+    setDragging(true)
+    setWrong(false)
+    const frame = frameRef.current
+    if (frame) {
+      setPos(clientPointToNormalized(e.clientX, e.clientY, frame))
+    }
+  }
+
+  function onItemPointerMove(e: ReactPointerEvent<HTMLButtonElement>) {
+    if (!dragging || !frameRef.current || !dragOrigin.current) return
+    const dx = e.clientX - dragOrigin.current.x
+    const dy = e.clientY - dragOrigin.current.y
+    if (dx * dx + dy * dy > TAP_SLOP_PX * TAP_SLOP_PX) {
+      hasMovedRef.current = true
+      setHasMoved(true)
+      setArmed(false)
+    }
+    setPos(clientPointToNormalized(e.clientX, e.clientY, frameRef.current))
+  }
+
+  function onItemPointerUp(e: ReactPointerEvent<HTMLButtonElement>) {
+    if (!dragging) return
+    setDragging(false)
+    const frame = frameRef.current
+    const overFrame = Boolean(
+      frame &&
+        (() => {
+          const r = frame.getBoundingClientRect()
+          return (
+            e.clientX >= r.left &&
+            e.clientX <= r.right &&
+            e.clientY >= r.top &&
+            e.clientY <= r.bottom
+          )
+        })(),
+    )
+    // Tap or short gesture that never reached the scene → arm for tap-to-place
+    if (!hasMovedRef.current || !overFrame) {
+      setArmed(true)
+      setPos(null)
+      return
+    }
+    tryPlace(e.clientX, e.clientY)
+  }
+
+  function onFramePointerDown(e: ReactPointerEvent<HTMLDivElement>) {
+    if (disabled || placed || !armed) return
+    if (!e.isPrimary) return
+    e.preventDefault()
+    tryPlace(e.clientX, e.clientY)
+  }
+
   const sceneId = placed ? step.successSceneAssetId : step.sceneAssetId
+  const showTarget = trainMode && !placed
+  const showGhost = dragging && hasMoved && pos
 
   return (
     <div className="drag-place">
-      <div className="drag-place__frame" ref={frameRef}>
+      <div
+        className={[
+          'drag-place__frame',
+          armed ? 'is-armed' : '',
+          showTarget ? 'has-target-hint' : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+        ref={frameRef}
+        onPointerDown={onFramePointerDown}
+      >
         <img
           className="drag-place__img"
           src={resolveAssetSrc(sceneId)}
           alt=""
           draggable={false}
         />
-        {trainMode && !placed ? (
+        {showTarget ? (
           <span
             className="drag-place__target"
             style={
@@ -89,7 +155,7 @@ export function DragPlace({ step, trainMode, disabled, onComplete }: Props) {
             aria-hidden
           />
         ) : null}
-        {dragging && pos ? (
+        {showGhost && pos ? (
           <img
             className="drag-place__ghost"
             src={resolveAssetSrc(step.itemAssetId)}
@@ -103,22 +169,58 @@ export function DragPlace({ step, trainMode, disabled, onComplete }: Props) {
       {!placed ? (
         <div className="drag-place__tray">
           <p className="drag-place__tray-label">{t(step.itemLabelKey)}</p>
-          <button
-            type="button"
-            className={['drag-place__item', wrong ? 'is-wrong' : '']
-              .filter(Boolean)
-              .join(' ')}
-            disabled={disabled}
-            onPointerDown={onItemPointerDown}
-            onPointerMove={onItemPointerMove}
-            onPointerUp={onItemPointerUp}
-            onPointerCancel={() => {
-              setDragging(false)
-              setPos(null)
-            }}
-          >
-            <img src={resolveAssetSrc(step.itemAssetId)} alt="" draggable={false} />
-          </button>
+          <div className="drag-place__item-wrap">
+            {trainMode ? (
+              <span className="drag-place__drag-cue" aria-hidden>
+                <span className="drag-place__drag-arrow" />
+              </span>
+            ) : null}
+            <button
+              type="button"
+              className={[
+                'drag-place__item',
+                'equip-kit__thumb',
+                wrong ? 'is-wrong' : '',
+                armed ? 'is-armed' : '',
+                dragging ? 'is-dragging' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              disabled={disabled}
+              aria-pressed={armed}
+              aria-label={t(step.itemLabelKey)}
+              onPointerDown={onItemPointerDown}
+              onPointerMove={onItemPointerMove}
+              onPointerUp={onItemPointerUp}
+              onPointerCancel={() => {
+                setDragging(false)
+                setPos(null)
+              }}
+              onClick={() => {
+                if (disabled || placed) return
+                // Fallback for tap/click when capture or pointer sequence is incomplete
+                if (!hasMovedRef.current) {
+                  setArmed(true)
+                  setWrong(false)
+                }
+              }}
+            >
+              <img
+                src={resolveAssetSrc(step.itemAssetId)}
+                alt=""
+                draggable={false}
+              />
+            </button>
+          </div>
+          <p className="drag-place__cue" role="status">
+            {armed
+              ? t('m04.dressing.armed')
+              : t(
+                  trainMode
+                    ? (step.trainCueKey ?? 'm04.dressing.trainCue')
+                    : (step.controlHintKey ?? 'm04.dressing.control'),
+                )}
+          </p>
           {wrong && trainMode ? (
             <p className="drag-place__wrong" role="status">
               {t(step.wrongPlaceKey ?? 'm04.dressing.wrong')}

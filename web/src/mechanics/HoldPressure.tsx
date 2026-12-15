@@ -183,7 +183,7 @@ export function HoldPressure({ step, trainMode, disabled, onComplete }: Props) {
             ? t(step.holdHintKey ?? 'm04.pressure.holding')
             : releasedEarly
               ? t(step.releaseWarnKey ?? 'm04.pressure.released')
-              : t(step.instructionKey)}
+              : t('m04.pressure.statusIdle')}
         </span>
       </div>
     </div>

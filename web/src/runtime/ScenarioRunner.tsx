@@ -823,7 +823,12 @@ export function ScenarioRunner({
             />
           )}
 
-          {!completed ? (
+          {!completed &&
+          !(
+            running &&
+            step &&
+            (step.mechanic === 'hold-pressure' || step.mechanic === 'drag-place')
+          ) ? (
             <div className="scene-panel__foot">
               {running && step ? t(step.instructionKey) : t('status.ready')}
             </div>
@@ -922,6 +927,13 @@ export function ScenarioRunner({
             !choiceReveal &&
             statusTone !== 'bad' ? (
               <div className="status__hint">{t(step.hintKey)}</div>
+            ) : null}
+            {!trainMode &&
+            running &&
+            step?.mechanic === 'drag-place' &&
+            step.controlHintKey &&
+            statusTone !== 'bad' ? (
+              <div className="status__hint">{t(step.controlHintKey)}</div>
             ) : null}
             {trainMode &&
             running &&

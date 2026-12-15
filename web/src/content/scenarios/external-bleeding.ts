@@ -8,9 +8,9 @@ import type { Scenario } from '../../engine/types'
  */
 export const externalBleedingScenario: Scenario = {
   id: 'external-bleeding',
-  version: '0.3.0-draft',
-  contentVersion: '0.3.0-draft',
-  scoringVersion: '0.3.0-draft',
+  version: '0.3.1-draft',
+  contentVersion: '0.3.1-draft',
+  scoringVersion: '0.3.1-draft',
   assetKitVersion: 'library@0.2.0',
   localeDefault: 'uk',
   kind: 'combined',
@@ -72,13 +72,13 @@ export const externalBleedingScenario: Scenario = {
       contextMessageKey: 'm04.prep.context',
       contextSceneAssetId: 'wound-linear',
       equipmentLabelKey: 'm04.prep.kit',
-      equipmentAssetIds: [
-        'gloves-pair',
-        'gauze-pads',
-        'gauze-roll',
-        'sealed-dressing',
-        'tourniquet',
-        'trauma-shears',
+      equipmentItems: [
+        { assetId: 'gloves-pair', labelKey: 'm04.equip.gloves' },
+        { assetId: 'gauze-pads', labelKey: 'm04.equip.pads' },
+        { assetId: 'gauze-roll', labelKey: 'm04.equip.roll' },
+        { assetId: 'sealed-dressing', labelKey: 'm04.equip.dressing' },
+        { assetId: 'tourniquet', labelKey: 'm04.equip.tourniquet' },
+        { assetId: 'trauma-shears', labelKey: 'm04.equip.shears' },
       ],
       criticalOnFail: true,
       options: [
@@ -139,6 +139,8 @@ export const externalBleedingScenario: Scenario = {
       itemLabelKey: 'm04.dressing.item',
       allowRetryInTrain: true,
       wrongPlaceKey: 'm04.dressing.wrong',
+      controlHintKey: 'm04.dressing.control',
+      trainCueKey: 'm04.dressing.trainCue',
       target: {
         id: 'dressing-zone',
         shape: 'ellipse',
@@ -199,7 +201,7 @@ export const externalBleedingScenario: Scenario = {
     },
   ],
   scoring: {
-    version: '0.3.0-draft',
+    version: '0.3.1-draft',
     awardId: 'badge-external-bleeding',
     awardLabelKey: 'm04.award',
     passRequiresNoCritical: true,

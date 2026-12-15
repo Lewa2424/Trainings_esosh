@@ -17,6 +17,11 @@ export function ChoiceSelect({
   onSelect,
   selectedId,
 }: Props) {
+  const kitItems =
+    step.equipmentItems ??
+    step.equipmentAssetIds?.map((assetId) => ({ assetId, labelKey: '' })) ??
+    []
+
   return (
     <div className="choice-select">
       {step.contextSceneAssetId ? (
@@ -42,17 +47,32 @@ export function ChoiceSelect({
           {t(step.contextMessageKey)}
         </p>
       ) : null}
-      {step.equipmentAssetIds?.length ? (
-        <div className="choice-select__kit" aria-label={t(step.equipmentLabelKey ?? 'm04.prep.kit')}>
+      {kitItems.length ? (
+        <div
+          className="equip-kit"
+          aria-label={t(step.equipmentLabelKey ?? 'm04.prep.kit')}
+        >
           {step.equipmentLabelKey ? (
-            <p className="choice-select__kit-label">{t(step.equipmentLabelKey)}</p>
+            <p className="equip-kit__title">{t(step.equipmentLabelKey)}</p>
           ) : null}
-          <ul className="choice-select__kit-list">
-            {step.equipmentAssetIds.map((id) => (
-              <li key={id} className="choice-select__kit-item">
-                <img src={resolveAssetSrc(id)} alt="" draggable={false} />
-              </li>
-            ))}
+          <ul className="equip-kit__list">
+            {kitItems.map((item) => {
+              const label = item.labelKey ? t(item.labelKey) : ''
+              return (
+                <li key={item.assetId} className="equip-kit__card">
+                  <span className="equip-kit__thumb">
+                    <img
+                      src={resolveAssetSrc(item.assetId)}
+                      alt=""
+                      draggable={false}
+                    />
+                  </span>
+                  {label ? (
+                    <span className="equip-kit__name">{label}</span>
+                  ) : null}
+                </li>
+              )
+            })}
           </ul>
         </div>
       ) : null}
