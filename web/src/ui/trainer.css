@@ -1577,49 +1577,38 @@ body {
   display: grid;
   gap: 6px;
   justify-items: center;
+  width: 100%;
 }
 
-.choking-figure__svg {
-  width: min(160px, 42vw);
-  height: auto;
-  max-height: min(28vh, 200px);
-  background: #eef2f5;
+.choking-figure__frame {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: min(100%, 280px);
+  min-height: 180px;
+  padding: 10px 12px;
+  background: #f4f7f9;
+  border: 1px solid #d5dde5;
   border-radius: 14px;
+  overflow: hidden;
 }
 
-.choking-figure__body {
-  fill: #5b7c8a;
+.choking-figure--wide .choking-figure__frame {
+  max-width: min(100%, 440px);
 }
 
-.choking-figure__head {
-  fill: #d4b39a;
+.choking-figure__img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: min(36vh, 300px);
+  object-fit: contain;
+  object-position: center center;
 }
 
-.choking-figure__arm,
-.choking-figure__support {
-  stroke: #5b7c8a;
-}
-
-.choking-figure__hand {
-  fill: #d4b39a;
-}
-
-.choking-figure__cough {
-  stroke: #1976d2;
-}
-
-.choking-figure__x {
-  fill: #c62828;
-  font-size: 18px;
-  font-weight: 700;
-}
-
-.choking-figure__ok {
-  stroke: #2e7d32;
-}
-
-.choking-figure__floor {
-  fill: #cfd6de;
+.choking-figure--wide .choking-figure__img {
+  max-height: min(28vh, 168px);
 }
 
 .choking-figure__caption {
@@ -1652,22 +1641,53 @@ body {
 
 .info-airway__card {
   display: grid;
-  gap: 6px;
+  grid-template-rows: auto auto auto;
+  gap: 8px;
   justify-items: center;
-  background: #f4f7f9;
+  align-content: start;
+  background: #fff;
   border: 1px solid #d5dde5;
   border-radius: 12px;
-  padding: 12px 10px;
+  padding: 10px 10px 12px;
   text-align: center;
+  box-shadow: 0 1px 2px rgba(23, 48, 57, 0.04);
+  overflow: hidden;
 }
 
-.info-airway__card .choking-figure__svg {
-  width: 120px;
-  max-height: 150px;
+.info-airway__thumb {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  max-height: min(300px, 34vh);
+  padding: 10px 8px;
+  background: #f4f7f9;
+  border-radius: 10px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.info-airway__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+}
+
+/* Partial (bent) — keep torso/head in frame; full — emphasize upper body / hands at throat */
+.info-airway__card:nth-child(1) .info-airway__thumb img {
+  object-position: center 28%;
+}
+
+.info-airway__card:nth-child(2) .info-airway__thumb img {
+  object-position: center 12%;
 }
 
 .info-airway__name {
+  margin: 0;
   font-size: 0.95rem;
+  line-height: 1.25;
   color: #173039;
 }
 
@@ -1688,14 +1708,112 @@ body {
 .series-tap__frame,
 .thrust-gesture__frame {
   position: relative;
-  width: min(100%, 260px);
+  width: min(100%, 280px);
   aspect-ratio: 5 / 6;
   border-radius: 14px;
   overflow: hidden;
-  background: #e8ebf0;
+  background: #f4f7f9;
+  border: 1px solid #d5dde5;
   touch-action: none;
   user-select: none;
   cursor: pointer;
+}
+
+.series-tap__frame--photo {
+  aspect-ratio: auto;
+  width: min(100%, 220px);
+  display: grid;
+}
+
+.series-tap__photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(52vh, 420px);
+  object-fit: contain;
+  object-position: center top;
+  pointer-events: none;
+  user-select: none;
+}
+
+.series-tap__hand {
+  position: absolute;
+  width: 42%;
+  max-width: 110px;
+  height: auto;
+  transform: translate(-35%, -55%) rotate(-28deg);
+  pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25));
+  opacity: 0.95;
+}
+
+.series-tap__hand.is-impact {
+  animation: series-hand-hit 0.28s ease-out;
+}
+
+@keyframes series-hand-hit {
+  0% {
+    transform: translate(-20%, -70%) rotate(-28deg) scale(0.92);
+    opacity: 0.4;
+  }
+  55% {
+    transform: translate(-35%, -55%) rotate(-28deg) scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-35%, -55%) rotate(-28deg) scale(1);
+    opacity: 0.95;
+  }
+}
+
+.series-tap__cleared-badge,
+.thrust-gesture__cleared-badge {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #2e7d32;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 1.1rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.thrust-gesture__frame--photo {
+  aspect-ratio: 4 / 5;
+  width: min(100%, 320px);
+}
+
+.thrust-gesture__photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center center;
+  pointer-events: none;
+  user-select: none;
+  background: #f4f7f9;
+}
+
+.thrust-gesture__photo--cleared {
+  object-fit: contain;
+  max-height: min(48vh, 380px);
+}
+
+.thrust-gesture__overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.thrust-gesture__fist-group.is-pulse .thrust-gesture__fist {
+  filter: drop-shadow(0 0 6px rgba(25, 118, 210, 0.55));
 }
 
 .series-tap__frame.is-miss,

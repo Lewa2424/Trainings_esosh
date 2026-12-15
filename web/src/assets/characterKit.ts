@@ -56,6 +56,8 @@ export const assetSrc: Record<string, string> = {
   'time-label': '/assets/ui/time-label.svg',
   // Pack m07 / 09–11 — sprites
   'm07-choking-standing': '/assets/sprites/m07-choking-standing.png',
+  'm07-standing-back': '/assets/sprites/m07-standing-back.png',
+  'm07-standing-recovered': '/assets/sprites/m07-standing-recovered.png',
   'neutral-standing-alt': '/assets/sprites/neutral-standing-alt.png',
   'supine-top-candidate': '/assets/sprites/supine-top-candidate.png',
   'aed-bare-chest-top': '/assets/sprites/aed-bare-chest-top.png',

@@ -1,4 +1,5 @@
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { resolveAssetSrc } from '../assets/characterKit'
 import { clientPointToNormalized, pointInHotspot } from '../engine/geometry'
 import type { SeriesTapStep } from '../engine/types'
 import { t } from '../content/i18n'
@@ -9,7 +10,7 @@ interface Props {
   onComplete: (ok: boolean, metrics: { count: number; cleared: boolean }) => void
 }
 
-/** Back-blow series on an educational scapular schematic. */
+/** Back-blow series on character photo + overlay hand / train target. */
 export function SeriesTap({ step, trainMode, onComplete }: Props) {
   const frameRef = useRef<HTMLDivElement>(null)
   const [count, setCount] = useState(0)
@@ -19,6 +20,12 @@ export function SeriesTap({ step, trainMode, onComplete }: Props) {
   const [cleared, setCleared] = useState(false)
 
   const showTarget = trainMode && !done
+  const sceneSrc = step.sceneAssetId
+    ? resolveAssetSrc(step.sceneAssetId)
+    : null
+  const handSrc = step.handAssetId
+    ? resolveAssetSrc(step.handAssetId)
+    : null
 
   function onPointerDown(e: ReactPointerEvent<HTMLDivElement>) {
     if (!e.isPrimary || done) return
@@ -45,7 +52,7 @@ export function SeriesTap({ step, trainMode, onComplete }: Props) {
     const next = count + 1
     setCount(next)
     setPulse(true)
-    window.setTimeout(() => setPulse(false), 220)
+    window.setTimeout(() => setPulse(false), 280)
 
     const early =
       typeof step.clearAfterCount === 'number' && next >= step.clearAfterCount
@@ -83,15 +90,24 @@ export function SeriesTap({ step, trainMode, onComplete }: Props) {
           height: `${target.ry * 200}%`,
         }
       : undefined
+  const handStyle =
+    target && target.shape === 'ellipse'
+      ? {
+          left: `${target.cx * 100}%`,
+          top: `${target.cy * 100}%`,
+        }
+      : { left: '50%', top: '28%' }
 
   return (
     <div className="series-tap">
       <div
         className={[
           'series-tap__frame',
+          sceneSrc ? 'series-tap__frame--photo' : '',
           miss ? 'is-miss' : '',
           pulse ? 'is-pulse' : '',
           done ? 'is-done' : '',
+          cleared ? 'is-cleared' : '',
         ]
           .filter(Boolean)
           .join(' ')}
@@ -100,37 +116,40 @@ export function SeriesTap({ step, trainMode, onComplete }: Props) {
         role="application"
         aria-label={t(step.instructionKey)}
       >
-        <svg
-          className="series-tap__svg"
-          viewBox="0 0 100 120"
-          preserveAspectRatio="xMidYMid meet"
-          aria-hidden
-        >
-          {/* Back torso */}
-          <ellipse className="series-tap__torso" cx="50" cy="62" rx="28" ry="40" />
-          <circle className="series-tap__head" cx="50" cy="18" r="12" />
-          <ellipse className="series-tap__scapula" cx="38" cy="48" rx="9" ry="12" />
-          <ellipse className="series-tap__scapula" cx="62" cy="48" rx="9" ry="12" />
-          <path
-            className="series-tap__spine"
-            d="M50 30 V88"
-            fill="none"
-            strokeWidth="1.5"
+        {sceneSrc ? (
+          <img
+            className="series-tap__photo"
+            src={sceneSrc}
+            alt=""
+            draggable={false}
           />
-          {pulse ? (
-            <circle className="series-tap__impact" cx="50" cy="52" r="10" />
-          ) : null}
-          {done && cleared ? (
-            <path
-              className="series-tap__cleared"
-              d="M72 28 L78 34 L90 18"
-              fill="none"
-              strokeWidth="3"
-            />
-          ) : null}
-        </svg>
+        ) : (
+          <svg
+            className="series-tap__svg"
+            viewBox="0 0 100 120"
+            preserveAspectRatio="xMidYMid meet"
+            aria-hidden
+          >
+            <ellipse className="series-tap__torso" cx="50" cy="62" rx="28" ry="40" />
+            <circle className="series-tap__head" cx="50" cy="18" r="12" />
+          </svg>
+        )}
         {showTarget && targetStyle ? (
           <span className="series-tap__target" style={targetStyle} aria-hidden />
+        ) : null}
+        {handSrc && pulse ? (
+          <img
+            className="series-tap__hand is-impact"
+            src={handSrc}
+            alt=""
+            draggable={false}
+            style={handStyle}
+          />
+        ) : null}
+        {done && cleared ? (
+          <span className="series-tap__cleared-badge" aria-hidden>
+            ✓
+          </span>
         ) : null}
       </div>
 

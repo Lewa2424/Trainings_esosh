@@ -32,7 +32,13 @@ export function ChoiceSelect({
           <TourniquetLimbStage phase={step.contextLimbPhase} />
         </div>
       ) : step.contextChokingState ? (
-        <div className="choice-select__scene choice-select__scene--choking">
+        <div
+          className={
+            step.contextChokingState === 'unconscious'
+              ? 'choice-select__scene choice-select__scene--choking choice-select__scene--wide'
+              : 'choice-select__scene choice-select__scene--choking'
+          }
+        >
           <ChokingFigure state={step.contextChokingState} />
         </div>
       ) : typeof step.contextPackFill === 'number' ? (

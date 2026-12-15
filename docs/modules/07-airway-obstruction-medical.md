@@ -35,4 +35,4 @@ https://doi.org/10.1016/j.resuscitation.2025.110752
 
 ## Версія змісту
 
-`contentVersion` / `scoringVersion`: `0.3.0-draft`. Медичний статус лишається **draft**.
+`contentVersion` / `scoringVersion`: `0.3.1-draft`. Медичний статус лишається **draft**.

@@ -1,4 +1,5 @@
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { resolveAssetSrc } from '../assets/characterKit'
 import type { ThrustGestureStep } from '../engine/types'
 import { t } from '../content/i18n'
 
@@ -9,8 +10,8 @@ interface Props {
 }
 
 /**
- * Schematic abdominal thrusts: drag fist inward and upward.
- * Does not measure real force — only direction/completion of the gesture.
+ * Abdominal thrusts on character photo: drag clasped hands inward and upward.
+ * Direction overlays are programmatic layers — not baked into the photo.
  */
 export function ThrustGesture({ step, trainMode, onComplete }: Props) {
   const frameRef = useRef<HTMLDivElement>(null)
@@ -23,7 +24,14 @@ export function ThrustGesture({ step, trainMode, onComplete }: Props) {
   const [wrong, setWrong] = useState(false)
   const startRef = useRef<{ x: number; y: number } | null>(null)
 
-  const rest = { x: 0.5, y: 0.58 }
+  const rest = { x: 0.48, y: 0.62 }
+  const sceneSrc = step.sceneAssetId
+    ? resolveAssetSrc(step.sceneAssetId)
+    : null
+  const clearedSrc = step.clearedSceneAssetId
+    ? resolveAssetSrc(step.clearedSceneAssetId)
+    : null
+  const showClearedVisual = done && cleared && clearedSrc
 
   function toNorm(clientX: number, clientY: number) {
     const el = frameRef.current
@@ -57,9 +65,8 @@ export function ThrustGesture({ step, trainMode, onComplete }: Props) {
       /* ignore */
     }
     const p = toNorm(e.clientX, e.clientY)
-    // Must start near the clasped hands (abdomen center)
     const near =
-      Math.abs(p.x - rest.x) < 0.22 && Math.abs(p.y - rest.y) < 0.2
+      Math.abs(p.x - rest.x) < 0.24 && Math.abs(p.y - rest.y) < 0.22
     if (!near) {
       setWrong(true)
       window.setTimeout(() => setWrong(false), 400)
@@ -81,11 +88,10 @@ export function ThrustGesture({ step, trainMode, onComplete }: Props) {
     if (!dragging || !startRef.current) return
     const end = toNorm(e.clientX, e.clientY)
     const dx = end.x - startRef.current.x
-    const dy = startRef.current.y - end.y // up is positive
+    const dy = startRef.current.y - end.y
     setDragging(false)
     setHand(null)
     startRef.current = null
-    // Inward (toward midline roughly stable x) and upward: dy dominant, slight inward OK
     const ok = dy > 0.08 && dy > Math.abs(dx) * 0.6 && dy < 0.45
     if (!ok) {
       setWrong(true)
@@ -108,15 +114,20 @@ export function ThrustGesture({ step, trainMode, onComplete }: Props) {
     }
   }
 
+  const hx = (hand?.x ?? rest.x) * 100
+  const hy = (hand?.y ?? rest.y) * 100
+
   return (
     <div className="thrust-gesture">
       <div
         className={[
           'thrust-gesture__frame',
+          sceneSrc ? 'thrust-gesture__frame--photo' : '',
           wrong ? 'is-miss' : '',
           pulse ? 'is-pulse' : '',
           dragging ? 'is-dragging' : '',
           done ? 'is-done' : '',
+          showClearedVisual ? 'is-cleared' : '',
         ]
           .filter(Boolean)
           .join(' ')}
@@ -132,65 +143,67 @@ export function ThrustGesture({ step, trainMode, onComplete }: Props) {
         role="application"
         aria-label={t(step.instructionKey)}
       >
-        <svg
-          className="thrust-gesture__svg"
-          viewBox="0 0 100 120"
-          preserveAspectRatio="xMidYMid meet"
-          aria-hidden
-        >
-          <ellipse className="thrust-gesture__torso" cx="50" cy="58" rx="24" ry="38" />
-          <circle className="thrust-gesture__head" cx="50" cy="18" r="12" />
-          {/* Ribs cue */}
-          <path
-            className="thrust-gesture__ribs"
-            d="M32 42 Q50 36 68 42"
-            fill="none"
-            strokeWidth="1.2"
+        {showClearedVisual ? (
+          <img
+            className="thrust-gesture__photo thrust-gesture__photo--cleared"
+            src={clearedSrc}
+            alt=""
+            draggable={false}
           />
-          <text className="thrust-gesture__navel" x="50" y="78" textAnchor="middle">
-            ·
-          </text>
-          {/* Correct zone marker (train) */}
-          {trainMode && !done ? (
-            <ellipse
-              className="thrust-gesture__zone"
-              cx="50"
-              cy="62"
-              rx="12"
-              ry="9"
-            />
-          ) : null}
-          {/* Rescuer arms schematic */}
-          <path
-            className="thrust-gesture__arm"
-            d="M18 70 Q35 62 44 64"
-            fill="none"
-            strokeWidth="5"
-            strokeLinecap="round"
+        ) : sceneSrc ? (
+          <img
+            className="thrust-gesture__photo"
+            src={sceneSrc}
+            alt=""
+            draggable={false}
           />
-          <path
-            className="thrust-gesture__arm"
-            d="M82 70 Q65 62 56 64"
-            fill="none"
-            strokeWidth="5"
-            strokeLinecap="round"
-          />
-          <circle
-            className="thrust-gesture__fist"
-            cx={(hand?.x ?? rest.x) * 100}
-            cy={(hand?.y ?? rest.y) * 100}
-            r="7"
-          />
-          {trainMode && !done ? (
-            <path
-              className="thrust-gesture__arrow"
-              d="M50 68 L50 48 M44 54 L50 46 L56 54"
-              fill="none"
-              strokeWidth="2"
-              strokeLinecap="round"
-            />
-          ) : null}
-        </svg>
+        ) : null}
+
+        {!showClearedVisual ? (
+          <svg
+            className="thrust-gesture__overlay"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            aria-hidden
+          >
+            {trainMode && !done ? (
+              <ellipse
+                className="thrust-gesture__zone"
+                cx={rest.x * 100}
+                cy={rest.y * 100}
+                rx="11"
+                ry="8"
+              />
+            ) : null}
+            <g className={pulse ? 'thrust-gesture__fist-group is-pulse' : 'thrust-gesture__fist-group'}>
+              <circle
+                className="thrust-gesture__fist"
+                cx={hx}
+                cy={hy}
+                r="5.5"
+              />
+              <circle
+                className="thrust-gesture__fist thrust-gesture__fist--outer"
+                cx={hx + 3.5}
+                cy={hy}
+                r="5.5"
+              />
+            </g>
+            {trainMode && !done && !dragging ? (
+              <path
+                className="thrust-gesture__arrow"
+                d={`M${rest.x * 100} ${rest.y * 100 + 8} L${rest.x * 100} ${rest.y * 100 - 14} M${rest.x * 100 - 5} ${rest.y * 100 - 8} L${rest.x * 100} ${rest.y * 100 - 16} L${rest.x * 100 + 5} ${rest.y * 100 - 8}`}
+                fill="none"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+            ) : null}
+          </svg>
+        ) : (
+          <span className="thrust-gesture__cleared-badge" aria-hidden>
+            ✓
+          </span>
+        )}
       </div>
 
       {!done ? (

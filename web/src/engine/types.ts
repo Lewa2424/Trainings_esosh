@@ -420,6 +420,10 @@ export interface SeriesTapStep extends StepBase {
   mechanic: 'series-tap'
   /** Built-in educational schematic */
   schematic: 'back-blows'
+  /** Character / anatomical photo under the interactive layer */
+  sceneAssetId?: string
+  /** Optional rescuer-hand overlay shown on each successful tap */
+  handAssetId?: string
   regions: SceneHotspot[]
   correctRegionIds: string[]
   maxCount: number
@@ -437,11 +441,15 @@ export interface SeriesTapStep extends StepBase {
 }
 
 /**
- * Inward-and-upward gesture series for abdominal thrusts (schematic).
+ * Inward-and-upward gesture series for abdominal thrusts.
  */
 export interface ThrustGestureStep extends StepBase {
   mechanic: 'thrust-gesture'
   schematic: 'abdominal'
+  /** Working pose photo (rescuer + casualty) */
+  sceneAssetId?: string
+  /** Shown when airway clears — visual state change, not text alone */
+  clearedSceneAssetId?: string
   maxCount: number
   clearAfterCount?: number
   endState: 'cleared' | 'obstructed'
