@@ -23,8 +23,6 @@ interface Props {
   /** 0..1 windlass rotation progress / pull progress */
   progress?: number
   windlassAngleDeg?: number
-  showBleed?: boolean
-  bleedOpacity?: number
   trainMode?: boolean
   showScale?: boolean
   showTarget?: boolean
@@ -40,15 +38,13 @@ interface Props {
 }
 
 /**
- * Wound base + programmatic TQ layers proximal to the wound.
+ * Wound base + schematic CAT-like TQ proximal to the wound.
  * Never uses frames that place the device on the wound.
  */
 export function TourniquetLimbStage({
   phase,
   progress = 0,
   windlassAngleDeg = 0,
-  showBleed,
-  bleedOpacity,
   trainMode,
   showScale,
   showTarget,
@@ -63,29 +59,36 @@ export function TourniquetLimbStage({
   ariaLabel,
 }: Props) {
   const showDevice = phase !== 'bare'
-  const bleedOn =
-    showBleed ??
-    (phase === 'bleeding' ||
-      phase === 'bare' ||
-      phase === 'placed' ||
-      phase === 'tight' ||
-      phase === 'turning')
-  const bleed =
-    bleedOpacity ??
-    (phase === 'secured'
-      ? 0.06
-      : phase === 'bleeding'
-        ? 0.9
-        : phase === 'turning'
-          ? Math.max(0.12, 0.95 - progress * 0.9)
-          : phase === 'tight'
-            ? 0.7
-            : phase === 'placed'
-              ? 0.85
-              : 0.95)
+  const secured = phase === 'secured' || phase === 'bleeding'
+  const strapPull =
+    phase === 'placed'
+      ? 0
+      : phase === 'tight' ||
+          phase === 'turning' ||
+          phase === 'secured' ||
+          phase === 'bleeding'
+        ? 1
+        : progress
 
-  const strapPull = phase === 'placed' ? 0 : phase === 'tight' || phase === 'turning' || phase === 'secured' || phase === 'bleeding' ? 1 : progress
-  const freeLen = 0.22 - strapPull * 0.14
+  const bandY = (TQ_BAND.cy - TQ_BAND.h / 2) * 100
+  const bandH = TQ_BAND.h * 100
+  const bandX = TQ_BAND.x0 * 100
+  const bandW = (TQ_BAND.x1 - TQ_BAND.x0) * 100
+  const cy = TQ_BAND.cy * 100
+  const wlX = TQ_BAND.wlCx * 100
+
+  /** Free end stays on-limb (band starts at x0≈0.10). */
+  const freeLen = (0.08 - strapPull * 0.05) * 100
+  const freeX = Math.max(1.5, bandX - freeLen)
+
+  /** Full-length windlass always; secured lies in the clip, not truncated. */
+  const rodAngle =
+    phase === 'placed' || phase === 'tight'
+      ? -12
+      : secured
+        ? 72 /* lie into clip, stay fully inside the frame */
+        : windlassAngleDeg
+  const rodHalf = secured ? 10 : 13
 
   return (
     <div className={['tq-limb', className].filter(Boolean).join(' ')}>
@@ -107,14 +110,6 @@ export function TourniquetLimbStage({
           draggable={false}
         />
 
-        {bleedOn ? (
-          <div
-            className="tq-limb__bleed"
-            style={{ opacity: bleed }}
-            aria-hidden
-          />
-        ) : null}
-
         {showDevice ? (
           <svg
             className="tq-limb__device"
@@ -122,67 +117,111 @@ export function TourniquetLimbStage({
             preserveAspectRatio="none"
             aria-hidden
           >
-            {/* main strap across limb */}
+            {/* Main strap */}
             <rect
               className="tq-limb__strap"
-              x={TQ_BAND.x0 * 100}
-              y={(TQ_BAND.cy - TQ_BAND.h / 2) * 100}
-              width={(TQ_BAND.x1 - TQ_BAND.x0) * 100}
-              height={TQ_BAND.h * 100}
-              rx={1.2}
+              x={bandX}
+              y={bandY}
+              width={bandW}
+              height={bandH}
+              rx={1.4}
             />
-            {/* buckle */}
+
+            {/* Buckle body */}
             <rect
               className="tq-limb__buckle"
-              x={TQ_BAND.x0 * 100 - 1.5}
-              y={(TQ_BAND.cy - TQ_BAND.h / 2 - 0.01) * 100}
-              width={4.5}
-              height={(TQ_BAND.h + 0.02) * 100}
-              rx={0.6}
-            />
-            {/* free end near buckle — length shortens when pulled */}
-            <path
-              className="tq-limb__free-end"
-              d={`M ${TQ_BAND.x0 * 100} ${TQ_BAND.cy * 100}
-                  L ${(TQ_BAND.x0 - freeLen) * 100} ${(TQ_BAND.cy + 0.02 + strapPull * 0.03) * 100}
-                  L ${(TQ_BAND.x0 - freeLen) * 100} ${(TQ_BAND.cy + TQ_BAND.h / 2 + 0.01 + strapPull * 0.03) * 100}
-                  L ${TQ_BAND.x0 * 100} ${(TQ_BAND.cy + TQ_BAND.h / 2) * 100}
-                  Z`}
-            />
-            {/* windlass clip */}
-            <rect
-              className="tq-limb__clip"
-              x={52}
-              y={(TQ_BAND.cy - TQ_BAND.h / 2 - 0.015) * 100}
-              width={5}
-              height={(TQ_BAND.h + 0.03) * 100}
+              x={bandX - 2.2}
+              y={bandY - 0.8}
+              width={6.2}
+              height={bandH + 1.6}
               rx={0.8}
             />
-            {/* windlass rod */}
-            <g
-              transform={`translate(54.5 ${(TQ_BAND.cy * 100).toFixed(2)}) rotate(${
-                phase === 'placed' || phase === 'tight' ? -8 : windlassAngleDeg
-              })`}
-            >
+            <rect
+              className="tq-limb__buckle-slot"
+              x={bandX - 0.6}
+              y={bandY + 1.2}
+              width={2.4}
+              height={bandH - 2.4}
+              rx={0.4}
+            />
+
+            {/* Free strap end near buckle */}
+            <path
+              className="tq-limb__free-end"
+              d={`M ${bandX} ${cy - bandH * 0.15}
+                  L ${freeX} ${cy + 1.2 + strapPull * 2}
+                  L ${freeX} ${cy + bandH * 0.45 + strapPull * 2}
+                  L ${bandX} ${cy + bandH * 0.35}
+                  Z`}
+            />
+            {/* Pull tip marker on free end */}
+            <circle
+              className="tq-limb__free-tip"
+              cx={freeX + 0.8}
+              cy={cy + 1.5 + strapPull * 2}
+              r={1.1}
+            />
+
+            {/* Windlass bridge / clip (CAT-style) */}
+            <rect
+              className="tq-limb__bridge"
+              x={wlX - 5}
+              y={bandY - 1.2}
+              width={10}
+              height={bandH + 2.4}
+              rx={1}
+            />
+            <path
+              className="tq-limb__clip"
+              d={`M ${wlX - 4.2} ${bandY - 0.4}
+                  L ${wlX - 4.2} ${bandY + bandH + 0.4}
+                  L ${wlX - 1.6} ${bandY + bandH + 0.4}
+                  L ${wlX - 1.6} ${cy + 1.2}
+                  L ${wlX + 1.6} ${cy + 1.2}
+                  L ${wlX + 1.6} ${bandY + bandH + 0.4}
+                  L ${wlX + 4.2} ${bandY + bandH + 0.4}
+                  L ${wlX + 4.2} ${bandY - 0.4}
+                  Z`}
+            />
+
+            {/* Windlass rod — always full length */}
+            <g transform={`translate(${wlX} ${cy}) rotate(${rodAngle})`}>
               <rect
                 className="tq-limb__rod"
-                x={-1.1}
-                y={phase === 'secured' || phase === 'bleeding' ? -4 : -9}
-                width={2.2}
-                height={phase === 'secured' || phase === 'bleeding' ? 8 : 18}
-                rx={0.5}
+                x={-2.2}
+                y={-rodHalf}
+                width={4.4}
+                height={rodHalf * 2}
+                rx={1.1}
               />
-              <circle className="tq-limb__rod-tip" cx={0} cy={-9} r={1.4} />
+              <circle className="tq-limb__rod-tip" cx={0} cy={-rodHalf} r={2.6} />
+              <circle className="tq-limb__rod-tip" cx={0} cy={rodHalf} r={2.6} />
+              {!secured ? (
+                <circle className="tq-limb__rod-hub" cx={0} cy={0} r={2.8} />
+              ) : null}
             </g>
-            {(phase === 'secured' || phase === 'bleeding') && (
-              <text
-                className="tq-limb__time-slot"
-                x={62}
-                y={(TQ_BAND.cy + 0.005) * 100}
-              >
-                {t('m05.parts.time')}
-              </text>
-            )}
+
+            {/* Time plate — only after device is secured; short readable label */}
+            {secured ? (
+              <g>
+                <rect
+                  className="tq-limb__time-plate"
+                  x={wlX + 6.5}
+                  y={cy - 4.2}
+                  width={18}
+                  height={8.4}
+                  rx={1.4}
+                />
+                <text
+                  className="tq-limb__time-slot"
+                  x={wlX + 15.5}
+                  y={cy + 1.4}
+                  textAnchor="middle"
+                >
+                  {t('m05.time.slotLabel')}
+                </text>
+              </g>
+            ) : null}
           </svg>
         ) : null}
 
@@ -198,30 +237,66 @@ export function TourniquetLimbStage({
             aria-hidden
           >
             <line
-              x1={0.1}
+              x1={0.08}
               y1={TQ_BAND.woundCy}
-              x2={0.1}
+              x2={0.08}
               y2={TQ_BAND.cy}
               className="tq-limb__scale-line"
             />
-            <circle cx={0.1} cy={TQ_BAND.woundCy} r={0.014} className="tq-limb__scale-dot wound" />
-            <circle cx={0.1} cy={TQ_BAND.cy} r={0.014} className="tq-limb__scale-dot ok" />
-            <circle cx={0.1} cy={TQ_BAND.jointCy} r={0.012} className="tq-limb__scale-dot joint" />
-            <g transform={`translate(0.13 ${TQ_BAND.woundCy})`}>
-              <rect className="tq-limb__label-bg" x={0} y={-0.028} width={0.2} height={0.05} rx={0.01} />
-              <text className="tq-limb__label" x={0.01} y={0.006}>
+            <circle
+              cx={0.08}
+              cy={TQ_BAND.woundCy}
+              r={0.018}
+              className="tq-limb__scale-dot wound"
+            />
+            <circle
+              cx={0.08}
+              cy={TQ_BAND.cy}
+              r={0.018}
+              className="tq-limb__scale-dot ok"
+            />
+            <circle
+              cx={0.08}
+              cy={TQ_BAND.jointCy}
+              r={0.016}
+              className="tq-limb__scale-dot joint"
+            />
+            <g transform={`translate(0.015 ${TQ_BAND.woundCy})`}>
+              <rect
+                className="tq-limb__label-bg"
+                x={0}
+                y={-0.04}
+                width={0.26}
+                height={0.072}
+                rx={0.014}
+              />
+              <text className="tq-limb__label" x={0.014} y={0.01}>
                 {t('m05.place.scale.wound')}
               </text>
             </g>
-            <g transform={`translate(0.13 ${TQ_BAND.cy})`}>
-              <rect className="tq-limb__label-bg ok" x={0} y={-0.028} width={0.28} height={0.05} rx={0.01} />
-              <text className="tq-limb__label ok" x={0.01} y={0.006}>
+            <g transform={`translate(0.015 ${TQ_BAND.cy})`}>
+              <rect
+                className="tq-limb__label-bg ok"
+                x={0}
+                y={-0.04}
+                width={0.3}
+                height={0.072}
+                rx={0.014}
+              />
+              <text className="tq-limb__label ok" x={0.014} y={0.01}>
                 {t('m05.place.scale.distance')}
               </text>
             </g>
-            <g transform={`translate(0.13 ${TQ_BAND.jointCy})`}>
-              <rect className="tq-limb__label-bg joint" x={0} y={-0.028} width={0.22} height={0.05} rx={0.01} />
-              <text className="tq-limb__label joint" x={0.01} y={0.006}>
+            <g transform={`translate(0.015 ${TQ_BAND.jointCy})`}>
+              <rect
+                className="tq-limb__label-bg joint"
+                x={0}
+                y={-0.04}
+                width={0.26}
+                height={0.072}
+                rx={0.014}
+              />
+              <text className="tq-limb__label joint" x={0.014} y={0.01}>
                 {t('m05.place.scale.joint')}
               </text>
             </g>

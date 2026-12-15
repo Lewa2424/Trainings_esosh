@@ -22,7 +22,7 @@ export function WindlassTurn({ step, trainMode, disabled, onComplete }: Props) {
   const [angle, setAngle] = useState(-8)
   const [progress, setProgress] = useState(0)
   const [done, setDone] = useState(false)
-  const need = step.stopProgress ?? 0.72
+  const need = step.stopProgress ?? 0.55
   const useLimb = step.useLimbStage !== false
   const awaitContinue = Boolean(step.awaitContinue ?? useLimb)
 
@@ -30,7 +30,7 @@ export function WindlassTurn({ step, trainMode, disabled, onComplete }: Props) {
     const frame = frameRef.current
     if (!frame) return 0
     const r = frame.getBoundingClientRect()
-    const cx = r.left + r.width * 0.545
+    const cx = r.left + r.width * TQ_BAND.wlCx
     const cy = r.top + r.height * TQ_BAND.cy
     return Math.atan2(clientY - cy, clientX - cx)
   }
@@ -55,7 +55,8 @@ export function WindlassTurn({ step, trainMode, disabled, onComplete }: Props) {
     lastAngle.current = a
     accumulated.current += Math.abs(delta)
     setAngle((prev) => prev + delta * (180 / Math.PI))
-    const p = Math.min(1, accumulated.current / (Math.PI * 2 * 1.25))
+    // ~1 full turn is enough for the educational stop threshold.
+    const p = Math.min(1, accumulated.current / (Math.PI * 2 * 0.95))
     setProgress(p)
     if (p >= need) {
       setDone(true)
@@ -78,7 +79,8 @@ export function WindlassTurn({ step, trainMode, disabled, onComplete }: Props) {
     <div className="windlass-turn">
       {useLimb ? (
         <TourniquetLimbStage
-          phase={done ? 'secured' : 'turning'}
+          /* Keep full windlass visible after stop — do not jump to clipped «secured». */
+          phase="turning"
           progress={progress}
           windlassAngleDeg={angle}
           trainMode={trainMode}

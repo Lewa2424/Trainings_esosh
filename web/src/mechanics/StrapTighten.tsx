@@ -89,28 +89,15 @@ export function StrapTighten({ step, trainMode, disabled, onComplete }: Props) {
           onPointerCancel={onUp}
           ariaLabel={t(step.instructionKey)}
         >
-          {!done && trainMode ? (
-            <div
-              className="tq-limb__pull-cue"
-              style={{
-                left: `${Math.max(0.02, TQ_BAND.x0 - 0.16) * 100}%`,
-                top: `${TQ_BAND.cy * 100}%`,
-              }}
-              aria-hidden
-            >
-              <span className="tq-limb__pull-arrow">←</span>
-              <span className="tq-limb__pull-label">{t('m05.strap.direction')}</span>
-            </div>
-          ) : null}
           {!done ? (
             <button
               type="button"
               className="tq-limb__free-hit"
               style={{
-                left: `${Math.max(0.01, TQ_BAND.x0 - 0.2) * 100}%`,
-                top: `${(TQ_BAND.cy - 0.06) * 100}%`,
-                width: '22%',
-                height: '14%',
+                left: `${Math.max(0.02, TQ_BAND.x0 - 0.18) * 100}%`,
+                top: `${(TQ_BAND.cy - 0.055) * 100}%`,
+                width: '20%',
+                height: '12%',
               }}
               aria-label={t(step.pullHintKey ?? 'm05.strap.pull')}
               disabled={disabled}
@@ -139,6 +126,13 @@ export function StrapTighten({ step, trainMode, disabled, onComplete }: Props) {
           />
         </div>
       )}
+
+      {!done && trainMode ? (
+        <p className="strap-tighten__dir" aria-hidden>
+          <span className="strap-tighten__dir-arrow">←</span>
+          {t('m05.strap.direction')}
+        </p>
+      ) : null}
 
       <div className="strap-tighten__bar" role="status">
         <div className="strap-tighten__fill" style={{ width: `${Math.round(progress * 100)}%` }} />

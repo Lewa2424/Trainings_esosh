@@ -106,8 +106,8 @@ export const tourniquetScenario: Scenario = {
         shape: 'ellipse',
         cx: TQ_BAND.cx,
         cy: TQ_BAND.cy,
-        rx: 0.26,
-        ry: 0.055,
+        rx: 0.28,
+        ry: 0.065,
         labelKey: 'm05.place.zone',
       },
       trainScale: {
@@ -146,7 +146,7 @@ export const tourniquetScenario: Scenario = {
       allowRetryInTrain: true,
       turningHintKey: 'm05.windlass.turning',
       doneHintKey: 'm05.windlass.done',
-      stopProgress: 0.7,
+      stopProgress: 0.55,
     },
     {
       id: 'secure-windlass',
@@ -165,10 +165,10 @@ export const tourniquetScenario: Scenario = {
       target: {
         id: 'clip',
         shape: 'ellipse',
-        cx: 0.545,
+        cx: TQ_BAND.wlCx,
         cy: TQ_BAND.cy,
-        rx: 0.1,
-        ry: 0.07,
+        rx: 0.14,
+        ry: 0.1,
         labelKey: 'm05.secure.zone',
       },
     },

@@ -70,7 +70,7 @@ export function TimeMark({
 
   return (
     <div className="time-mark">
-      <TourniquetLimbStage phase="secured" showBleed={false} bleedOpacity={0.04} />
+      <TourniquetLimbStage phase="secured" />
       <div className="time-mark__panel">
         <div className="time-mark__clock" aria-hidden>
           <span className="time-mark__clock-face">{correct}</span>

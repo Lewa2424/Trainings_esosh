@@ -6,11 +6,14 @@
 export const TQ_BAND = {
   cx: 0.5,
   /** Center of strap — clear of wound orifice and upward blood spray. */
-  cy: 0.24,
-  h: 0.048,
-  /** Buckle inset so the free end stays on-limb when extended left. */
-  x0: 0.22,
-  x1: 0.88,
+  cy: 0.22,
+  /** Thicker strap so the device reads as a tourniquet, not a hairline. */
+  h: 0.07,
+  /** Strap spans the limb; buckle sits inset so free end stays visible. */
+  x0: 0.1,
+  x1: 0.9,
+  /** Windlass / clip center on the strap. */
+  wlCx: 0.52,
   /** Wound orifice peak redness ~row 74/180. */
   woundCy: 0.41,
   /** Knee / joint near bottom of frame. */

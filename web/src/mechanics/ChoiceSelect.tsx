@@ -27,15 +27,7 @@ export function ChoiceSelect({
     <div className="choice-select">
       {step.contextLimbPhase ? (
         <div className="choice-select__scene choice-select__scene--limb">
-          <TourniquetLimbStage
-            phase={step.contextLimbPhase}
-            showBleed={
-              step.contextLimbPhase === 'bleeding' ||
-              step.contextLimbPhase === 'bare' ||
-              step.contextLimbPhase === 'placed'
-            }
-            bleedOpacity={step.contextLimbPhase === 'bleeding' ? 0.92 : undefined}
-          />
+          <TourniquetLimbStage phase={step.contextLimbPhase} />
         </div>
       ) : step.contextSceneAssetId ? (
         <div className="choice-select__scene">

@@ -66,10 +66,8 @@ export function DeviceSecure({ step, trainMode, disabled, onComplete }: Props) {
         <TourniquetLimbStage
           phase={secured ? 'secured' : 'turning'}
           progress={secured ? 1 : 0.85}
-          windlassAngleDeg={secured ? 25 : 90}
+          windlassAngleDeg={secured ? 72 : 90}
           trainMode={trainMode}
-          showBleed={!secured}
-          bleedOpacity={secured ? 0.05 : 0.2}
           showTarget={trainMode && !secured}
           targetStyle={targetStyle}
           frameRef={frameRef}
