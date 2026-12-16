@@ -18,12 +18,17 @@ export type TqLimbPhase =
   | 'secured'
   | 'bleeding'
 
+/** Train-only cue for the active tourniquet control. */
+export type TqTrainHighlight = 'pull' | 'twist' | 'secure'
+
 interface Props {
   phase: TqLimbPhase
   /** 0..1 windlass rotation progress / pull progress */
   progress?: number
   windlassAngleDeg?: number
   trainMode?: boolean
+  /** Pulsing highlight of the part to pull / twist / press (train only). */
+  trainHighlight?: TqTrainHighlight
   showScale?: boolean
   showTarget?: boolean
   targetStyle?: CSSProperties
@@ -46,6 +51,7 @@ export function TourniquetLimbStage({
   progress = 0,
   windlassAngleDeg = 0,
   trainMode,
+  trainHighlight,
   showScale,
   showTarget,
   targetStyle,
@@ -60,6 +66,10 @@ export function TourniquetLimbStage({
 }: Props) {
   const showDevice = phase !== 'bare'
   const secured = phase === 'secured' || phase === 'bleeding'
+  const cue = trainMode ? trainHighlight : undefined
+  const cuePull = cue === 'pull'
+  const cueTwist = cue === 'twist'
+  const cueSecure = cue === 'secure'
   const strapPull =
     phase === 'placed'
       ? 0
@@ -147,7 +157,12 @@ export function TourniquetLimbStage({
 
             {/* Free strap end near buckle */}
             <path
-              className="tq-limb__free-end"
+              className={[
+                'tq-limb__free-end',
+                cuePull ? 'is-cue' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
               d={`M ${bandX} ${cy - bandH * 0.15}
                   L ${freeX} ${cy + 1.2 + strapPull * 2}
                   L ${freeX} ${cy + bandH * 0.45 + strapPull * 2}
@@ -155,11 +170,24 @@ export function TourniquetLimbStage({
                   Z`}
             />
             {/* Pull tip marker on free end */}
+            {cuePull ? (
+              <circle
+                className="tq-limb__cue-halo"
+                cx={freeX + 0.8}
+                cy={cy + 1.5 + strapPull * 2}
+                r={3.4}
+              />
+            ) : null}
             <circle
-              className="tq-limb__free-tip"
+              className={[
+                'tq-limb__free-tip',
+                cuePull ? 'is-cue' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
               cx={freeX + 0.8}
               cy={cy + 1.5 + strapPull * 2}
-              r={1.1}
+              r={cuePull ? 1.45 : 1.1}
             />
 
             {/* Windlass bridge / clip (CAT-style) */}
@@ -172,7 +200,12 @@ export function TourniquetLimbStage({
               rx={1}
             />
             <path
-              className="tq-limb__clip"
+              className={[
+                'tq-limb__clip',
+                cueSecure ? 'is-cue' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
               d={`M ${wlX - 4.2} ${bandY - 0.4}
                   L ${wlX - 4.2} ${bandY + bandH + 0.4}
                   L ${wlX - 1.6} ${bandY + bandH + 0.4}
@@ -186,18 +219,60 @@ export function TourniquetLimbStage({
 
             {/* Windlass rod — always full length */}
             <g transform={`translate(${wlX} ${cy}) rotate(${rodAngle})`}>
+              {cueTwist ? (
+                <>
+                  <circle className="tq-limb__cue-halo" cx={0} cy={-rodHalf} r={4.2} />
+                  <circle className="tq-limb__cue-halo" cx={0} cy={rodHalf} r={4.2} />
+                  <circle className="tq-limb__cue-halo" cx={0} cy={0} r={4.6} />
+                </>
+              ) : null}
               <rect
-                className="tq-limb__rod"
+                className={[
+                  'tq-limb__rod',
+                  cueTwist ? 'is-cue' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
                 x={-2.2}
                 y={-rodHalf}
                 width={4.4}
                 height={rodHalf * 2}
                 rx={1.1}
               />
-              <circle className="tq-limb__rod-tip" cx={0} cy={-rodHalf} r={2.6} />
-              <circle className="tq-limb__rod-tip" cx={0} cy={rodHalf} r={2.6} />
+              <circle
+                className={[
+                  'tq-limb__rod-tip',
+                  cueTwist ? 'is-cue' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                cx={0}
+                cy={-rodHalf}
+                r={cueTwist ? 3 : 2.6}
+              />
+              <circle
+                className={[
+                  'tq-limb__rod-tip',
+                  cueTwist ? 'is-cue' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                cx={0}
+                cy={rodHalf}
+                r={cueTwist ? 3 : 2.6}
+              />
               {!secured ? (
-                <circle className="tq-limb__rod-hub" cx={0} cy={0} r={2.8} />
+                <circle
+                  className={[
+                    'tq-limb__rod-hub',
+                    cueTwist ? 'is-cue' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                  cx={0}
+                  cy={0}
+                  r={cueTwist ? 3.2 : 2.8}
+                />
               ) : null}
             </g>
 
@@ -226,7 +301,16 @@ export function TourniquetLimbStage({
         ) : null}
 
         {showTarget && targetStyle ? (
-          <span className="tq-limb__target" style={targetStyle} aria-hidden />
+          <span
+            className={[
+              'tq-limb__target',
+              cueSecure || trainMode ? 'is-cue' : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+            style={targetStyle}
+            aria-hidden
+          />
         ) : null}
 
         {showScale && trainMode ? (

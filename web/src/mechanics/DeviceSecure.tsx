@@ -68,6 +68,7 @@ export function DeviceSecure({ step, trainMode, disabled, onComplete }: Props) {
           progress={secured ? 1 : 0.85}
           windlassAngleDeg={secured ? 72 : 90}
           trainMode={trainMode}
+          trainHighlight={trainMode && !secured ? 'secure' : undefined}
           showTarget={trainMode && !secured}
           targetStyle={targetStyle}
           frameRef={frameRef}
@@ -100,7 +101,11 @@ export function DeviceSecure({ step, trainMode, disabled, onComplete }: Props) {
             draggable={false}
           />
           {trainMode && !secured ? (
-            <span className="device-secure__target" style={targetStyle} aria-hidden />
+            <span
+              className="device-secure__target is-cue"
+              style={targetStyle}
+              aria-hidden
+            />
           ) : null}
         </div>
       )}

@@ -2557,6 +2557,13 @@ body {
   border: 2px solid #2e7d32;
   font-size: 0.95rem;
   line-height: 1;
+  animation: tq-cue-shimmer 1.15s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strap-tighten__dir-arrow {
+    animation: none;
+  }
 }
 
 .strap-tighten__bar,
@@ -2614,6 +2621,13 @@ body {
   border-radius: 50%;
   background: rgba(46, 125, 50, 0.14);
   pointer-events: none;
+}
+
+.device-secure__target.is-cue,
+.device-secure__frame.has-hint .device-secure__target {
+  border-color: rgba(255, 152, 0, 0.95);
+  background: rgba(255, 152, 0, 0.2);
+  animation: tq-cue-shimmer 1.15s ease-in-out infinite;
 }
 
 .device-secure__lock {
@@ -3036,6 +3050,68 @@ body {
   stroke-width: 0.35;
 }
 
+.tq-limb__cue-halo {
+  fill: rgba(255, 152, 0, 0.22);
+  stroke: rgba(255, 243, 224, 0.95);
+  stroke-width: 0.45;
+  animation: tq-cue-shimmer 1.15s ease-in-out infinite;
+}
+
+.tq-limb__free-end.is-cue {
+  fill: #42a5f5;
+  stroke: #fff8e1;
+  stroke-width: 0.7;
+  animation: tq-cue-shimmer 1.15s ease-in-out infinite;
+}
+
+.tq-limb__free-tip.is-cue,
+.tq-limb__rod-tip.is-cue,
+.tq-limb__rod-hub.is-cue {
+  fill: #ff6d00;
+  stroke: #fffde7;
+  stroke-width: 0.55;
+  animation: tq-cue-shimmer 1.15s ease-in-out infinite;
+}
+
+.tq-limb__rod.is-cue {
+  fill: #1976d2;
+  stroke: #fff8e1;
+  stroke-width: 0.7;
+  animation: tq-cue-shimmer 1.15s ease-in-out infinite;
+}
+
+.tq-limb__clip.is-cue {
+  fill: #ff9800;
+  stroke: #fffde7;
+  stroke-width: 0.7;
+  animation: tq-cue-shimmer 1.15s ease-in-out infinite;
+}
+
+@keyframes tq-cue-shimmer {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tq-limb__cue-halo,
+  .tq-limb__free-end.is-cue,
+  .tq-limb__free-tip.is-cue,
+  .tq-limb__rod.is-cue,
+  .tq-limb__rod-tip.is-cue,
+  .tq-limb__rod-hub.is-cue,
+  .tq-limb__clip.is-cue,
+  .tq-limb__target.is-cue,
+  .device-secure__target.is-cue {
+    animation: none;
+    opacity: 1;
+  }
+}
+
 .tq-limb__bridge {
   fill: #0d47a1;
   stroke: #bbdefb;
@@ -3088,6 +3164,15 @@ body {
   pointer-events: none;
   z-index: 3;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+
+.tq-limb__target.is-cue {
+  border-color: rgba(255, 152, 0, 0.95);
+  background: rgba(255, 152, 0, 0.22);
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.7),
+    0 0 12px rgba(255, 152, 0, 0.45);
+  animation: tq-cue-shimmer 1.15s ease-in-out infinite;
 }
 
 .tq-limb__scale {

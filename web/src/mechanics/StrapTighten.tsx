@@ -82,6 +82,7 @@ export function StrapTighten({ step, trainMode, disabled, onComplete }: Props) {
           phase={phase}
           progress={progress}
           trainMode={trainMode}
+          trainHighlight={trainMode && !done ? 'pull' : undefined}
           frameRef={frameRef}
           onPointerDown={onDown}
           onPointerMove={onMove}

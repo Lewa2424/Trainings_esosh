@@ -84,6 +84,7 @@ export function WindlassTurn({ step, trainMode, disabled, onComplete }: Props) {
           progress={progress}
           windlassAngleDeg={angle}
           trainMode={trainMode}
+          trainHighlight={trainMode && !done ? 'twist' : undefined}
           frameRef={frameRef}
           onPointerDown={onDown}
           onPointerMove={onMove}
