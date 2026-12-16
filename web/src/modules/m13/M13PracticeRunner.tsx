@@ -433,7 +433,7 @@ export function M13PracticeRunner({
             <div className="mode-toggle" role="group" aria-label={t('m13.brief.modeLabel')}>
               <button
                 type="button"
-                className={mode === 'train' ? 'is-active' : ''}
+                className={mode === 'train' ? 'active' : ''}
                 aria-pressed={mode === 'train'}
                 onClick={() => setMode('train')}
               >
@@ -441,7 +441,7 @@ export function M13PracticeRunner({
               </button>
               <button
                 type="button"
-                className={mode === 'exam' ? 'is-active' : ''}
+                className={mode === 'exam' ? 'active' : ''}
                 aria-pressed={mode === 'exam'}
                 onClick={() => setMode('exam')}
               >
