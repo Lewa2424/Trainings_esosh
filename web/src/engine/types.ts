@@ -519,9 +519,30 @@ export interface ScenarioUi {
   showStepProgress?: boolean
 }
 
+export interface InfoSectionItem {
+  /** Optional bold lead (e.g. the prohibited action) before the text */
+  leadKey?: string
+  textKey: string
+}
+
 export interface InfoSection {
   titleKey: string
   bodyKey: string
+  /** Optional list rendered after the body paragraph */
+  items?: InfoSectionItem[]
+  /** Render `items` as a numbered sequence */
+  ordered?: boolean
+  /** Optional paragraph after the list */
+  noteKey?: string
+  /** Optional illustration placed beside the section text */
+  figure?: {
+    assetId: string
+    captionKey?: string
+    /** Display width cap (CSS px) — keeps low-resolution frames from being upscaled */
+    maxWidth: number
+  }
+  /** `memo` — highlighted summary card */
+  tone?: 'memo'
 }
 
 /** Structured reading material for informational / combined modules */
@@ -538,6 +559,8 @@ export interface InformationalContent {
     | 'wound-packing-materials'
     | 'airway-obstruction'
   sections: InfoSection[]
+  /** `stacked` — single reading column (for text-led modules with in-section figures) */
+  layout?: 'stacked'
   /** i18n key for the acknowledge CTA */
   acknowledgeKey?: string
   /** Demo progress id for «ознайомився» (not an exam badge) */

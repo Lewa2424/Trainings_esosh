@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { resolveAssetSrc } from '../assets/characterKit'
 import { t } from '../content/i18n'
 import { buildAcknowledgmentResult } from '../engine/scoring'
-import type { AttemptResult, Scenario } from '../engine/types'
+import type { AttemptResult, InfoSection, Scenario } from '../engine/types'
 import type { ProgressStore } from '../progress/localStore'
 import { createLocalProgressStore } from '../progress/localStore'
 import { EmergencyCallVisual } from '../ui/EmergencyCallVisual'
@@ -108,9 +108,11 @@ export function InformationalViewer({
               ? 'info-layout info-layout--tq'
               : info.visual === 'wound-packing-materials'
                 ? 'info-layout info-layout--materials'
-                : info.visual === 'airway-obstruction'
-                  ? 'info-layout info-layout--airway'
-                  : 'info-layout'
+                  : info.visual === 'airway-obstruction'
+                    ? 'info-layout info-layout--airway'
+                    : info.layout === 'stacked'
+                      ? 'info-layout info-layout--stacked'
+                      : 'info-layout'
         }
       >
         {info.visual === 'emergency-call' ? (
@@ -133,10 +135,7 @@ export function InformationalViewer({
 
         <div className="info-body">
           {info.sections.map((section) => (
-            <section key={section.titleKey} className="info-section">
-              <h2>{t(section.titleKey)}</h2>
-              <p>{t(section.bodyKey)}</p>
-            </section>
+            <InfoSectionBlock key={section.titleKey} section={section} />
           ))}
 
           {!done ? (
@@ -174,5 +173,53 @@ export function InformationalViewer({
 
       <footer className="trainer__footer">{t(scenario.disclaimerKey)}</footer>
     </main>
+  )
+}
+
+function InfoSectionBlock({ section }: { section: InfoSection }) {
+  const List = section.ordered ? 'ol' : 'ul'
+  const text = (
+    <>
+      <h2>{t(section.titleKey)}</h2>
+      <p>{t(section.bodyKey)}</p>
+      {section.items?.length ? (
+        <List className="info-section__list">
+          {section.items.map((item) => (
+            <li key={item.textKey}>
+              {item.leadKey ? <strong>{t(item.leadKey)} </strong> : null}
+              {t(item.textKey)}
+            </li>
+          ))}
+        </List>
+      ) : null}
+      {section.noteKey ? (
+        <p className="info-section__note">{t(section.noteKey)}</p>
+      ) : null}
+    </>
+  )
+  const className = [
+    'info-section',
+    section.tone === 'memo' ? 'info-section--memo' : '',
+    section.figure ? 'info-section--figure' : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+
+  if (!section.figure) {
+    return <section className={className}>{text}</section>
+  }
+  return (
+    <section
+      className={className}
+      style={{ ['--info-figure-w' as string]: `${section.figure.maxWidth}px` }}
+    >
+      <div className="info-section__text">{text}</div>
+      <figure className="info-section__figure">
+        <img src={resolveAssetSrc(section.figure.assetId)} alt="" draggable={false} />
+        {section.figure.captionKey ? (
+          <figcaption>{t(section.figure.captionKey)}</figcaption>
+        ) : null}
+      </figure>
+    </section>
   )
 }

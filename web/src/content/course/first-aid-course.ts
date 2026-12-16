@@ -179,7 +179,7 @@ export const firstAidCourse = {
       blockTitleUk: 'Травми та особливі стани',
       titleUk: 'Підозра на травму хребта',
       kind: 'informational',
-      status: 'planned',
+      status: 'ready',
       scenarioId: 'spinal-injury',
       awardId: 'ack-spinal-injury',
       summaryUk:
