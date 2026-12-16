@@ -240,12 +240,12 @@ export const M13_STEPS: M13Step[] = [
       {
         id: 'above',
         zone: { id: 'above', shape: 'rect', x: 0.11, y: 0.05, w: 0.16, h: 0.92 },
-        box: { x: 0.165, y: 0.17, w: 0.048, h: 0.79 },
+        box: { x: 0.165, y: 0.19, w: 0.048, h: 0.74 },
       },
       {
         id: 'below',
         zone: { id: 'below', shape: 'rect', x: 0.47, y: 0.12, w: 0.24, h: 0.85 },
-        box: { x: 0.575, y: 0.3, w: 0.048, h: 0.62 },
+        box: { x: 0.575, y: 0.19, w: 0.048, h: 0.74 },
       },
     ],
     wrong: [
@@ -442,17 +442,17 @@ export const M13_STEPS: M13Step[] = [
       {
         id: 'thigh',
         zone: { id: 'thigh', shape: 'rect', x: 0.1, y: 0.0, w: 0.15, h: 1 },
-        box: { x: 0.17, y: 0.12, w: 0.042, h: 0.86 },
+        box: { x: 0.17, y: 0.12, w: 0.042, h: 0.87 },
       },
       {
         id: 'upper-shin',
         zone: { id: 'upper-shin', shape: 'rect', x: 0.37, y: 0.15, w: 0.08, h: 0.85 },
-        box: { x: 0.392, y: 0.36, w: 0.04, h: 0.62 },
+        box: { x: 0.392, y: 0.36, w: 0.04, h: 0.63 },
       },
       {
         id: 'lower-shin',
         zone: { id: 'lower-shin', shape: 'rect', x: 0.58, y: 0.2, w: 0.2, h: 0.8 },
-        box: { x: 0.69, y: 0.43, w: 0.04, h: 0.55 },
+        box: { x: 0.69, y: 0.43, w: 0.04, h: 0.56 },
       },
     ],
     wrong: [
