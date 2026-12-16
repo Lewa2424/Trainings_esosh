@@ -66,7 +66,7 @@ export const electricalInjuryScenario: Scenario = {
         bodyKey: 'm15.line.body',
         items: [{ textKey: 'm15.line.distance' }, { textKey: 'm15.line.warn' }],
         noteKey: 'm15.line.exit',
-        figure: { assetId: line, captionKey: 'm15.line.caption', maxWidth: 340 },
+        figure: { assetId: 'm15-step-voltage-info', captionKey: 'm15.line.caption', maxWidth: 340 },
       },
       {
         titleKey: 'm15.storm.title',

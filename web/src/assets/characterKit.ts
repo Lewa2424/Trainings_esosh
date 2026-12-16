@@ -141,6 +141,7 @@ export const assetSrc: Record<string, string> = {
   'm14-blanket-character-reference': '/assets/reference-frames/m14-blanket-character-reference.png',
   'm15-skin-injury-reference': '/assets/reference-frames/m15-skin-injury-reference.png',
   'm15-fallen-line': '/assets/scenes/m15-fallen-line.webp',
+  'm15-step-voltage-info': '/assets/scenes/m15-step-voltage-info.webp',
   'm15-after-lightning': '/assets/scenes/m15-after-lightning.webp',
   'm16-warehouse-scene-reference': '/assets/reference-frames/m16-warehouse-scene-reference.png',
   'm16-kitchen-scene-reference': '/assets/reference-frames/m16-kitchen-scene-reference.png',
