@@ -13,6 +13,17 @@ function empty(): ProgressRecord {
   return { attempts: [], awards: [] }
 }
 
+function attemptFingerprint(result: AttemptResult): string {
+  return [
+    result.scenarioId,
+    result.mode,
+    result.startedAt,
+    result.finishedAt,
+    result.passed ? '1' : '0',
+    result.awardId ?? '',
+  ].join('|')
+}
+
 export function createLocalProgressStore(): ProgressStore {
   return {
     load() {
@@ -45,4 +56,36 @@ export function createLocalProgressStore(): ProgressStore {
       // No-op in MVP. Interface reserved for ESOSH server verification later.
     },
   }
+}
+
+/**
+ * Idempotently merge attempts/awards into the shared store.
+ * Does not remove other modules' data and does not clear any localStorage keys.
+ */
+export function mergeIntoLocalProgress(incoming: {
+  attempts?: AttemptResult[]
+  awards?: string[]
+}): ProgressRecord {
+  const store = createLocalProgressStore()
+  const current = store.load()
+  const incomingAttempts = Array.isArray(incoming.attempts) ? incoming.attempts : []
+  const incomingAwards = Array.isArray(incoming.awards) ? incoming.awards : []
+  const known = new Set(current.attempts.map(attemptFingerprint))
+  const attempts = [
+    ...current.attempts,
+    ...incomingAttempts.filter((attempt) => !known.has(attemptFingerprint(attempt))),
+  ]
+  const awards = [...current.awards]
+  for (const awardId of incomingAwards) {
+    if (awardId && !awards.includes(awardId)) awards.push(awardId)
+  }
+  const next: ProgressRecord = { attempts, awards }
+  if (
+    next.attempts.length === current.attempts.length &&
+    next.awards.length === current.awards.length
+  ) {
+    return current
+  }
+  localStorage.setItem(KEY, JSON.stringify(next))
+  return next
 }

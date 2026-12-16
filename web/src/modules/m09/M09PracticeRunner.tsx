@@ -8,7 +8,11 @@ import type {
   StepResult,
   TrainerMode,
 } from '../../engine/types'
-import type { ProgressStore } from '../../progress/localStore'
+import {
+  createLocalProgressStore,
+  mergeIntoLocalProgress,
+  type ProgressStore,
+} from '../../progress/localStore'
 import { PracticeStepHeader } from '../../runtime/PracticeStepHeader'
 import { toExternalAttemptPayload } from '../../runtime/exportTypes'
 import { canTrainStepBack } from '../../runtime/trainStepBack'
@@ -71,44 +75,26 @@ const SEAL_OPTS: ChoiceOpt[] = [
   },
 ]
 
-function createM09ProgressStore(): ProgressStore {
-  const KEY = 'esosh.progress.v1-m09'
-  return {
-    load() {
-      try {
-        const raw = localStorage.getItem(KEY)
-        if (!raw) return { attempts: [], awards: [] }
-        const parsed = JSON.parse(raw) as {
-          attempts?: AttemptResult[]
-          awards?: string[]
-        }
-        return {
-          attempts: Array.isArray(parsed.attempts) ? parsed.attempts : [],
-          awards: Array.isArray(parsed.awards) ? parsed.awards : [],
-        }
-      } catch {
-        return { attempts: [], awards: [] }
-      }
-    },
-    saveAttempt(result) {
-      const current = this.load()
-      const awards =
-        result.passed &&
-        result.awardId &&
-        !current.awards.includes(result.awardId)
-          ? [...current.awards, result.awardId]
-          : current.awards
-      const next = {
-        attempts: [...current.attempts, result],
-        awards,
-      }
-      localStorage.setItem(KEY, JSON.stringify(next))
-      return next
-    },
-    queueRemoteVerification() {
-      /* demo shell */
-    },
+const M09_LEGACY_PROGRESS_KEY = 'esosh.progress.v1-m09'
+
+/** Bring legacy M09-only progress into the shared catalog store without clearing keys. */
+function migrateLegacyM09Progress(): void {
+  try {
+    const raw = localStorage.getItem(M09_LEGACY_PROGRESS_KEY)
+    if (!raw) return
+    const parsed = JSON.parse(raw) as {
+      attempts?: AttemptResult[]
+      awards?: string[]
+    }
+    mergeIntoLocalProgress(parsed)
+  } catch {
+    /* keep both stores unchanged on parse errors */
   }
+}
+
+function createM09ProgressStore(): ProgressStore {
+  migrateLegacyM09Progress()
+  return createLocalProgressStore()
 }
 
 export interface M09PracticeRunnerProps {
