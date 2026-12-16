@@ -218,11 +218,11 @@ export const firstAidCourse = {
       blockTitleUk: 'Травми та особливі стани',
       titleUk: 'Ураження електричним струмом',
       kind: 'combined',
-      status: 'planned',
+      status: 'in-progress',
       scenarioId: 'electrical-injury',
       awardId: 'badge-electrical-injury',
       summaryUk:
-        'Навчитесь спочатку знеструмлювати місце події й лише потім надавати допомогу.',
+        'Як уберегти себе й допомогти людині біля пошкодженого обладнання, поруч з обірваним проводом і після удару блискавки.',
     },
     {
       order: 16,

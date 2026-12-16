@@ -611,6 +611,12 @@ body {
   margin-bottom: 4px;
 }
 
+.trainer--electrical .choice-select__scene img,
+.trainer--electrical .choice-reveal img {
+  max-width: min(100%, 420px);
+  max-height: min(28vh, 210px);
+}
+
 .choice-select__scene img {
   width: auto;
   max-width: min(100%, 227px);

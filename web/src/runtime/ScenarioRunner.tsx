@@ -210,6 +210,10 @@ function errorExplanation(
     return t('m02.result.err.generic')
   }
   const stepDef = scenario.steps.find((x) => x.id === stepResult.stepId)
+  if (scenario.id === 'electrical-injury' && stepDef?.mechanic === 'choice-select') {
+    const selected = stepDef.options.find((o) => o.id === stepResult.metrics.optionId)
+    if (selected?.wrongExplainKey) return t(selected.wrongExplainKey)
+  }
   return stepDef ? t(stepDef.titleKey) : stepResult.stepId
 }
 
@@ -279,6 +283,7 @@ export function ScenarioRunner({
           : rawStep
 
   const trainMode = mode === 'train'
+  const isElectrical = scenario.id === 'electrical-injury'
   const ui = scenario.ui ?? {
     previewAssetIds: [],
     showStepProgress: true,
@@ -416,7 +421,13 @@ export function ScenarioRunner({
     setRunning(false)
     setHotspotFeedback(false)
     setChoiceReveal(false)
-    if (scenario.id === 'primary-survey') {
+    if (isElectrical && !attempt.passed) {
+      setStatus(t(attempt.criticalErrors ? 'm15.stopped' : 'm15.failed'))
+      setStatusTone(attempt.criticalErrors ? 'bad' : 'warn')
+    } else if (isElectrical && trainMode) {
+      setStatus(t('m15.trained'))
+      setStatusTone('good')
+    } else if (scenario.id === 'primary-survey') {
       if (attempt.passed && mode === 'exam') {
         setStatus(t('m02.result.examPass'))
         setStatusTone('good')
@@ -502,6 +513,7 @@ export function ScenarioRunner({
       if (
         mechanic === 'choice-select' &&
         step.mechanic === 'choice-select' &&
+        (!isElectrical || trainMode) &&
         (step.successRevealAssetId || step.successRevealKey)
       ) {
         setChoiceReveal(true)
@@ -1040,14 +1052,17 @@ export function ScenarioRunner({
   ).length
 
   const stepTotal = scenario.steps.length
+  const completedSteps = isElectrical && result
+    ? result.steps.filter((s) => s.passed).length
+    : stepTotal
   const stepDisplay = completed
-    ? stepTotal
+    ? completedSteps
     : running
       ? stepIndex + 1
       : 0
 
   return (
-    <main className="trainer">
+    <main className={isElectrical ? 'trainer trainer--electrical' : 'trainer'}>
       <header className="trainer__header">
         <div>
           {onBack ? (
@@ -1081,7 +1096,7 @@ export function ScenarioRunner({
           {completed && result ? (
             <div className="completion-panel">
               <p className="completion-panel__progress">
-                {t('result.progressDone')}: {stepTotal}/{stepTotal}
+                {t('result.progressDone')}: {completedSteps}/{stepTotal}
               </p>
               <ul className="completion-panel__steps">
                 {result.steps.map((s) => {
@@ -1094,13 +1109,16 @@ export function ScenarioRunner({
                         {s.criticalError ? ` · ${t('result.critical')}` : ''}
                       </span>
                       {!s.passed ? (
-                        <small>{errorExplanation(scenario, s)}</small>
+                        <small>
+                          {isElectrical && <strong>{t('m15.review')}: </strong>}
+                          {errorExplanation(scenario, s)}
+                        </small>
                       ) : null}
                     </li>
                   )
                 })}
               </ul>
-              {result.steps.some((s) => !s.passed) ? (
+              {!isElectrical && result.steps.some((s) => !s.passed) ? (
                 <div className="completion-panel__errors">
                   <strong>{t('m02.result.errors')}</strong>
                 </div>
@@ -1137,6 +1155,7 @@ export function ScenarioRunner({
 
           {running && step?.mechanic === 'choice-select' && !choiceReveal && (
             <ChoiceSelect
+              key={isElectrical ? step.id : undefined}
               step={step}
               trainMode={trainMode}
               selectedId={selectedOption}
@@ -1313,6 +1332,7 @@ export function ScenarioRunner({
           )}
 
           {!completed &&
+          !(isElectrical && running) &&
           !(
             running &&
             step &&
@@ -1327,7 +1347,9 @@ export function ScenarioRunner({
               step.mechanic === 'time-mark')
           ) ? (
             <div className="scene-panel__foot">
-              {running && step ? t(step.instructionKey) : t('status.ready')}
+              {isElectrical
+                ? t(trainMode ? 'm15.brief.train' : 'm15.brief.exam')
+                : running && step ? t(step.instructionKey) : t('status.ready')}
             </div>
           ) : null}
         </section>
@@ -1433,7 +1455,7 @@ export function ScenarioRunner({
             </div>
           ) : null}
 
-          {running || completed ? (
+          {(running || completed) && !(isElectrical && choiceReveal) ? (
             <div className={`status status--${statusTone}`} role="status">
               {status}
               {trainMode &&
@@ -1481,7 +1503,7 @@ export function ScenarioRunner({
 
           {result && (
             <div className="award" aria-live="polite">
-              <strong>
+              {(!isElectrical || result.awardId) && <strong>
                 {result.passed
                   ? result.awardId
                     ? awardLabel
@@ -1489,7 +1511,7 @@ export function ScenarioRunner({
                       ? t('m02.result.trainPass')
                       : t('result.pass')
                   : t('result.fail')}
-              </strong>
+              </strong>}
               <div className="award__actions">
                 {result.passed && onContinueCourse && hasNextModule ? (
                   <button
