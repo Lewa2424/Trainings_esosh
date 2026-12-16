@@ -334,13 +334,23 @@ export function ScenarioRunner({
   })
   const mechanicKey = step ? `${step.id}-${stepMountKey}` : `idle-${stepMountKey}`
 
-  useEffect(() => () => onDispose?.(), [onDispose])
+  /** False after unmount — blocks rhythm completion / attempt save from a stray interval. */
+  const runnerAliveRef = useRef(true)
 
   function clearRhythmTimer() {
     if (rhythmTimer.current != null) {
       window.clearInterval(rhythmTimer.current)
       rhythmTimer.current = null
     }
+  }
+
+  function abortRhythmOnDispose() {
+    clearRhythmTimer()
+    if (rhythmState.current === 'run' || rhythmState.current === 'ready') {
+      rhythmState.current = 'idle'
+    }
+    rhythmPaused.current = false
+    rhythmPauseStarted.current = null
   }
 
   function resetRhythmSession() {
@@ -354,6 +364,15 @@ export function ScenarioRunner({
     rhythmStarted.current = 0
     setRhythmIsPaused(false)
   }
+
+  useEffect(() => {
+    runnerAliveRef.current = true
+    return () => {
+      runnerAliveRef.current = false
+      abortRhythmOnDispose()
+      onDispose?.()
+    }
+  }, [onDispose])
 
   function rhythmActiveElapsed(now = performance.now()) {
     if (!rhythmStarted.current) return 0
@@ -513,6 +532,7 @@ export function ScenarioRunner({
 
   function finishAttempt(finalSteps: StepResult[]) {
     clearRhythmTimer()
+    if (!runnerAliveRef.current) return
     const attempt = buildAttemptResult({
       scenario,
       mode,
@@ -1033,6 +1053,7 @@ export function ScenarioRunner({
 
   function handleRhythmTap(point: { x: number; y: number }, hitIds: string[]) {
     const rs = step as RhythmStep
+    if (!runnerAliveRef.current) return
     if (rhythmState.current === 'done' || rhythmState.current === 'idle') return
     if (rhythmPaused.current) return
     const now = performance.now()
@@ -1043,8 +1064,15 @@ export function ScenarioRunner({
       rhythmState.current = 'run'
       rhythmStarted.current = now
       rhythmPausedTotal.current = 0
+      clearRhythmTimer()
       rhythmTimer.current = window.setInterval(() => {
-        if (rhythmPaused.current || rhythmState.current === 'done') return
+        if (
+          !runnerAliveRef.current ||
+          rhythmPaused.current ||
+          rhythmState.current !== 'run'
+        ) {
+          return
+        }
         const elapsed = rhythmActiveElapsed()
         if (rs.targetPressCount != null) {
           const n = rhythmEvents.current.length
@@ -1114,7 +1142,7 @@ export function ScenarioRunner({
   }
 
   function finishRhythm(rs: RhythmStep) {
-    if (rhythmState.current === 'done') return
+    if (!runnerAliveRef.current || rhythmState.current !== 'run') return
     rhythmState.current = 'done'
     clearRhythmTimer()
     setProgress(100)
