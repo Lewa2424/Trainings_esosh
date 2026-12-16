@@ -36,6 +36,12 @@ import type {
 } from '../engine/types'
 import { BreathingObserve } from '../mechanics/BreathingObserve'
 import { ChoiceSelect } from '../mechanics/ChoiceSelect'
+import { PracticeStepHeader } from './PracticeStepHeader'
+import {
+  canTrainStepBack,
+  stepIdsBefore,
+  truncateStepResults,
+} from './trainStepBack'
 import { DeviceSecure } from '../mechanics/DeviceSecure'
 import { DragPlace } from '../mechanics/DragPlace'
 import { HazardDetect } from '../mechanics/HazardDetect'
@@ -256,6 +262,8 @@ export function ScenarioRunner({
   const [result, setResult] = useState<AttemptResult | null>(null)
   const [hotspotFeedback, setHotspotFeedback] = useState(false)
   const [choiceReveal, setChoiceReveal] = useState(false)
+  /** Remount mechanics after train step-back so timers and gestures restart cleanly. */
+  const [stepMountKey, setStepMountKey] = useState(0)
   const lastBreathingShown = useRef<BreathingPattern | null>(null)
   /** Effective TQ application time for time-mark step */
   const tqAppliedAt = useRef<number>(0)
@@ -299,6 +307,13 @@ export function ScenarioRunner({
     (running ? step?.mechanic === 'hazard-detect' : true)
   const showStepProgress = ui.showStepProgress !== false
   const completed = Boolean(result)
+  const showTrainStepBack = canTrainStepBack({
+    trainMode,
+    active: running,
+    completed,
+    stepIndex,
+  })
+  const mechanicKey = step ? `${step.id}-${stepMountKey}` : `idle-${stepMountKey}`
 
   useEffect(() => () => onDispose?.(), [onDispose])
 
@@ -391,6 +406,7 @@ export function ScenarioRunner({
     resetAll()
     startedAt.current = Date.now()
     tqAppliedAt.current = 0
+    setStepMountKey((n) => n + 1)
     setRunning(true)
     const first = scenario.steps[0]
     setStatus(t(first.instructionKey))
@@ -398,6 +414,75 @@ export function ScenarioRunner({
     if (first.mechanic === 'rhythm') {
       rhythmState.current = 'ready'
       const rs = first as RhythmStep
+      setTimeLeft(
+        rs.targetPressCount != null
+          ? rs.targetPressCount
+          : Math.ceil(rs.durationMs / 1000),
+      )
+    }
+  }
+
+  function clearStepLocalUi() {
+    setSelectedOption(null)
+    setFoundHazards([])
+    setFalseMarks(0)
+    setMarker(null)
+    setPulse(null)
+    setRate(null)
+    setCount(0)
+    setProgress(0)
+    setHotspotFeedback(false)
+    setChoiceReveal(false)
+    resetRhythmSession()
+  }
+
+  /** Train-only: reopen the previous step and drop later progress for this attempt. */
+  function goToPreviousStep() {
+    if (
+      !canTrainStepBack({
+        trainMode,
+        active: running,
+        completed,
+        stepIndex,
+      })
+    ) {
+      return
+    }
+    const prevIndex = stepIndex - 1
+    const keepIds = stepIdsBefore(
+      scenario.steps.map((s) => s.id),
+      prevIndex,
+    )
+    stepResults.current = truncateStepResults(stepResults.current, keepIds)
+    // TQ clock only exists after a successful secure/apply step still kept above.
+    if (
+      !stepResults.current.some(
+        (s) =>
+          s.passed &&
+          (s.stepId.includes('secure') ||
+            s.stepId.includes('windlass') ||
+            s.stepId.includes('apply')),
+      )
+    ) {
+      tqAppliedAt.current = 0
+    }
+    clearStepLocalUi()
+    setStepMountKey((n) => n + 1)
+    setStepIndex(prevIndex)
+    const prevRaw = scenario.steps[prevIndex]
+    const prev =
+      prevRaw.mechanic === 'choice-select'
+        ? resolvePackingChoiceStep(prevRaw, stepResults.current)
+        : prevRaw.mechanic === 'hold-pressure'
+          ? resolveHoldPressureStep(prevRaw, stepResults.current)
+          : prevRaw.mechanic === 'wound-pack'
+            ? resolveWoundPackStep(prevRaw, stepResults.current)
+            : prevRaw
+    setStatus(t(prev.instructionKey))
+    setStatusTone('neutral')
+    if (prev.mechanic === 'rhythm') {
+      rhythmState.current = 'ready'
+      const rs = prev as RhythmStep
       setTimeLeft(
         rs.targetPressCount != null
           ? rs.targetPressCount
@@ -1085,13 +1170,16 @@ export function ScenarioRunner({
 
       <div className="trainer__layout">
         <section className="panel scene-panel">
-          <div className="scene-panel__head">
+          <PracticeStepHeader
+            trainMode={trainMode}
+            onPrevious={showTrainStepBack ? goToPreviousStep : undefined}
+          >
             {completed
               ? t('scene.complete')
               : running && step
                 ? t(step.titleKey)
                 : t('scene.briefing')}
-          </div>
+          </PracticeStepHeader>
 
           {completed && result ? (
             <div className="completion-panel">
@@ -1146,6 +1234,7 @@ export function ScenarioRunner({
 
           {running && step?.mechanic === 'image-select' && (
             <ImageSelect
+              key={mechanicKey}
               step={step}
               trainMode={trainMode}
               selectedId={selectedOption}
@@ -1155,7 +1244,7 @@ export function ScenarioRunner({
 
           {running && step?.mechanic === 'choice-select' && !choiceReveal && (
             <ChoiceSelect
-              key={isElectrical ? step.id : undefined}
+              key={mechanicKey}
               step={step}
               trainMode={trainMode}
               selectedId={selectedOption}
@@ -1164,7 +1253,7 @@ export function ScenarioRunner({
           )}
 
           {running && step?.mechanic === 'choice-select' && choiceReveal && (
-            <div className="choice-reveal">
+            <div className="choice-reveal" key={`${mechanicKey}-reveal`}>
               {step.successRevealAssetId ? (
                 <img
                   src={resolveAssetSrc(step.successRevealAssetId)}
@@ -1187,6 +1276,7 @@ export function ScenarioRunner({
 
           {running && step?.mechanic === 'hazard-detect' && (
             <HazardDetect
+              key={mechanicKey}
               step={step}
               trainMode={trainMode}
               foundIds={foundHazards}
@@ -1199,6 +1289,7 @@ export function ScenarioRunner({
             step &&
             (step.mechanic === 'hotspot' || step.mechanic === 'rhythm') && (
               <div
+                key={mechanicKey}
                 className={[
                   'hotspot-with-feedback',
                   step.mechanic === 'rhythm' && rhythmIsPaused
@@ -1252,6 +1343,7 @@ export function ScenarioRunner({
 
           {running && step?.mechanic === 'hold-pressure' && (
             <HoldPressure
+              key={mechanicKey}
               step={step}
               trainMode={trainMode}
               onComplete={onHoldPressure}
@@ -1260,6 +1352,7 @@ export function ScenarioRunner({
 
           {running && step?.mechanic === 'wound-pack' && (
             <WoundPack
+              key={mechanicKey}
               step={step}
               trainMode={trainMode}
               onComplete={onWoundPack}
@@ -1268,6 +1361,7 @@ export function ScenarioRunner({
 
           {running && step?.mechanic === 'series-tap' && (
             <SeriesTap
+              key={mechanicKey}
               step={step}
               trainMode={trainMode}
               onComplete={onSeriesTap}
@@ -1276,6 +1370,7 @@ export function ScenarioRunner({
 
           {running && step?.mechanic === 'thrust-gesture' && (
             <ThrustGesture
+              key={mechanicKey}
               step={step}
               trainMode={trainMode}
               onComplete={onThrustGesture}
@@ -1284,6 +1379,7 @@ export function ScenarioRunner({
 
           {running && step?.mechanic === 'drag-place' && (
             <DragPlace
+              key={mechanicKey}
               step={step}
               trainMode={trainMode}
               onComplete={onDragPlace}
@@ -1292,6 +1388,7 @@ export function ScenarioRunner({
 
           {running && step?.mechanic === 'strap-tighten' && (
             <StrapTighten
+              key={mechanicKey}
               step={step}
               trainMode={trainMode}
               onComplete={onStrapTighten}
@@ -1300,6 +1397,7 @@ export function ScenarioRunner({
 
           {running && step?.mechanic === 'windlass-turn' && (
             <WindlassTurn
+              key={mechanicKey}
               step={step}
               trainMode={trainMode}
               onComplete={onWindlassTurn}
@@ -1308,6 +1406,7 @@ export function ScenarioRunner({
 
           {running && step?.mechanic === 'device-secure' && (
             <DeviceSecure
+              key={mechanicKey}
               step={step}
               trainMode={trainMode}
               onComplete={onDeviceSecure}
@@ -1316,6 +1415,7 @@ export function ScenarioRunner({
 
           {running && step?.mechanic === 'time-mark' && (
             <TimeMark
+              key={mechanicKey}
               step={step}
               trainMode={trainMode}
               eventTimeMs={tqAppliedAt.current || startedAt.current || Date.now()}
@@ -1325,6 +1425,7 @@ export function ScenarioRunner({
 
           {running && step?.mechanic === 'breathing-observe' && (
             <BreathingObserve
+              key={mechanicKey}
               step={step}
               trainMode={trainMode}
               onClassified={onBreathingClassified}

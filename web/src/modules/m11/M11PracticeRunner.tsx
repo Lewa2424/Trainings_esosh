@@ -13,6 +13,12 @@ import {
   type ProgressStore,
 } from '../../progress/localStore'
 import { toExternalAttemptPayload } from '../../runtime/exportTypes'
+import { PracticeStepHeader } from '../../runtime/PracticeStepHeader'
+import {
+  canTrainStepBack,
+  stepIdsBefore,
+  truncateStepResults,
+} from '../../runtime/trainStepBack'
 import {
   M11_PHASE_ORDER,
   M11_SCENE_AFTER,
@@ -21,6 +27,14 @@ import {
   type M11Phase,
 } from './m11Types'
 import './m11.css'
+
+function sceneAtPhaseStart(
+  phase: Exclude<M11Phase, 'briefing' | 'result'>,
+): string {
+  const idx = M11_PHASE_ORDER.indexOf(phase)
+  if (idx <= 0) return M11_SCENE_AFTER.indicate
+  return M11_SCENE_AFTER[M11_PHASE_ORDER[idx - 1]]
+}
 
 const INDICATE_OPTS: M11ChoiceOpt[] = [
   {
@@ -351,6 +365,31 @@ export function M11PracticeRunner({
     apply()
   }
 
+  function goToPreviousStep() {
+    if (phase === 'briefing' || phase === 'result') return
+    const idx = M11_PHASE_ORDER.indexOf(phase)
+    if (
+      !canTrainStepBack({
+        trainMode,
+        active: true,
+        stepIndex: idx,
+      })
+    ) {
+      return
+    }
+    const prev = M11_PHASE_ORDER[idx - 1]
+    stepResults.current = truncateStepResults(
+      stepResults.current,
+      stepIdsBefore(M11_PHASE_ORDER, idx - 1),
+    )
+    setRollFade(false)
+    setSelected(null)
+    setFeedback(null)
+    setFeedbackTone(null)
+    setSceneAsset(sceneAtPhaseStart(prev))
+    setPhase(prev)
+  }
+
   function onPick(
     stepId: string,
     correctId: string,
@@ -459,11 +498,18 @@ export function M11PracticeRunner({
 
       <div className="trainer__layout">
         <section className="scene-panel" aria-label={t('panel.task')}>
-          <div className="scene-panel__head">
-            <span className="scene-panel__badge">
-              {phaseTitle(phase)}
-            </span>
-          </div>
+          <PracticeStepHeader
+            trainMode={trainMode}
+            onPrevious={
+              phase !== 'briefing' &&
+              phase !== 'result' &&
+              M11_PHASE_ORDER.indexOf(phase) > 0
+                ? goToPreviousStep
+                : undefined
+            }
+          >
+            <span className="scene-panel__badge">{phaseTitle(phase)}</span>
+          </PracticeStepHeader>
           <div className="m11-scene-body">
             {phase === 'briefing' ? (
               <>

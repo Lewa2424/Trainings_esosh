@@ -9,7 +9,9 @@ import type {
   TrainerMode,
 } from '../../engine/types'
 import type { ProgressStore } from '../../progress/localStore'
+import { PracticeStepHeader } from '../../runtime/PracticeStepHeader'
 import { toExternalAttemptPayload } from '../../runtime/exportTypes'
+import { canTrainStepBack } from '../../runtime/trainStepBack'
 import { CprCycleTrainer } from './CprCycleTrainer'
 import { VentilationHold } from './VentilationHold'
 import { BREATHS_PER_CYCLE, TARGET_BPM, avgRateInRange } from './cycleLogic'
@@ -167,6 +169,7 @@ export function M09PracticeRunner({
   const [breathReset, setBreathReset] = useState(0)
   const [result, setResult] = useState<AttemptResult | null>(null)
   const [cycleHud, setCycleHud] = useState<M09Hud | null>(null)
+  const [cycleMountKey, setCycleMountKey] = useState(0)
   const prepRef = useRef({
     airwayOk: false,
     sealOk: false,
@@ -175,6 +178,11 @@ export function M09PracticeRunner({
   const stepBagRef = useRef<StepResult[]>([])
 
   const trainMode = mode === 'train'
+
+  const practiceOrder: PracticePhase[] =
+    path === 'continuous'
+      ? ['path', 'cycle-intro', 'cycle']
+      : ['path', 'airway', 'seal', 'breath-practice', 'cycle-intro', 'cycle']
 
   const onHudChange = useCallback((hud: M09Hud) => {
     setCycleHud(hud)
@@ -327,6 +335,59 @@ export function M09PracticeRunner({
       return
     }
     setBreathReset((n) => n + 1)
+  }
+
+  function goToPreviousStep() {
+    if (phase === 'briefing' || phase === 'result') return
+    const idx = practiceOrder.indexOf(phase)
+    if (
+      !canTrainStepBack({
+        trainMode,
+        active: true,
+        stepIndex: idx,
+      })
+    ) {
+      return
+    }
+    const prev = practiceOrder[idx - 1]
+    // Timed/continuous cycle returns to its intro, not a mid-compression moment.
+    const target = phase === 'cycle' ? 'cycle-intro' : prev
+    if (target === 'path') {
+      prepRef.current = {
+        airwayOk: false,
+        sealOk: false,
+        breathPracticeOk: false,
+      }
+      setPath(null)
+      stepBagRef.current = []
+    } else if (target === 'airway') {
+      prepRef.current.airwayOk = false
+      prepRef.current.sealOk = false
+      prepRef.current.breathPracticeOk = false
+      stepBagRef.current = stepBagRef.current.filter((s) => s.stepId === 'path')
+    } else if (target === 'seal') {
+      prepRef.current.sealOk = false
+      prepRef.current.breathPracticeOk = false
+      stepBagRef.current = stepBagRef.current.filter(
+        (s) => s.stepId === 'path' || s.stepId === 'airway',
+      )
+    } else if (target === 'breath-practice') {
+      prepRef.current.breathPracticeOk = false
+      setBreathPracticeCount(0)
+      setBreathReset((n) => n + 1)
+      stepBagRef.current = stepBagRef.current.filter((s) =>
+        ['path', 'airway', 'seal'].includes(s.stepId),
+      )
+    } else if (target === 'cycle-intro') {
+      stepBagRef.current = stepBagRef.current.filter(
+        (s) => s.stepId !== 'cpr-cycle' && s.stepId !== 'continuous',
+      )
+      setCycleHud(null)
+      setCycleMountKey((n) => n + 1)
+    }
+    setSelected(null)
+    setFeedback(null)
+    setPhase(target)
   }
 
   function onCycleFinished(payload: {
@@ -486,7 +547,21 @@ export function M09PracticeRunner({
 
       <div className="trainer__layout">
         <section className="panel scene-panel">
-          <div className="scene-panel__head">{phaseTitle(phase)}</div>
+          <PracticeStepHeader
+            trainMode={trainMode}
+            previousLabel={
+              phase === 'cycle' ? t('action.repeatCycleIntro') : undefined
+            }
+            onPrevious={
+              phase !== 'briefing' &&
+              phase !== 'result' &&
+              practiceOrder.indexOf(phase) > 0
+                ? goToPreviousStep
+                : undefined
+            }
+          >
+            {phaseTitle(phase)}
+          </PracticeStepHeader>
 
           <div className="m09-scene-body">
           {phase === 'briefing' ? (
@@ -612,6 +687,7 @@ export function M09PracticeRunner({
 
           {phase === 'cycle' && path ? (
             <CprCycleTrainer
+              key={cycleMountKey}
               path={path}
               trainMode={trainMode}
               onFinished={onCycleFinished}

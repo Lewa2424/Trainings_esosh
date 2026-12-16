@@ -124,6 +124,42 @@ body {
   pointer-events: none;
 }
 
+.practice-step-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 12px 14px 0;
+}
+
+.practice-step-header .scene-panel__head {
+  margin: 0;
+}
+
+.practice-step-back {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid rgba(15, 40, 50, 0.18);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.practice-step-back:hover {
+  border-color: rgba(15, 40, 50, 0.35);
+}
+
+.practice-step-back:focus-visible {
+  outline: 2px solid var(--accent, #1f6f78);
+  outline-offset: 2px;
+}
+
 .scene-panel {
   position: relative;
 }

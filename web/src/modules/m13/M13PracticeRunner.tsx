@@ -4,7 +4,13 @@ import { t } from '../../content/i18n'
 import { buildAttemptResult } from '../../engine/scoring'
 import type { AttemptResult, Scenario, StepResult, TrainerMode } from '../../engine/types'
 import { createLocalProgressStore, type ProgressStore } from '../../progress/localStore'
+import { PracticeStepHeader } from '../../runtime/PracticeStepHeader'
 import { toExternalAttemptPayload } from '../../runtime/exportTypes'
+import {
+  canTrainStepBack,
+  stepIdsBefore,
+  truncateStepResults,
+} from '../../runtime/trainStepBack'
 import { M13LimbStage, type M13SceneLayers, type M13StageEvent } from './M13LimbStage'
 import {
   M13_CASE_LIMB,
@@ -17,6 +23,21 @@ import {
 import './m13.css'
 
 const EMPTY_LAYERS: M13SceneLayers = { splint: false, dressing: false, bands: [] }
+
+/** Rebuild limb overlays from place-steps completed before the target index. */
+function layersBeforeStep(targetIdx: number): M13SceneLayers {
+  const target = M13_STEPS[targetIdx]
+  if (!target) return { ...EMPTY_LAYERS, bands: [] }
+  const layers: M13SceneLayers = { splint: false, dressing: false, bands: [] }
+  for (let i = 0; i < targetIdx; i++) {
+    const s = M13_STEPS[i]
+    if (s.case !== target.case || s.kind !== 'place') continue
+    if (s.layer === 'splint') layers.splint = true
+    else if (s.layer === 'dressing') layers.dressing = true
+    else layers.bands = [...layers.bands, ...s.targets.map((tg) => tg.box)]
+  }
+  return layers
+}
 
 type Feedback =
   | { tone: 'ok'; text: string }
@@ -56,6 +77,7 @@ export function M13PracticeRunner({
   const [stepDone, setStepDone] = useState(false)
   const [result, setResult] = useState<AttemptResult | null>(null)
   const [stoppedEarly, setStoppedEarly] = useState(false)
+  const [stageMountKey, setStageMountKey] = useState(0)
   const startedAt = useRef(0)
   const stepResults = useRef<StepResult[]>([])
   /** First error of the current tap/place step in «Перевірка» */
@@ -233,6 +255,49 @@ export function M13PracticeRunner({
     resetStepUi()
   }
 
+  function goToPreviousStep() {
+    if (!trainMode || phase === 'briefing' || phase === 'result') return
+    if (phase === 'b-intro') {
+      const prevIdx = stepIdx - 1
+      if (prevIdx < 0) return
+      stepResults.current = truncateStepResults(
+        stepResults.current,
+        stepIdsBefore(
+          M13_STEPS.map((s) => s.id),
+          prevIdx,
+        ),
+      )
+      resetStepUi()
+      setLayers(layersBeforeStep(prevIdx))
+      setStageMountKey((n) => n + 1)
+      setStepIdx(prevIdx)
+      setPhase('step')
+      return
+    }
+    if (
+      !canTrainStepBack({
+        trainMode,
+        active: phase === 'step',
+        stepIndex: stepIdx,
+      })
+    ) {
+      return
+    }
+    const prevIdx = stepIdx - 1
+    stepResults.current = truncateStepResults(
+      stepResults.current,
+      stepIdsBefore(
+        M13_STEPS.map((s) => s.id),
+        prevIdx,
+      ),
+    )
+    resetStepUi()
+    setLayers(layersBeforeStep(prevIdx))
+    setStageMountKey((n) => n + 1)
+    setStepIdx(prevIdx)
+    setPhase('step')
+  }
+
   const failed = result ? result.steps.filter((s) => !s.passed) : []
 
   return (
@@ -256,7 +321,16 @@ export function M13PracticeRunner({
 
       <div className="trainer__layout">
         <section className="scene-panel" aria-label={t('panel.task')}>
-          <div className="scene-panel__head">
+          <PracticeStepHeader
+            trainMode={trainMode}
+            onPrevious={
+              phase === 'step' && stepIdx > 0
+                ? goToPreviousStep
+                : phase === 'b-intro'
+                  ? goToPreviousStep
+                  : undefined
+            }
+          >
             <span className="scene-panel__badge">
               {phase === 'briefing'
                 ? t('m13.brief.badge')
@@ -266,7 +340,7 @@ export function M13PracticeRunner({
                     ? t('m13.case.b.title')
                     : `${t(`m13.case.${caseId}.title`)} · ${t(`m13.step.${step!.id}`)}`}
             </span>
-          </div>
+          </PracticeStepHeader>
 
           <div className="m13-body">
             {phase === 'briefing' ? (
@@ -307,7 +381,7 @@ export function M13PracticeRunner({
                 <p className="m13-task-inline">{t(step.instructionKey)}</p>
 
                 <M13LimbStage
-                  key={step.id}
+                  key={`${step.id}-${stageMountKey}`}
                   limb={M13_CASE_LIMB[caseId]}
                   layers={layers}
                   trainMode={trainMode}

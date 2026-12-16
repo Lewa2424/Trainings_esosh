@@ -10,7 +10,9 @@ import type {
 } from '../../engine/types'
 import type { ProgressStore } from '../../progress/localStore'
 import { createLocalProgressStore } from '../../progress/localStore'
+import { PracticeStepHeader } from '../../runtime/PracticeStepHeader'
 import { toExternalAttemptPayload } from '../../runtime/exportTypes'
+import { canTrainStepBack, truncateStepResults } from '../../runtime/trainStepBack'
 import '../../ui/trainer.css'
 import './aed.css'
 import { AedCompressionFragment } from './AedCompressionFragment'
@@ -90,6 +92,8 @@ export function AedTrainer({
   const [blockedShockAttempts, setBlockedShockAttempts] = useState(0)
   const [result, setResult] = useState<AttemptResult | null>(null)
   const [analysisProgress, setAnalysisProgress] = useState(0)
+  const [padsMountKey, setPadsMountKey] = useState(0)
+  const [cprMountKey, setCprMountKey] = useState(0)
 
   const startedAt = useRef(0)
   const stepResults = useRef<StepResult[]>([])
@@ -97,6 +101,28 @@ export function AedTrainer({
   const analysisRaf = useRef<number | null>(null)
   /** Avoid stale contactClear inside analysis setTimeout (same-tick setState). */
   const contactClearRef = useRef(true)
+
+  const AED_STEP_IDS_BEFORE: Record<AedPhase, string[]> = {
+    briefing: [],
+    power: [],
+    'chest-prep': ['power'],
+    pads: ['power', 'chest-prep'],
+    'clear-before-analysis': ['power', 'chest-prep', 'pads'],
+    analysis: ['power', 'chest-prep', 'pads', 'clear-before-analysis'],
+    decision: ['power', 'chest-prep', 'pads', 'clear-before-analysis', 'analysis'],
+    shock: ['power', 'chest-prep', 'pads', 'clear-before-analysis', 'analysis'],
+    'cpr-resume': [
+      'power',
+      'chest-prep',
+      'pads',
+      'clear-before-analysis',
+      'analysis',
+      'shock',
+      'post-shock-resume',
+      'no-shock-resume',
+    ],
+    result: [],
+  }
 
   function setContactClear(next: boolean) {
     contactClearRef.current = next
@@ -158,6 +184,82 @@ export function AedTrainer({
     setPhase('power')
     setStatus(t('m10.power.instruction'))
     setStatusTone('neutral')
+  }
+
+  function previousAedPhase(from: AedPhase): AedPhase | null {
+    // Timed analysis / shock / CPR resume return to the clear checkpoint.
+    if (
+      from === 'analysis' ||
+      from === 'decision' ||
+      from === 'shock' ||
+      from === 'cpr-resume'
+    ) {
+      return 'clear-before-analysis'
+    }
+    const idx = PHASE_ORDER.indexOf(from)
+    if (idx <= 0) return null
+    return PHASE_ORDER[idx - 1]
+  }
+
+  function enterPhaseFresh(target: AedPhase) {
+    clearAnalysisTimers()
+    setChoiceWrong(null)
+    setBlockedShockAttempts(0)
+    setAnalysisProgress(0)
+    setShockArmed(false)
+    stepResults.current = truncateStepResults(
+      stepResults.current,
+      AED_STEP_IDS_BEFORE[target],
+    )
+    switch (target) {
+      case 'power':
+        setPowered(false)
+        setScreen('off')
+        setContactClear(true)
+        setStatus(t('m10.power.instruction'))
+        break
+      case 'chest-prep':
+        setPowered(true)
+        setScreen('attach-pads')
+        setContactClear(true)
+        setStatus(t('m10.chest.instruction'))
+        break
+      case 'pads':
+        setPowered(true)
+        setScreen('attach-pads')
+        setContactClear(true)
+        setPadsMountKey((n) => n + 1)
+        setStatus(t('m10.pads.instruction'))
+        break
+      case 'clear-before-analysis':
+        setPowered(true)
+        setScreen('stand-clear')
+        setContactClear(true)
+        setCprMountKey((n) => n + 1)
+        setStatus(t('m10.clear.instruction'))
+        break
+      default:
+        break
+    }
+    setStatusTone('neutral')
+    setPhase(target)
+  }
+
+  function goToPreviousStep() {
+    if (
+      !canTrainStepBack({
+        trainMode,
+        active: running && phase !== 'briefing' && phase !== 'result',
+        completed,
+        stepIndex: Math.max(0, stepsForProgress.indexOf(phase)),
+      })
+    ) {
+      return
+    }
+    if (phase === 'power') return
+    const target = previousAedPhase(phase)
+    if (!target) return
+    enterPhaseFresh(target)
   }
 
   function recordStep(step: StepResult) {
@@ -522,13 +624,32 @@ export function AedTrainer({
 
       <div className="trainer__layout">
         <section className="scene-panel panel">
-          <div className="scene-panel__head">
+          <PracticeStepHeader
+            trainMode={trainMode}
+            previousLabel={
+              phase === 'analysis' ||
+              phase === 'decision' ||
+              phase === 'shock' ||
+              phase === 'cpr-resume'
+                ? t('action.repeatAedClear')
+                : undefined
+            }
+            onPrevious={
+              running &&
+              !completed &&
+              phase !== 'briefing' &&
+              phase !== 'result' &&
+              phase !== 'power'
+                ? goToPreviousStep
+                : undefined
+            }
+          >
             {completed
               ? t('scene.complete')
               : running
                 ? aedPhaseTitle(phase)
                 : t('scene.briefing')}
-          </div>
+          </PracticeStepHeader>
           <div className="scene-panel__body">
             {completed && result ? (
               <div className="completion-panel">
@@ -660,6 +781,7 @@ export function AedTrainer({
                   onShockBlocked={onShockBlocked}
                 />
                 <AedPadPlace
+                  key={padsMountKey}
                   trainMode={trainMode}
                   onComplete={onPadsComplete}
                 />
@@ -816,6 +938,7 @@ export function AedTrainer({
                   onShockBlocked={onShockBlocked}
                 />
                 <AedCompressionFragment
+                  key={cprMountKey}
                   trainMode={trainMode}
                   onComplete={onCprComplete}
                 />
