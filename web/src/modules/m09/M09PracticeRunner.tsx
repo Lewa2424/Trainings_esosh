@@ -15,6 +15,7 @@ import {
 } from '../../progress/localStore'
 import { PracticeStepHeader } from '../../runtime/PracticeStepHeader'
 import { toExternalAttemptPayload } from '../../runtime/exportTypes'
+import { orderedOptions } from '../../runtime/optionOrder'
 import { canTrainStepBack } from '../../runtime/trainStepBack'
 import { CprCycleTrainer } from './CprCycleTrainer'
 import { VentilationHold } from './VentilationHold'
@@ -162,6 +163,7 @@ export function M09PracticeRunner({
     breathPracticeOk: false,
   })
   const stepBagRef = useRef<StepResult[]>([])
+  const optionOrderRef = useRef(new Map<string, string[]>())
 
   const trainMode = mode === 'train'
 
@@ -182,6 +184,7 @@ export function M09PracticeRunner({
   function startPractice() {
     startedAt.current = Date.now()
     stepBagRef.current = []
+    optionOrderRef.current = new Map()
     prepRef.current = {
       airwayOk: false,
       sealOk: false,
@@ -442,10 +445,12 @@ export function M09PracticeRunner({
     opts: ChoiceOpt[],
     correctId: string,
     onPick: (id: string) => void,
+    scope: string,
   ) {
+    const ordered = orderedOptions(optionOrderRef.current, scope, opts)
     return (
       <div className="m09-equip-row">
-        {opts.map((o) => {
+        {ordered.map((o) => {
           const isSel = selected === o.id
           const showMark = trainMode && isSel
           return (
@@ -568,22 +573,32 @@ export function M09PracticeRunner({
           {phase === 'path' ? (
             <div className="m09-path-block">
               <div className="m09-path-list">
-                <button
-                  type="button"
-                  className="m09-path-card"
-                  onClick={() => onPath('cycle-30-2')}
-                >
-                  <strong>{t('m09.path.opt.cycle')}</strong>
-                  <span>{t('m09.path.opt.cycleDesc')}</span>
-                </button>
-                <button
-                  type="button"
-                  className="m09-path-card"
-                  onClick={() => onPath('continuous')}
-                >
-                  <strong>{t('m09.path.opt.continuous')}</strong>
-                  <span>{t('m09.path.opt.continuousDesc')}</span>
-                </button>
+                {orderedOptions(optionOrderRef.current, 'path', [
+                  { id: 'cycle-30-2' as const },
+                  { id: 'continuous' as const },
+                ]).map((item) =>
+                  item.id === 'cycle-30-2' ? (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className="m09-path-card"
+                      onClick={() => onPath('cycle-30-2')}
+                    >
+                      <strong>{t('m09.path.opt.cycle')}</strong>
+                      <span>{t('m09.path.opt.cycleDesc')}</span>
+                    </button>
+                  ) : (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className="m09-path-card"
+                      onClick={() => onPath('continuous')}
+                    >
+                      <strong>{t('m09.path.opt.continuous')}</strong>
+                      <span>{t('m09.path.opt.continuousDesc')}</span>
+                    </button>
+                  ),
+                )}
               </div>
               <p className="m09-note">{t('m09.path.note')}</p>
             </div>
@@ -594,6 +609,7 @@ export function M09PracticeRunner({
               AIRWAY_OPTS,
               'tilt',
               pickOption('tilt', 'airway', true, 'seal'),
+              'airway',
             )
           ) : null}
 
@@ -633,7 +649,7 @@ export function M09PracticeRunner({
                   setFeedback(null)
                   afterSeal()
                 }, 350)
-              })
+              }, 'seal')
             : null}
 
           {phase === 'breath-practice' ? (

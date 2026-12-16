@@ -58,6 +58,7 @@ import type { ProgressStore } from '../progress/localStore'
 import { createLocalProgressStore } from '../progress/localStore'
 import '../ui/trainer.css'
 import { toExternalAttemptPayload } from './exportTypes'
+import { orderedOptions } from './optionOrder'
 
 export interface ScenarioRunnerProps {
   scenario: Scenario
@@ -287,6 +288,7 @@ export function ScenarioRunner({
 
   const startedAt = useRef(0)
   const stepResults = useRef<StepResult[]>([])
+  const optionOrderRef = useRef(new Map<string, string[]>())
   const rhythmEvents = useRef<AssessmentEvent[]>([])
   const rhythmState = useRef<'idle' | 'ready' | 'run' | 'done'>('idle')
   const rhythmTimer = useRef<number | null>(null)
@@ -415,6 +417,7 @@ export function ScenarioRunner({
     setStatus(t('status.ready'))
     setStatusTone('neutral')
     stepResults.current = []
+    optionOrderRef.current = new Map()
     lastBreathingShown.current = null
     tqAppliedAt.current = 0
   }
@@ -1254,7 +1257,14 @@ export function ScenarioRunner({
           {running && step?.mechanic === 'image-select' && (
             <ImageSelect
               key={mechanicKey}
-              step={step}
+              step={{
+                ...step,
+                options: orderedOptions(
+                  optionOrderRef.current,
+                  step.id,
+                  step.options,
+                ),
+              }}
               trainMode={trainMode}
               selectedId={selectedOption}
               onSelect={(id, ok) => onOptionSelect('image-select', id, ok)}
@@ -1264,7 +1274,14 @@ export function ScenarioRunner({
           {running && step?.mechanic === 'choice-select' && !choiceReveal && (
             <ChoiceSelect
               key={mechanicKey}
-              step={step}
+              step={{
+                ...step,
+                options: orderedOptions(
+                  optionOrderRef.current,
+                  step.id,
+                  step.options,
+                ),
+              }}
               trainMode={trainMode}
               selectedId={selectedOption}
               onSelect={(id, ok) => onOptionSelect('choice-select', id, ok)}
@@ -1445,7 +1462,14 @@ export function ScenarioRunner({
           {running && step?.mechanic === 'breathing-observe' && (
             <BreathingObserve
               key={mechanicKey}
-              step={step}
+              step={{
+                ...step,
+                options: orderedOptions(
+                  optionOrderRef.current,
+                  step.id,
+                  step.options,
+                ),
+              }}
               trainMode={trainMode}
               onClassified={onBreathingClassified}
             />

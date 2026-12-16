@@ -6,6 +6,7 @@ import type { AttemptResult, Scenario, StepResult, TrainerMode } from '../../eng
 import { createLocalProgressStore, type ProgressStore } from '../../progress/localStore'
 import { PracticeStepHeader } from '../../runtime/PracticeStepHeader'
 import { toExternalAttemptPayload } from '../../runtime/exportTypes'
+import { orderedOptions } from '../../runtime/optionOrder'
 import {
   canTrainStepBack,
   stepIdsBefore,
@@ -80,6 +81,7 @@ export function M13PracticeRunner({
   const [stageMountKey, setStageMountKey] = useState(0)
   const startedAt = useRef(0)
   const stepResults = useRef<StepResult[]>([])
+  const optionOrderRef = useRef(new Map<string, string[]>())
   /** First error of the current tap/place step in «Перевірка» */
   const stepError = useRef<{ whyKey: string; critical: boolean } | null>(null)
   const pendingLayers = useRef<Partial<M13SceneLayers> | null>(null)
@@ -109,6 +111,7 @@ export function M13PracticeRunner({
   function start() {
     startedAt.current = Date.now()
     stepResults.current = []
+    optionOrderRef.current = new Map()
     setResult(null)
     setStoppedEarly(false)
     setLayers(EMPTY_LAYERS)
@@ -393,7 +396,11 @@ export function M13PracticeRunner({
 
                 {step.kind === 'cards' ? (
                   <div className="m13-cards">
-                    {step.options.map((o) => (
+                    {orderedOptions(
+                      optionOrderRef.current,
+                      step.id,
+                      step.options,
+                    ).map((o) => (
                       <button
                         key={o.id}
                         type="button"
@@ -412,7 +419,11 @@ export function M13PracticeRunner({
 
                 {step.kind === 'choice' ? (
                   <div className="m13-choice">
-                    {step.options.map((o) => (
+                    {orderedOptions(
+                      optionOrderRef.current,
+                      step.id,
+                      step.options,
+                    ).map((o) => (
                       <button
                         key={o.id}
                         type="button"

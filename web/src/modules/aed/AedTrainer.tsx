@@ -12,6 +12,7 @@ import type { ProgressStore } from '../../progress/localStore'
 import { createLocalProgressStore } from '../../progress/localStore'
 import { PracticeStepHeader } from '../../runtime/PracticeStepHeader'
 import { toExternalAttemptPayload } from '../../runtime/exportTypes'
+import { orderedOptions } from '../../runtime/optionOrder'
 import { canTrainStepBack, truncateStepResults } from '../../runtime/trainStepBack'
 import '../../ui/trainer.css'
 import './aed.css'
@@ -100,10 +101,22 @@ export function AedTrainer({
 
   const startedAt = useRef(0)
   const stepResults = useRef<StepResult[]>([])
+  const optionOrderRef = useRef(new Map<string, string[]>())
   const analysisTimer = useRef<number | null>(null)
   const analysisRaf = useRef<number | null>(null)
   /** Avoid stale contactClear inside analysis setTimeout (same-tick setState). */
   const contactClearRef = useRef(true)
+
+  const chestChoiceOpts = [
+    { id: 'open' as const },
+    { id: 'leave' as const },
+    { id: 'wet' as const },
+  ]
+  const clearChoiceOpts = [
+    { id: 'clear' as const },
+    { id: 'hold' as const },
+    { id: 'compress' as const },
+  ]
 
   const AED_STEP_IDS_BEFORE: Record<AedPhase, string[]> = {
     briefing: [],
@@ -191,6 +204,7 @@ export function AedTrainer({
     setStatus(t('status.ready'))
     setStatusTone('neutral')
     stepResults.current = []
+    optionOrderRef.current = new Map()
   }
 
   function start() {
@@ -743,37 +757,25 @@ export function AedTrainer({
                   onShockBlocked={onShockBlocked}
                 />
                 <div className="aed-choice">
-                  <button
-                    type="button"
-                    className="aed-choice__btn"
-                    onClick={() => onChestChoice('open')}
-                  >
-                    {t('m10.chest.opt.open')}
-                  </button>
-                  <button
-                    type="button"
-                    className={[
-                      'aed-choice__btn',
-                      choiceWrong === 'leave' ? 'is-wrong' : '',
-                    ]
-                      .filter(Boolean)
-                      .join(' ')}
-                    onClick={() => onChestChoice('leave')}
-                  >
-                    {t('m10.chest.opt.leave')}
-                  </button>
-                  <button
-                    type="button"
-                    className={[
-                      'aed-choice__btn',
-                      choiceWrong === 'wet' ? 'is-wrong' : '',
-                    ]
-                      .filter(Boolean)
-                      .join(' ')}
-                    onClick={() => onChestChoice('wet')}
-                  >
-                    {t('m10.chest.opt.wet')}
-                  </button>
+                  {orderedOptions(
+                    optionOrderRef.current,
+                    'chest-prep',
+                    chestChoiceOpts,
+                  ).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      className={[
+                        'aed-choice__btn',
+                        choiceWrong === opt.id ? 'is-wrong' : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
+                      onClick={() => onChestChoice(opt.id)}
+                    >
+                      {t(`m10.chest.opt.${opt.id}`)}
+                    </button>
+                  ))}
                   {choiceWrong && trainMode ? (
                     <p className="aed-choice__explain">
                       {t(`m10.chest.why.${choiceWrong}`)}
@@ -845,37 +847,25 @@ export function AedTrainer({
                   </div>
                   {phase === 'clear-before-analysis' ? (
                     <div className="aed-choice" style={{ marginTop: '0.65rem' }}>
-                      <button
-                        type="button"
-                        className="aed-choice__btn"
-                        onClick={() => onClearChoice('clear')}
-                      >
-                        {t('m10.clear.opt.clear')}
-                      </button>
-                      <button
-                        type="button"
-                        className={[
-                          'aed-choice__btn',
-                          choiceWrong === 'hold' ? 'is-wrong' : '',
-                        ]
-                          .filter(Boolean)
-                          .join(' ')}
-                        onClick={() => onClearChoice('hold')}
-                      >
-                        {t('m10.clear.opt.hold')}
-                      </button>
-                      <button
-                        type="button"
-                        className={[
-                          'aed-choice__btn',
-                          choiceWrong === 'compress' ? 'is-wrong' : '',
-                        ]
-                          .filter(Boolean)
-                          .join(' ')}
-                        onClick={() => onClearChoice('compress')}
-                      >
-                        {t('m10.clear.opt.compress')}
-                      </button>
+                      {orderedOptions(
+                        optionOrderRef.current,
+                        'clear-before-analysis',
+                        clearChoiceOpts,
+                      ).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          className={[
+                            'aed-choice__btn',
+                            choiceWrong === opt.id ? 'is-wrong' : '',
+                          ]
+                            .filter(Boolean)
+                            .join(' ')}
+                          onClick={() => onClearChoice(opt.id)}
+                        >
+                          {t(`m10.clear.opt.${opt.id}`)}
+                        </button>
+                      ))}
                       {choiceWrong && trainMode ? (
                         <p className="aed-choice__explain">
                           {t(

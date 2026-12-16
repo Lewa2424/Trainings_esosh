@@ -12,6 +12,7 @@ import {
   createLocalProgressStore,
   type ProgressStore,
 } from '../../progress/localStore'
+import { orderedOptions } from '../../runtime/optionOrder'
 import { toExternalAttemptPayload } from '../../runtime/exportTypes'
 import { PracticeStepHeader } from '../../runtime/PracticeStepHeader'
 import {
@@ -296,6 +297,7 @@ export function M11PracticeRunner({
   const [rollFade, setRollFade] = useState(false)
   const startedAt = useRef(0)
   const stepResults = useRef<StepResult[]>([])
+  const optionOrderRef = useRef(new Map<string, string[]>())
   const trainMode = mode === 'train'
   const stepIndex =
     phase === 'briefing' || phase === 'result'
@@ -310,6 +312,7 @@ export function M11PracticeRunner({
   function start() {
     startedAt.current = Date.now()
     stepResults.current = []
+    optionOrderRef.current = new Map()
     setResult(null)
     setSelected(null)
     setFeedback(null)
@@ -436,28 +439,39 @@ export function M11PracticeRunner({
   }
 
   function optsForPhase(): M11ChoiceOpt[] {
+    let raw: M11ChoiceOpt[] = []
     switch (phase) {
       case 'indicate':
-        return INDICATE_OPTS
+        raw = INDICATE_OPTS
+        break
       case 'near-arm':
-        return NEAR_ARM_OPTS
+        raw = NEAR_ARM_OPTS
+        break
       case 'far-arm':
-        return FAR_ARM_OPTS
+        raw = FAR_ARM_OPTS
+        break
       case 'far-leg':
-        return FAR_LEG_OPTS
+        raw = FAR_LEG_OPTS
+        break
       case 'roll':
-        return ROLL_OPTS
+        raw = ROLL_OPTS
+        break
       case 'stabilize':
-        return STABILIZE_OPTS
+        raw = STABILIZE_OPTS
+        break
       case 'airway':
-        return AIRWAY_OPTS
+        raw = AIRWAY_OPTS
+        break
       case 'observe':
-        return OBSERVE_OPTS
+        raw = OBSERVE_OPTS
+        break
       case 'deterioration':
-        return DETERIORATION_OPTS
+        raw = DETERIORATION_OPTS
+        break
       default:
         return []
     }
+    return orderedOptions(optionOrderRef.current, phase, raw)
   }
 
   function isImageStep(p: M11Phase) {
