@@ -191,12 +191,12 @@ export const firstAidCourse = {
       block: 'IV',
       blockTitleUk: 'Травми та особливі стани',
       titleUk: 'Переломи та іммобілізація',
-      kind: 'interactive',
-      status: 'planned',
+      kind: 'combined',
+      status: 'ready',
       scenarioId: 'fractures-immobilization',
       awardId: 'badge-fractures',
       summaryUk:
-        'Потренуєтесь розпізнати травму кінцівки та обрати засоби іммобілізації.',
+        'Коротке ознайомлення, потім два випадки: закритий перелом передпліччя й відкритий перелом гомілки — кровотеча, пульс, шина, фіксація.',
     },
     {
       order: 14,

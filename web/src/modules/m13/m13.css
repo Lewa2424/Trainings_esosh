@@ -1,0 +1,444 @@
+/* Scoped M13 styles — fractures and immobilization */
+
+.m13 {
+  --m13-ink: #1a2332;
+  --m13-muted: #445066;
+  --m13-line: #d5dce8;
+  --m13-ok: #1f6b45;
+  --m13-bad: #9b2c2c;
+  --m13-accent: #1d4f91;
+  color: var(--m13-ink);
+}
+
+.m13 .scene-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.m13-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 12px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+}
+
+.m13-intro p {
+  margin: 0 0 0.6rem;
+  line-height: 1.5;
+}
+
+.m13-intro__cases {
+  margin: 0 0 0.75rem;
+  padding-left: 1.2rem;
+  line-height: 1.5;
+}
+
+.m13-intro__cases li + li {
+  margin-top: 0.35rem;
+}
+
+.m13-situation {
+  margin: 0;
+  padding: 8px 12px;
+  background: #f4f7fb;
+  border-left: 3px solid var(--m13-accent);
+  border-radius: 6px;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.m13-situation__state {
+  color: var(--m13-ink);
+}
+
+/* Limb stage: frame == image box, so normalized zones map 1:1 to the picture. */
+.m13-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.m13-frame {
+  position: relative;
+  width: min(100%, 760px);
+  margin: 0 auto;
+  background: #fff;
+  /* Outline-like edge outside the box: a border would shift the image against the zones */
+  box-shadow: 0 0 0 1px var(--m13-line);
+  border-radius: 10px;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.m13-frame.is-interactive {
+  cursor: pointer;
+}
+
+.m13-frame.is-armed {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.m13-frame__img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* Rigid padded splint lying under the limb */
+.m13-splint {
+  position: absolute;
+  z-index: 0;
+  border-radius: 14px;
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.05) 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, #f59a3c 0%, #ec7a17 55%, #d9680c 100%);
+  border: 2px solid #8a4a14;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
+/* Folded triangular bandage tied across limb and splint */
+.m13-band {
+  position: absolute;
+  z-index: 3;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #d8d3c8 0%, #fbf9f4 35%, #fbf9f4 65%, #d8d3c8 100%);
+  border: 1px solid #a8a296;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+}
+
+/* Sterile gauze pad over the wound — no pressure, wound fully covered */
+.m13-dressing {
+  position: absolute;
+  z-index: 2;
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.04) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.04) 0 1px, transparent 1px 5px),
+    #fdfdfb;
+  border: 1px solid #c9c9c3;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
+.m13-target {
+  position: absolute;
+  z-index: 4;
+  border: 2px dashed rgba(37, 99, 235, 0.85);
+  background: rgba(59, 130, 246, 0.14);
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+.m13-tap-mark {
+  position: absolute;
+  z-index: 5;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-radius: 50%;
+  border: 3px solid;
+  background: rgba(255, 255, 255, 0.5);
+  pointer-events: none;
+}
+
+.m13-tap-mark.is-ok {
+  border-color: var(--m13-ok);
+}
+
+.m13-tap-mark.is-bad {
+  border-color: var(--m13-bad);
+}
+
+.m13-ghost {
+  position: absolute;
+  z-index: 6;
+  width: 72px;
+  transform: translate(-50%, -50%);
+  opacity: 0.85;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+}
+
+.m13-tray {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 8px 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.m13-tray__items {
+  display: flex;
+  gap: 12px;
+}
+
+.m13-tray__wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 96px;
+}
+
+.m13-tray__item {
+  width: 80px;
+  height: 64px;
+  padding: 4px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  cursor: grab;
+  touch-action: none;
+}
+
+.m13-tray__item img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.m13-tray__item.is-armed {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
+}
+
+.m13-tray__item.is-dragging {
+  cursor: grabbing;
+  opacity: 0.6;
+}
+
+.m13-tray__name {
+  font-size: 0.8rem;
+  line-height: 1.2;
+  text-align: center;
+  color: #334155;
+}
+
+.m13-tray__cue {
+  flex: 1 1 200px;
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  color: var(--m13-muted);
+}
+
+.m13-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.m13-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  background: #fff;
+  border: 2px solid var(--m13-line);
+  border-radius: 10px;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+
+.m13-card:hover:not(:disabled),
+.m13-card:focus-visible {
+  border-color: var(--m13-accent);
+  outline: none;
+}
+
+.m13-card.is-correct {
+  border-color: var(--m13-ok);
+}
+
+.m13-card.is-wrong {
+  border-color: var(--m13-bad);
+}
+
+.m13-card__thumb {
+  width: 100%;
+  height: 72px;
+}
+
+.m13-card__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.m13-card__name {
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.m13-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 44rem;
+}
+
+.m13-choice__btn {
+  text-align: left;
+  padding: 0.65rem 0.9rem;
+  border-radius: 0.55rem;
+  border: 1px solid var(--m13-line);
+  background: #fff;
+  font-size: 0.97rem;
+  line-height: 1.35;
+  cursor: pointer;
+  color: var(--m13-ink);
+}
+
+.m13-choice__btn:hover:not(:disabled) {
+  border-color: var(--m13-accent);
+  background: #f8fafc;
+}
+
+.m13-choice__btn:disabled {
+  cursor: default;
+}
+
+.m13-choice__btn.is-wrong {
+  border-color: var(--m13-bad);
+  background: #fef2f2;
+}
+
+.m13-choice__btn.is-correct {
+  border-color: var(--m13-ok);
+  background: #eef8f2;
+}
+
+.m13-feedback {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  background: #f4f6f9;
+  color: var(--m13-ink);
+}
+
+.m13-feedback.is-ok {
+  background: #e7f5ec;
+  border-left: 3px solid var(--m13-ok);
+}
+
+.m13-feedback.is-bad {
+  background: #fbedeb;
+  border-left: 3px solid var(--m13-bad);
+}
+
+.m13-feedback.is-bad strong {
+  color: var(--m13-bad);
+}
+
+.m13-next,
+.m13-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.m13 .side-panel__title {
+  margin: 0 0 0.65rem;
+  font-size: 1.05rem;
+}
+
+.m13-side-step {
+  margin: 0 0 0.45rem;
+  font-size: 0.92rem;
+  color: var(--m13-muted);
+}
+
+.m13-side-task {
+  margin: 0 0 0.65rem;
+  font-size: 0.98rem;
+  line-height: 1.45;
+}
+
+/* Single-column layout puts the side panel below the scene: keep the task next to the limb. */
+.m13-task-inline {
+  display: none;
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+@media (max-width: 740px) {
+  .m13-task-inline {
+    display: block;
+  }
+
+  .m13-side-task.is-step {
+    display: none;
+  }
+}
+
+.m13-hint,
+.m13-note {
+  margin: 0 0 0.65rem;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--m13-muted);
+}
+
+.m13 .completion-panel {
+  gap: 14px;
+}
+
+.m13-review {
+  padding: 0.85rem 1rem;
+  background: #fff;
+  border: 1px solid var(--m13-line);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.m13-review ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.m13-review li + li {
+  margin-top: 0.35rem;
+}
+
+@media (max-width: 900px) {
+  .m13-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .m13-body {
+    padding: 10px 10px 14px;
+  }
+
+  .m13-tray__wrap {
+    width: 84px;
+  }
+
+  .m13-card__thumb {
+    height: 60px;
+  }
+}

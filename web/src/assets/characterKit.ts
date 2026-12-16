@@ -107,6 +107,9 @@ export const assetSrc: Record<string, string> = {
   'm11-airway-open': '/assets/modules/m11/m11-airway-open.png',
   'm11-chin-down': '/assets/modules/m11/m11-chin-down.png',
   'm11-hand-covering-mouth': '/assets/modules/m11/m11-hand-covering-mouth.png',
+  // M13 — limb frames (generated, background removed; same limb across each case)
+  'm13-forearm-closed': '/assets/modules/m13/m13-forearm-closed.png',
+  'm13-shin-open': '/assets/modules/m13/m13-shin-open.png',
   'barrier-film-reference': '/assets/reference-frames/barrier-film-reference.png',
   'mask-case-reference': '/assets/reference-frames/mask-case-reference.png',
   'thermal-blanket-reference': '/assets/reference-frames/thermal-blanket-reference.png',

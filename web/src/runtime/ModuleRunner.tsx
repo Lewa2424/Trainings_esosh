@@ -4,6 +4,7 @@ import { AedTrainer } from '../modules/aed/AedTrainer'
 import type { ProgressStore } from '../progress/localStore'
 import { M09ModuleRunner } from '../modules/m09/M09ModuleRunner'
 import { M11ModuleRunner } from '../modules/m11/M11ModuleRunner'
+import { M13ModuleRunner } from '../modules/m13/M13ModuleRunner'
 import { CombinedModuleRunner } from './CombinedModuleRunner'
 import { InformationalViewer } from './InformationalViewer'
 import { ScenarioRunner } from './ScenarioRunner'
@@ -41,6 +42,9 @@ export function ModuleRunner(props: ModuleRunnerProps) {
   }
   if (scenario.id === 'recovery-position') {
     return <M11ModuleRunner {...props} />
+  }
+  if (scenario.id === 'fractures-immobilization') {
+    return <M13ModuleRunner {...props} />
   }
   if (scenario.kind === 'informational') {
     return <InformationalViewer {...props} />
