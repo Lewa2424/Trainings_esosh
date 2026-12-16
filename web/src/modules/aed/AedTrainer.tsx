@@ -48,6 +48,9 @@ const PHASE_ORDER: AedPhase[] = [
   'cpr-resume',
 ]
 
+/** Resume markers are recorded for attempt continuity, not as standalone progress steps. */
+const AED_SERVICE_STEP_IDS = new Set(['post-shock-resume', 'no-shock-resume'])
+
 const ANALYSIS_MS = 3500
 
 type ShellPhase = 'info' | 'practice'
@@ -131,16 +134,29 @@ export function AedTrainer({
 
   const trainMode = mode === 'train'
   const completed = Boolean(result)
+  /** Branch length for the chosen outcome; `decision` is UI-only, not a scored step. */
   const stepsForProgress = useMemo(() => {
-    if (deviceOutcome === 'no-shock') {
-      return PHASE_ORDER.filter((p) => p !== 'shock')
-    }
-    return PHASE_ORDER
+    return PHASE_ORDER.filter((p) => {
+      if (p === 'decision') return false
+      if (deviceOutcome === 'no-shock' && p === 'shock') return false
+      return true
+    })
   }, [deviceOutcome])
 
+  const progressStepResults = useMemo(() => {
+    if (!result) return []
+    return result.steps.filter((s) => !AED_SERVICE_STEP_IDS.has(s.stepId))
+  }, [result])
+
+  const completedProgressSteps = progressStepResults.filter((s) => s.passed).length
+
   const stepDisplay = (() => {
-    if (completed) return stepsForProgress.length
+    if (completed) return completedProgressSteps
     if (!running || phase === 'briefing' || phase === 'result') return 0
+    if (phase === 'decision') {
+      const analysisIdx = stepsForProgress.indexOf('analysis')
+      return analysisIdx >= 0 ? analysisIdx + 1 : stepsForProgress.length
+    }
     const idx = stepsForProgress.indexOf(phase)
     return idx >= 0 ? idx + 1 : stepsForProgress.length
   })()
@@ -663,11 +679,11 @@ export function AedTrainer({
                       : t('m10.result.trainFail')}
                 </p>
                 <p className="completion-panel__progress">
-                  {t('result.progressDone')}: {stepsForProgress.length}/
+                  {t('result.progressDone')}: {completedProgressSteps}/
                   {stepsForProgress.length}
                 </p>
                 <ul className="completion-panel__steps">
-                  {result.steps.map((s) => (
+                  {progressStepResults.map((s) => (
                     <li
                       key={`${s.stepId}-${s.metrics?.from ?? ''}`}
                       className={s.passed ? 'is-ok' : 'is-bad'}

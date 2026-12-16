@@ -1137,9 +1137,10 @@ export function ScenarioRunner({
   ).length
 
   const stepTotal = scenario.steps.length
-  const completedSteps = isElectrical && result
+  /** Successful steps only — early critical exit must not count unfinished work. */
+  const completedSteps = result
     ? result.steps.filter((s) => s.passed).length
-    : stepTotal
+    : 0
   const stepDisplay = completed
     ? completedSteps
     : running
