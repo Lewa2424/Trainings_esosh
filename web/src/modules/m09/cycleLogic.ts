@@ -11,7 +11,7 @@ export const BREATH_TARGET_MS = 1000
 export const BREATH_MIN_RISE_MS = 700
 /** Upper soft bound for educational «not excessive» hold cue. */
 export const BREATH_MAX_GOOD_MS = 1400
-/** MOZ №441 draft: ≤10 s for two breaths (trainer pause budget). */
+/** MOZ №441: 10 s is the compression-pause budget, not the time allowed for two breaths. The timer measures the whole pause. */
 export const VENTILATION_PAUSE_BUDGET_MS = 10_000
 /** Compressions per adult 30:2 cycle (educational count). */
 export const COMPRESSIONS_PER_CYCLE = 30
