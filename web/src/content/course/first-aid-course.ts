@@ -205,11 +205,11 @@ export const firstAidCourse = {
       blockTitleUk: 'Травми та особливі стани',
       titleUk: 'Опіки',
       kind: 'informational',
-      status: 'planned',
+      status: 'ready',
       scenarioId: 'burns',
       awardId: 'ack-burns',
       summaryUk:
-        'Дізнаєтесь базові кроки: охолодження, пов’язка та чого уникати при опіках.',
+        'Види й ступені термічних опіків, алгоритм охолодження та пов’язки, заборони й ознаки небезпеки.',
     },
     {
       order: 15,
