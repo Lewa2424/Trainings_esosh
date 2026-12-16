@@ -298,8 +298,39 @@
   }
 }
 
+/* Tablet: three columns make the wide frames too small to compare head/hand details */
+@media (min-width: 421px) and (max-width: 900px) {
+  .m11-equip-row {
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
+  }
+
+  .m11-equip-card {
+    display: grid;
+    grid-template-columns: minmax(0, 240px) 1fr;
+    align-items: center;
+    column-gap: 0.85rem;
+    row-gap: 0.45rem;
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+  }
+
+  .m11-equip-card__thumb {
+    height: 95px;
+  }
+
+  .m11-equip-card__why {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (max-width: 420px) {
   .m11-equip-row {
     grid-template-columns: 1fr;
+  }
+
+  /* Single column: let the wide frame fill the card so head/hand details stay readable */
+  .m11-equip-card__thumb {
+    height: 100px;
   }
 }

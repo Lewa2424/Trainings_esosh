@@ -24,32 +24,42 @@ export interface M11ChoiceOpt {
 }
 
 /**
- * Working-scene asset after the step is completed.
- * Frames are the best available from the M07–11 pack; gaps are in asset-backlog.
+ * Working-scene asset after the step is completed (M11 v03 sequence set).
+ * Each frame keeps the limb positions achieved by all previous steps.
  */
 export const M11_SCENE_AFTER: Record<
   Exclude<M11Phase, 'briefing' | 'result'>,
   string
 > = {
-  indicate: 'recovery-supine-reference',
-  'near-arm': 'recovery-arm-position-a',
-  'far-arm': 'recovery-arm-position-a',
-  'far-leg': 'recovery-knee-bent',
-  roll: 'recovery-side-position-a',
-  stabilize: 'recovery-side-position-a',
-  airway: 'recovery-side-position-a',
-  observe: 'recovery-side-position-a',
-  deterioration: 'recovery-supine-reference',
+  indicate: 'm11-supine-reference',
+  'near-arm': 'm11-arm-position-a',
+  'far-arm': 'm11-far-hand-cheek',
+  'far-leg': 'm11-knee-bent',
+  roll: 'm11-turned',
+  stabilize: 'm11-stabilized',
+  airway: 'm11-airway-open',
+  observe: 'm11-airway-open',
+  deterioration: 'm11-airway-open',
 }
 
-/** Natural sizes of recovery frames — scene frame uses exact aspect (no letterbox). */
+/**
+ * Natural sizes of M11 frames. All frames share one camera framing and the same
+ * crop band, so equal display width gives the person an equal scale.
+ */
+const M11_FRAME = { w: 1344, h: 533 }
 export const M11_SCENE_NATURAL: Record<string, { w: number; h: number }> = {
-  'recovery-supine-reference': { w: 249, h: 60 },
-  'recovery-arm-position-a': { w: 1906, h: 577 },
-  'recovery-arm-position-b': { w: 745, h: 206 },
-  'recovery-knee-bent': { w: 1417, h: 497 },
-  'recovery-side-position-a': { w: 243, h: 72 },
-  'recovery-side-position-b': { w: 262, h: 68 },
+  'm11-supine-reference': { w: 1672, h: 663 },
+  'm11-arm-position-a': M11_FRAME,
+  'm11-arm-position-b': M11_FRAME,
+  'm11-far-hand-cheek': M11_FRAME,
+  'm11-knee-bent': M11_FRAME,
+  'm11-turned': M11_FRAME,
+  'm11-prone-wrong': M11_FRAME,
+  'm11-stabilized': M11_FRAME,
+  'm11-leg-unstable': M11_FRAME,
+  'm11-airway-open': M11_FRAME,
+  'm11-chin-down': M11_FRAME,
+  'm11-hand-covering-mouth': M11_FRAME,
 }
 
 export const M11_PHASE_ORDER: Exclude<M11Phase, 'briefing' | 'result'>[] = [

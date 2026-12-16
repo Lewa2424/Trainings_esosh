@@ -8,7 +8,10 @@ import type {
   StepResult,
   TrainerMode,
 } from '../../engine/types'
-import type { ProgressStore } from '../../progress/localStore'
+import {
+  createLocalProgressStore,
+  type ProgressStore,
+} from '../../progress/localStore'
 import { toExternalAttemptPayload } from '../../runtime/exportTypes'
 import {
   M11_PHASE_ORDER,
@@ -18,46 +21,6 @@ import {
   type M11Phase,
 } from './m11Types'
 import './m11.css'
-
-function createM11ProgressStore(): ProgressStore {
-  const KEY = 'esosh.progress.v1-m11'
-  return {
-    load() {
-      try {
-        const raw = localStorage.getItem(KEY)
-        if (!raw) return { attempts: [], awards: [] }
-        const parsed = JSON.parse(raw) as {
-          attempts?: AttemptResult[]
-          awards?: string[]
-        }
-        return {
-          attempts: Array.isArray(parsed.attempts) ? parsed.attempts : [],
-          awards: Array.isArray(parsed.awards) ? parsed.awards : [],
-        }
-      } catch {
-        return { attempts: [], awards: [] }
-      }
-    },
-    saveAttempt(result) {
-      const current = this.load()
-      const awards =
-        result.passed &&
-        result.awardId &&
-        !current.awards.includes(result.awardId)
-          ? [...current.awards, result.awardId]
-          : current.awards
-      const next = {
-        attempts: [...current.attempts, result],
-        awards,
-      }
-      localStorage.setItem(KEY, JSON.stringify(next))
-      return next
-    },
-    voidRemoteVerification() {
-      /* demo shell */
-    },
-  }
-}
 
 const INDICATE_OPTS: M11ChoiceOpt[] = [
   {
@@ -85,18 +48,18 @@ const INDICATE_OPTS: M11ChoiceOpt[] = [
 const NEAR_ARM_OPTS: M11ChoiceOpt[] = [
   {
     id: 'near-out',
-    assetId: 'recovery-arm-position-a',
+    assetId: 'm11-arm-position-a',
     labelKey: 'm11.nearArm.opt.out',
   },
   {
     id: 'near-chest',
-    assetId: 'recovery-arm-position-b',
+    assetId: 'm11-arm-position-b',
     labelKey: 'm11.nearArm.opt.chest',
     wrongExplainKey: 'm11.nearArm.why.chest',
   },
   {
     id: 'supine',
-    assetId: 'recovery-supine-reference',
+    assetId: 'm11-supine-reference',
     labelKey: 'm11.nearArm.opt.supine',
     wrongExplainKey: 'm11.nearArm.why.supine',
   },
@@ -128,18 +91,18 @@ const FAR_ARM_OPTS: M11ChoiceOpt[] = [
 const FAR_LEG_OPTS: M11ChoiceOpt[] = [
   {
     id: 'bent',
-    assetId: 'recovery-knee-bent',
+    assetId: 'm11-knee-bent',
     labelKey: 'm11.farLeg.opt.bent',
   },
   {
     id: 'straight',
-    assetId: 'recovery-arm-position-a',
+    assetId: 'm11-far-hand-cheek',
     labelKey: 'm11.farLeg.opt.straight',
     wrongExplainKey: 'm11.farLeg.why.straight',
   },
   {
     id: 'already-side',
-    assetId: 'recovery-side-position-a',
+    assetId: 'm11-turned',
     labelKey: 'm11.farLeg.opt.side',
     wrongExplainKey: 'm11.farLeg.why.side',
   },
@@ -148,18 +111,18 @@ const FAR_LEG_OPTS: M11ChoiceOpt[] = [
 const ROLL_OPTS: M11ChoiceOpt[] = [
   {
     id: 'side',
-    assetId: 'recovery-side-position-a',
+    assetId: 'm11-turned',
     labelKey: 'm11.roll.opt.side',
   },
   {
     id: 'supine',
-    assetId: 'recovery-knee-bent',
+    assetId: 'm11-knee-bent',
     labelKey: 'm11.roll.opt.supine',
     wrongExplainKey: 'm11.roll.why.supine',
   },
   {
     id: 'prone',
-    assetId: 'recovery-side-position-b',
+    assetId: 'm11-prone-wrong',
     labelKey: 'm11.roll.opt.faceDown',
     wrongExplainKey: 'm11.roll.why.faceDown',
   },
@@ -168,18 +131,18 @@ const ROLL_OPTS: M11ChoiceOpt[] = [
 const STABILIZE_OPTS: M11ChoiceOpt[] = [
   {
     id: 'stable',
-    assetId: 'recovery-side-position-a',
+    assetId: 'm11-stabilized',
     labelKey: 'm11.stabilize.opt.stable',
   },
   {
     id: 'legs-together',
-    assetId: 'recovery-side-position-b',
+    assetId: 'm11-leg-unstable',
     labelKey: 'm11.stabilize.opt.together',
     wrongExplainKey: 'm11.stabilize.why.together',
   },
   {
     id: 'back',
-    assetId: 'recovery-supine-reference',
+    assetId: 'm11-supine-reference',
     labelKey: 'm11.stabilize.opt.back',
     wrongExplainKey: 'm11.stabilize.why.back',
   },
@@ -188,18 +151,18 @@ const STABILIZE_OPTS: M11ChoiceOpt[] = [
 const AIRWAY_OPTS: M11ChoiceOpt[] = [
   {
     id: 'open',
-    assetId: 'recovery-side-position-a',
+    assetId: 'm11-airway-open',
     labelKey: 'm11.airway.opt.open',
   },
   {
     id: 'chin-down',
-    assetId: 'recovery-side-position-b',
+    assetId: 'm11-chin-down',
     labelKey: 'm11.airway.opt.chinDown',
     wrongExplainKey: 'm11.airway.why.chinDown',
   },
   {
     id: 'cover',
-    assetId: 'recovery-hand-covering-mouth',
+    assetId: 'm11-hand-covering-mouth',
     labelKey: 'm11.airway.opt.cover',
     wrongExplainKey: 'm11.airway.why.cover',
     critical: true,
@@ -306,7 +269,7 @@ export function M11PracticeRunner({
   hasNextModule,
 }: M11PracticeRunnerProps) {
   const store = useMemo(
-    () => progressStore ?? createM11ProgressStore(),
+    () => progressStore ?? createLocalProgressStore(),
     [progressStore],
   )
   const [mode, setMode] = useState<TrainerMode>('train')
@@ -362,6 +325,7 @@ export function M11PracticeRunner({
   }
 
   function advanceAfterCorrect(from: M11Phase) {
+    if (from === 'briefing' || from === 'result') return
     const next = NEXT[from]
     if (!next) return
     if (next === 'result') {
@@ -813,11 +777,18 @@ function hintKey(phase: M11Phase): string | null {
   return map[phase] ?? null
 }
 
+const SCENE_CAPTION: Record<string, string> = {
+  'm11-supine-reference': 'supine',
+  'm11-arm-position-a': 'arms',
+  'm11-far-hand-cheek': 'cheek',
+  'm11-knee-bent': 'knee',
+  'm11-turned': 'turned',
+  'm11-stabilized': 'stabilized',
+  'm11-airway-open': 'side',
+}
+
 function sceneKey(assetId: string): string {
-  if (assetId.includes('knee')) return 'knee'
-  if (assetId.includes('side-position')) return 'side'
-  if (assetId.includes('arm-position')) return 'arms'
-  return 'supine'
+  return SCENE_CAPTION[assetId] ?? 'supine'
 }
 
 function whyKeyFor(stepId: string, optionId: string): string | null {

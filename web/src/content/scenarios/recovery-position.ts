@@ -10,7 +10,7 @@ export const recoveryPositionScenario: Scenario = {
   version: '0.2.0-draft',
   contentVersion: '0.2.0-draft',
   scoringVersion: '0.2.0-draft',
-  assetKitVersion: 'library@0.2.0+m11-recovery-v02',
+  assetKitVersion: 'library@0.2.0+m11-recovery-v03',
   localeDefault: 'uk',
   kind: 'combined',
   titleKey: 'm11.title',
@@ -19,7 +19,7 @@ export const recoveryPositionScenario: Scenario = {
   modes: ['train', 'exam'],
   reviewStatus: 'draft',
   info: {
-    heroAssetId: 'recovery-side-position-a',
+    heroAssetId: 'm11-airway-open',
     acknowledgeKey: 'nav.continuePractice',
     acknowledgmentId: 'ack-recovery-position-read',
     acknowledgmentLabelKey: 'm11.ackLabel',
@@ -32,7 +32,7 @@ export const recoveryPositionScenario: Scenario = {
     ],
   },
   ui: {
-    previewAssetIds: ['recovery-side-position-a', 'recovery-supine-reference'],
+    previewAssetIds: ['m11-airway-open', 'm11-supine-reference'],
     showStepProgress: true,
     showRhythmMetrics: false,
   },
@@ -73,17 +73,17 @@ export const recoveryPositionScenario: Scenario = {
       options: [
         {
           id: 'near-out',
-          assetId: 'recovery-arm-position-a',
+          assetId: 'm11-arm-position-a',
           labelKey: 'm11.nearArm.opt.out',
         },
         {
           id: 'near-chest',
-          assetId: 'recovery-arm-position-b',
+          assetId: 'm11-arm-position-b',
           labelKey: 'm11.nearArm.opt.chest',
         },
         {
           id: 'supine',
-          assetId: 'recovery-supine-reference',
+          assetId: 'm11-supine-reference',
           labelKey: 'm11.nearArm.opt.supine',
         },
       ],
@@ -114,12 +114,12 @@ export const recoveryPositionScenario: Scenario = {
       options: [
         {
           id: 'bent',
-          assetId: 'recovery-knee-bent',
+          assetId: 'm11-knee-bent',
           labelKey: 'm11.farLeg.opt.bent',
         },
         {
           id: 'straight',
-          assetId: 'recovery-arm-position-a',
+          assetId: 'm11-far-hand-cheek',
           labelKey: 'm11.farLeg.opt.straight',
         },
       ],
@@ -134,12 +134,12 @@ export const recoveryPositionScenario: Scenario = {
       options: [
         {
           id: 'side',
-          assetId: 'recovery-side-position-a',
+          assetId: 'm11-turned',
           labelKey: 'm11.roll.opt.side',
         },
         {
           id: 'supine',
-          assetId: 'recovery-knee-bent',
+          assetId: 'm11-knee-bent',
           labelKey: 'm11.roll.opt.supine',
         },
       ],
@@ -154,12 +154,12 @@ export const recoveryPositionScenario: Scenario = {
       options: [
         {
           id: 'stable',
-          assetId: 'recovery-side-position-a',
+          assetId: 'm11-stabilized',
           labelKey: 'm11.stabilize.opt.stable',
         },
         {
           id: 'together',
-          assetId: 'recovery-side-position-b',
+          assetId: 'm11-leg-unstable',
           labelKey: 'm11.stabilize.opt.together',
         },
       ],
@@ -174,12 +174,12 @@ export const recoveryPositionScenario: Scenario = {
       options: [
         {
           id: 'open',
-          assetId: 'recovery-side-position-a',
+          assetId: 'm11-airway-open',
           labelKey: 'm11.airway.opt.open',
         },
         {
           id: 'cover',
-          assetId: 'recovery-hand-covering-mouth',
+          assetId: 'm11-hand-covering-mouth',
           labelKey: 'm11.airway.opt.cover',
         },
       ],
