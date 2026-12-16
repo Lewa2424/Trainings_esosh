@@ -82,14 +82,17 @@ export function TourniquetLimbStage({
 
   const bandY = (TQ_BAND.cy - TQ_BAND.h / 2) * 100
   const bandH = TQ_BAND.h * 100
-  const bandX = TQ_BAND.x0 * 100
-  const bandW = (TQ_BAND.x1 - TQ_BAND.x0) * 100
   const cy = TQ_BAND.cy * 100
   const wlX = TQ_BAND.wlCx * 100
+  /** Front of the band only — inset from the photo edges so it reads as wrapped, not a bar. */
+  const strapL = 18
+  const strapR = 82
+  const strapT = bandY + 0.15
+  const strapB = bandY + bandH - 0.15
 
-  /** Free end stays on-limb (band starts at x0≈0.10). */
-  const freeLen = (0.08 - strapPull * 0.05) * 100
-  const freeX = Math.max(1.5, bandX - freeLen)
+  /** Free end stays just left of the buckle, still inside the pull hit zone. */
+  const freeLen = (0.07 - strapPull * 0.035) * 100
+  const freeX = Math.max(2, strapL - freeLen)
 
   /** Full-length windlass always; secured lies in the clip, not truncated. */
   const rodAngle =
@@ -129,9 +132,10 @@ export function TourniquetLimbStage({
           >
             <defs>
               <linearGradient id="tqStrapGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#3a3a3a" />
-                <stop offset="45%" stopColor="#1c1c1c" />
-                <stop offset="100%" stopColor="#0a0a0a" />
+                <stop offset="0%" stopColor="#6a6a6a" />
+                <stop offset="18%" stopColor="#3a3a3a" />
+                <stop offset="55%" stopColor="#242424" />
+                <stop offset="100%" stopColor="#141414" />
               </linearGradient>
               <linearGradient id="tqBuckleGrad" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stopColor="#4a4a4a" />
@@ -154,66 +158,58 @@ export function TourniquetLimbStage({
               </filter>
             </defs>
 
-            {/* Main nylon band */}
+            {/* Wrapped front of the band: straight across the thigh, ends turning around the limb. */}
             <g filter="url(#tqSoftShadow)">
-              <rect
+              <path
                 className="tq-limb__strap"
-                x={bandX}
-                y={bandY}
-                width={bandW}
-                height={bandH}
-                rx={1.1}
                 fill="url(#tqStrapGrad)"
+                d={`M ${strapL + 2.4} ${strapT}
+                    Q ${wlX} ${strapT - 0.35} ${strapR - 2.4} ${strapT}
+                    Q ${strapR + 1.6} ${cy} ${strapR - 2.4} ${strapB}
+                    Q ${wlX} ${strapB + 0.35} ${strapL + 2.4} ${strapB}
+                    Q ${strapL - 1.6} ${cy} ${strapL + 2.4} ${strapT}
+                    Z`}
               />
-              {/* Weave ribs */}
-              {Array.from({ length: 9 }, (_, i) => {
-                const x = bandX + 4 + i * ((bandW - 8) / 8)
+              {Array.from({ length: 7 }, (_, i) => {
+                const x = strapL + 6 + i * ((strapR - strapL - 12) / 6)
                 return (
                   <line
                     key={i}
                     className="tq-limb__strap-rib"
                     x1={x}
-                    y1={bandY + 0.7}
+                    y1={strapT + 0.7}
                     x2={x}
-                    y2={bandY + bandH - 0.7}
+                    y2={strapB - 0.7}
                   />
                 )
               })}
-              <rect
-                className="tq-limb__strap-edge"
-                x={bandX}
-                y={bandY}
-                width={bandW}
-                height={bandH}
-                rx={1.1}
-              />
             </g>
 
-            {/* Friction buckle */}
+            {/* Friction buckle sits on the near edge of the limb, not in the margin. */}
             <g filter="url(#tqSoftShadow)">
               <rect
                 className="tq-limb__buckle"
-                x={bandX - 2.6}
-                y={bandY - 1.1}
-                width={7.2}
-                height={bandH + 2.2}
+                x={strapL - 1.2}
+                y={strapT - 0.7}
+                width={6.4}
+                height={strapB - strapT + 1.4}
                 rx={0.7}
                 fill="url(#tqBuckleGrad)"
               />
               <rect
                 className="tq-limb__buckle-slot"
-                x={bandX - 1.1}
-                y={bandY + 1.1}
-                width={2.8}
-                height={bandH - 2.2}
+                x={strapL + 0.2}
+                y={strapT + 0.9}
+                width={2.4}
+                height={strapB - strapT - 1.8}
                 rx={0.35}
               />
               <rect
                 className="tq-limb__buckle-bar"
-                x={bandX + 1.4}
-                y={bandY + 0.9}
-                width={1.1}
-                height={bandH - 1.8}
+                x={strapL + 2.6}
+                y={strapT + 0.7}
+                width={1}
+                height={strapB - strapT - 1.4}
                 rx={0.25}
               />
             </g>
@@ -226,10 +222,10 @@ export function TourniquetLimbStage({
               ]
                 .filter(Boolean)
                 .join(' ')}
-              d={`M ${bandX + 0.2} ${cy - bandH * 0.28}
-                  L ${freeX + 0.4} ${cy - 0.2 + strapPull * 1.6}
-                  Q ${freeX - 0.3} ${cy + 1.1 + strapPull * 1.8} ${freeX + 0.5} ${cy + bandH * 0.42 + strapPull * 1.8}
-                  L ${bandX + 0.2} ${cy + bandH * 0.32}
+              d={`M ${strapL + 0.4} ${cy - bandH * 0.22}
+                  L ${freeX + 0.4} ${cy - 0.15 + strapPull * 1.4}
+                  Q ${freeX - 0.2} ${cy + 1 + strapPull * 1.5} ${freeX + 0.5} ${cy + bandH * 0.36 + strapPull * 1.5}
+                  L ${strapL + 0.4} ${cy + bandH * 0.26}
                   Z`}
               fill="url(#tqStrapGrad)"
             />

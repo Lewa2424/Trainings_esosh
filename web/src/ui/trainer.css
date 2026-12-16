@@ -3021,9 +3021,13 @@ body {
   z-index: 2;
 }
 
-.tq-limb__strap {
-  stroke: rgba(255, 255, 255, 0.18);
-  stroke-width: 0.35;
+.tq-limb__strap,
+.tq-limb__free-end,
+.tq-limb__buckle,
+.tq-limb__bridge {
+  stroke: #f4efe6;
+  stroke-width: 0.85;
+  paint-order: stroke fill;
 }
 
 .tq-limb__strap-edge {
@@ -3040,8 +3044,8 @@ body {
 }
 
 .tq-limb__buckle {
-  stroke: rgba(255, 255, 255, 0.28);
-  stroke-width: 0.35;
+  stroke: #f4efe6;
+  stroke-width: 0.7;
 }
 
 .tq-limb__buckle-slot {
@@ -3056,8 +3060,8 @@ body {
 }
 
 .tq-limb__free-end {
-  stroke: rgba(255, 255, 255, 0.2);
-  stroke-width: 0.35;
+  stroke: #f4efe6;
+  stroke-width: 0.7;
 }
 
 .tq-limb__free-tip {
@@ -3128,8 +3132,8 @@ body {
 }
 
 .tq-limb__bridge {
-  stroke: rgba(255, 255, 255, 0.22);
-  stroke-width: 0.3;
+  stroke: #f4efe6;
+  stroke-width: 0.65;
 }
 
 .tq-limb__clip {
