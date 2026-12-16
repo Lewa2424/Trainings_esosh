@@ -1,0 +1,145 @@
+{
+  "base": "http://127.0.0.1:5173/",
+  "generatedAt": "2026-12-16T14:35:52.087Z",
+  "consoleErrors": [],
+  "pageErrors": [],
+  "results": [
+    {
+      "id": 1,
+      "status": "PASS",
+      "actions": [
+        "Opened M09",
+        "Started exam",
+        "Chose continuous path",
+        "Compression board visible — running 60 presses",
+        "Completed cycle attempt",
+        "Catalog status after pass: Пройдено",
+        "Catalog after reload: Пройдено"
+      ],
+      "expected": "M09 exam pass persists as «Пройдено» with award after catalog return and reload",
+      "actual": "status1=Пройдено; status2=Пройдено; awards=[\"ack-rescue-breaths-read\",\"badge-cpr-cycle\"]; attempts=2; uiPassedish=true; resultVisible=false",
+      "defects": [],
+      "shots": [
+        "E:\\Programming\\Trainings\\docs\\qa\\acceptance-7fixes\\01-m09-result.png",
+        "E:\\Programming\\Trainings\\docs\\qa\\acceptance-7fixes\\01-m09-catalog.png",
+        "E:\\Programming\\Trainings\\docs\\qa\\acceptance-7fixes\\01-m09-catalog-reload.png"
+      ]
+    },
+    {
+      "id": 2,
+      "status": "FAIL",
+      "actions": [
+        "M05 exam started",
+        "Progress shown as 0/10",
+        "M10 early fail progress 1/7",
+        "M10 train start for shock"
+      ],
+      "expected": "Early fail progress < 100%; M10 shock + no-shock pass; early M10 fail",
+      "actual": "m05FailedProgressOk=true; m10={\"shock\":null,\"noShock\":null,\"earlyFail\":false}",
+      "defects": [
+        "M10 early fail did not show incomplete progress / critical stop",
+        "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /Розряд|Shock/i }).first()\n    - locator resolved to <button type=\"button\" aria-disabled=\"true\" aria-label=\"Кнопка розряду АЗД\" class=\"aed-device__btn aed-device__btn--shock is-inactive\"></button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is not enabled\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is not enabled\n    - retrying click action\n      - waiting 100ms\n    57 × waiting for element to be visible, enabled and stable\n       - element is not enabled\n     - retrying click action\n       - waiting 500ms\n"
+      ],
+      "shots": [
+        "E:\\Programming\\Trainings\\docs\\qa\\acceptance-7fixes\\02-m05-fail-progress.png",
+        "E:\\Programming\\Trainings\\docs\\qa\\acceptance-7fixes\\02-m10-early-fail.png",
+        "E:\\Programming\\Trainings\\docs\\qa\\acceptance-7fixes\\02-m10-error.png"
+      ]
+    },
+    {
+      "id": 3,
+      "status": "PASS",
+      "actions": [
+        "m05: started train",
+        "m05: clicked last option as wrong candidate",
+        "m06: started train",
+        "m06: clicked last option as wrong candidate",
+        "m07: started train",
+        "m07: clicked last option as wrong candidate",
+        "m08: started train",
+        "m08: clicked wrong «Руки зімкнені на животі нижче груднини»"
+      ],
+      "expected": "Wrong options in M05–M08 show specific explanations; readable, no overlap",
+      "actual": "m05=true m06=true m07=true m08=true",
+      "defects": [],
+      "shots": [
+        "E:\\Programming\\Trainings\\docs\\qa\\acceptance-7fixes\\03-m05.png",
+        "E:\\Programming\\Trainings\\docs\\qa\\acceptance-7fixes\\03-m05-mobile.png",
+        "E:\\Programming\\Trainings\\docs\\qa\\acceptance-7fixes\\03-m06.png",
+        "E:\\Programming\\Trainings\\docs\\qa\\acceptance-7fixes\\03-m06-mobile.png",
+        "E:\\Programming\\Trainings\\docs\\qa\\acceptance-7fixes\\03-m07.png",
+        "E:\\Programming\\Trainings\\docs\\qa\\acceptance-7fixes\\03-m07-mobile.png",
+        "E:\\Programming\\Trainings\\docs\\qa\\acceptance-7fixes\\03-m08.png",
+        "E:\\Programming\\Trainings\\docs\\qa\\acceptance-7fixes\\03-m08-mobile.png"
+      ]
+    },
+    {
+      "id": 4,
+      "status": "FAIL",
+      "actions": [
+        "Накладання турнікета attempt 1: Припинити надання допомоги. | Чекати прибуття медиків, не виконуючи інших дій. | Застосувати кровоспинний турнікет.",
+        "Накладання турнікета attempt 2: Застосувати кровоспинний турнікет. | Припинити надання допомоги. | Чекати прибуття медиків, не виконуючи інших дій.",
+        "Накладання турнікета attempt 3: Чекати прибуття медиків, не виконуючи інших дій. | Припинити надання допомоги. | Застосувати кровоспинний турнікет."
+      ],
+      "expected": "Shuffle behaviour",
+      "actual": "TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /Почати/i }).first()\n",
+      "defects": [
+        "TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /Почати/i }).first()\n"
+      ],
+      "shots": [
+        "E:\\Programming\\Trainings\\docs\\qa\\acceptance-7fixes\\04-shuffle-m05-last.png",
+        "E:\\Programming\\Trainings\\docs\\qa\\acceptance-7fixes\\04-error.png"
+      ]
+    },
+    {
+      "id": 5,
+      "status": "FAIL",
+      "actions": [
+        "M08 train started"
+      ],
+      "expected": "Reach rhythm, exit, no save",
+      "actual": "Could not reach compression rhythm step",
+      "defects": [
+        "Rhythm UI not reached"
+      ],
+      "shots": [
+        "E:\\Programming\\Trainings\\docs\\qa\\acceptance-7fixes\\05-no-rhythm.png"
+      ]
+    },
+    {
+      "id": 6,
+      "status": "PASS",
+      "actions": [
+        "Opened M12",
+        "Found i1=true i3=true"
+      ],
+      "expected": "Both updated M12 priority sentences visible and readable",
+      "actual": "has1=true has3=true overflow=[]",
+      "defects": [],
+      "shots": [
+        "E:\\Programming\\Trainings\\docs\\qa\\acceptance-7fixes\\06-m12-desktop.png",
+        "E:\\Programming\\Trainings\\docs\\qa\\acceptance-7fixes\\06-m12-mobile.png"
+      ]
+    },
+    {
+      "id": 7,
+      "status": "FAIL",
+      "actions": [
+        "M13 train started",
+        "Pulse instruction present: false"
+      ],
+      "expected": "Radial instruction; radial tap OK; ulnar tap shows specific explanation",
+      "actual": "hasInstr=false; radialOk=true; ulnarExplain=false",
+      "defects": [
+        "Updated radial pulse instruction not found",
+        "Ulnar wrong-tap explanation mismatch or zone reaction incorrect"
+      ],
+      "shots": [
+        "E:\\Programming\\Trainings\\docs\\qa\\acceptance-7fixes\\07-m13-pulse-instruction.png",
+        "E:\\Programming\\Trainings\\docs\\qa\\acceptance-7fixes\\07-m13-radial-tap.png",
+        "E:\\Programming\\Trainings\\docs\\qa\\acceptance-7fixes\\07-m13-ulnar-tap.png"
+      ]
+    }
+  ],
+  "verdict": "NOT READY FOR DEMO"
+}

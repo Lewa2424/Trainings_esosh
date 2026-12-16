@@ -1,10 +1,69 @@
+# Dependencies & builds
 node_modules/
-web/dist/
 web/node_modules/
+web/dist/
+**/dist/
+**/dist-ssr/
+
+# Logs & OS
 .DS_Store
+Thumbs.db
 *.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
+secrets/
+
+# Editor / tooling caches
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.playwright-mcp/
+.turbo/
+.cache/
+coverage/
+*.tsbuildinfo
+
+# Local extracts / temp
 _extract_*/
 _kit_extract/
-*.zip
-.playwright-mcp/
+_m16_revision/
 daemon-cwd/
+*.tmp
+*.temp
+
+# Backup / intermediate graphics (not shipping assets)
+*.bak
+*.bak-*
+*.bak.*
+*.pre-feather.png
+
+# Large one-off dumps / chat previews (keep docs/assets intentionally)
+docs/_chatgpt-*
+docs/qa/acceptance-7fixes/node_modules/
+docs/qa/acceptance-7fixes/_profile/
+docs/qa/acceptance-7fixes/package-lock.json
+
+# Archives (allow export packages only)
+*.zip
+*.rar
+*.7z
+!exports/*.zip
+
+# Local unpack verification of export packages
+exports/_verify-*/
+exports/verify-unpack/
+
+# Root-level kit preview dumps (canonical copies live under docs/assets or web/public)
+/ESOSH_Character_Kit_preview.png
+/Навчальний набір поз і першої допомоги.png
+/Прозорий набор персонажа-рятувальника ESOSH.png
+/ESOSH_M16_Cursor.md

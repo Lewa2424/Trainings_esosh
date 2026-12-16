@@ -1,11 +1,18 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 
+// Nested ESOSH deploy: set VITE_BASE (e.g. /trainings/first-aid/ or ./).
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [react()],
-  server: {
-    port: 5182,
-    strictPort: true,
-  },
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '')
+  const base = env.VITE_BASE || './'
+
+  return {
+    base,
+    plugins: [react()],
+    server: {
+      port: 5182,
+      strictPort: true,
+    },
+  }
 })

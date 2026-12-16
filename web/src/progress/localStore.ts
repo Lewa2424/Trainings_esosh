@@ -1,6 +1,18 @@
 import type { AttemptResult, ProgressRecord } from '../engine/types'
 
-const KEY = 'esosh.progress.v1'
+/** Isolates demo progress per training package (e.g. first-aid vs future courses). */
+export function getTrainingId(): string {
+  const fromEnv = import.meta.env.VITE_TRAINING_ID
+  if (typeof fromEnv === 'string' && fromEnv.trim()) return fromEnv.trim()
+  return 'first-aid'
+}
+
+export function progressStorageKey(trainingId: string = getTrainingId()): string {
+  return `esosh.progress.v1.${trainingId}`
+}
+
+/** Legacy shared key (pre-isolation). Read-only fallback for first-aid only. */
+const LEGACY_KEY = 'esosh.progress.v1'
 
 export interface ProgressStore {
   load(): ProgressRecord
@@ -11,6 +23,19 @@ export interface ProgressStore {
 
 function empty(): ProgressRecord {
   return { attempts: [], awards: [] }
+}
+
+function parseRecord(raw: string | null): ProgressRecord {
+  if (!raw) return empty()
+  try {
+    const parsed = JSON.parse(raw) as ProgressRecord
+    return {
+      attempts: Array.isArray(parsed.attempts) ? parsed.attempts : [],
+      awards: Array.isArray(parsed.awards) ? parsed.awards : [],
+    }
+  } catch {
+    return empty()
+  }
 }
 
 function attemptFingerprint(result: AttemptResult): string {
@@ -25,19 +50,16 @@ function attemptFingerprint(result: AttemptResult): string {
 }
 
 export function createLocalProgressStore(): ProgressStore {
+  const key = progressStorageKey()
   return {
     load() {
-      try {
-        const raw = localStorage.getItem(KEY)
-        if (!raw) return empty()
-        const parsed = JSON.parse(raw) as ProgressRecord
-        return {
-          attempts: Array.isArray(parsed.attempts) ? parsed.attempts : [],
-          awards: Array.isArray(parsed.awards) ? parsed.awards : [],
-        }
-      } catch {
-        return empty()
+      const current = parseRecord(localStorage.getItem(key))
+      if (current.attempts.length > 0 || current.awards.length > 0) return current
+      // One-way soft read of pre-isolation data for the first-aid package only.
+      if (getTrainingId() === 'first-aid') {
+        return parseRecord(localStorage.getItem(LEGACY_KEY))
       }
+      return empty()
     },
     saveAttempt(result) {
       const current = this.load()
@@ -49,7 +71,7 @@ export function createLocalProgressStore(): ProgressStore {
         attempts: [...current.attempts, result],
         awards,
       }
-      localStorage.setItem(KEY, JSON.stringify(next))
+      localStorage.setItem(key, JSON.stringify(next))
       return next
     },
     queueRemoteVerification(_result) {
@@ -86,6 +108,6 @@ export function mergeIntoLocalProgress(incoming: {
   ) {
     return current
   }
-  localStorage.setItem(KEY, JSON.stringify(next))
+  localStorage.setItem(progressStorageKey(), JSON.stringify(next))
   return next
 }

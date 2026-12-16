@@ -5,6 +5,7 @@ import {
   createFinalExamPaper,
   FINAL_EXAM_PASS_CORRECT,
   FINAL_EXAM_SIZE,
+  sameIdSet,
   type FinalExamAnswer,
   type FinalExamGrade,
   type FinalExamPaperItem,
@@ -56,6 +57,7 @@ export function FinalExamRunner({
   const [paper, setPaper] = useState<FinalExamPaperItem[]>([])
   const [index, setIndex] = useState(0)
   const [selected, setSelected] = useState<string[]>([])
+  const [revealed, setRevealed] = useState(false)
   const [answers, setAnswers] = useState<FinalExamAnswer[]>([])
   const [startedAt, setStartedAt] = useState(0)
   const [grade, setGrade] = useState<FinalExamGrade | null>(null)
@@ -68,6 +70,7 @@ export function FinalExamRunner({
     setPaper(createFinalExamPaper())
     setIndex(0)
     setSelected([])
+    setRevealed(false)
     setAnswers([])
     setGrade(null)
     setKeptPriorAward(false)
@@ -76,7 +79,7 @@ export function FinalExamRunner({
   }
 
   function toggle(optionId: string) {
-    if (!current) return
+    if (!current || revealed) return
     if (current.question.type === 'S') {
       setSelected([optionId])
       return
@@ -105,12 +108,17 @@ export function FinalExamRunner({
 
   function advance() {
     if (!current || selected.length === 0) return
+    if (!revealed) {
+      setRevealed(true)
+      return
+    }
     const nextAnswers = [
       ...answers,
       { questionId: current.question.id, selectedIds: selected },
     ]
     setAnswers(nextAnswers)
     setSelected([])
+    setRevealed(false)
     if (index + 1 >= paper.length) {
       finish(nextAnswers)
       return
@@ -133,18 +141,18 @@ export function FinalExamRunner({
       </header>
 
       {phase === 'brief' && (
-        <section className="panel final-exam__card">
+        <section className="panel final-exam__card final-exam__card--brief">
           <h2>Умови іспиту</h2>
           <ul className="final-exam__rules">
             <li>Одна спроба — {FINAL_EXAM_SIZE} запитань: по два різних запитання з кожного модуля курсу.</li>
-            <li>Є запитання з однією правильною відповіддю й запитання, де правильних відповідей кілька. Скільки саме — не повідомляється.</li>
+            <li className="is-modes">Є запитання з однією правильною відповіддю й запитання, де правильних відповідей кілька. Скільки саме — не повідомляється.</li>
             <li>Бал нараховується лише за повністю правильну відповідь. Частковий збіг дає 0.</li>
-            <li>Іспит складено, якщо правильних відповідей не менше {FINAL_EXAM_PASS_CORRECT} із {FINAL_EXAM_SIZE}.</li>
-            <li>Повернутися до попереднього запитання не можна. Підказок і правильних відповідей до завершення немає.</li>
+            <li className="is-key">Іспит складено, якщо правильних відповідей не менше {FINAL_EXAM_PASS_CORRECT} із {FINAL_EXAM_SIZE}.</li>
+            <li>Після підтвердження варіанти позначаються кольором як правильні або неправильні, і вибір змінити не можна. Пояснення з’являється після завершення спроби. Повернутися до попереднього запитання не можна.</li>
             <li>Помилка не зупиняє спробу: потрібно відповісти на всі запитання.</li>
             <li>Повторні спроби не обмежені. Невдала спроба не скасовує раніше зарахований результат.</li>
           </ul>
-          <p className="final-exam__note">{t(scenario.disclaimerKey)}</p>
+          <p className="final-exam__note final-exam__note--warn">{t(scenario.disclaimerKey)}</p>
           <button type="button" className="btn btn--primary final-exam__next" onClick={begin}>
             Почати іспит
           </button>
@@ -152,28 +160,46 @@ export function FinalExamRunner({
       )}
 
       {phase === 'question' && current && (
-        <section className="panel final-exam__card">
+        <section className="panel final-exam__card final-exam__card--question">
           <p className="final-exam__progress">
-            Запитання {index + 1} із {paper.length}
+            <span>
+              Запитання {index + 1} із {paper.length}
+            </span>
+            <span className="final-exam__meter" aria-hidden="true">
+              <span style={{ width: `${((index + 1) / paper.length) * 100}%` }} />
+            </span>
           </p>
-          <p className="final-exam__prompt">{current.question.question}</p>
-          <p className="final-exam__hint">
-            {current.question.type === 'S'
-              ? 'Оберіть одну відповідь'
-              : 'Оберіть усі правильні відповіді'}
-          </p>
+          <div className="final-exam__question">
+            <p className="final-exam__prompt">{current.question.question}</p>
+            <p className={`final-exam__hint${current.question.type === 'S' ? ' is-single' : ' is-multi'}`}>
+              {current.question.type === 'S'
+                ? 'Оберіть одну відповідь'
+                : 'Оберіть усі правильні відповіді'}
+            </p>
+          </div>
           <div className="choice-select__list" role="group">
             {current.optionOrder.map((optionId, optionIndex) => {
               const active = selected.includes(optionId)
+              const correct = current.question.correctOptionIds.includes(optionId)
+              const mark = revealed
+                ? correct
+                  ? ' is-ok'
+                  : active
+                    ? ' is-bad'
+                    : ''
+                : active
+                  ? ' is-selected'
+                  : ''
               return (
                 <label
                   key={optionId}
-                  className={`choice-select__option final-exam__option${active ? ' is-selected' : ''}`}
+                  className={`choice-select__option final-exam__option${mark}${revealed ? ' is-locked' : ''}`}
                 >
                   <input
                     type={current.question.type === 'S' ? 'radio' : 'checkbox'}
                     name={`q-${current.question.id}`}
                     checked={active}
+                    disabled={revealed}
                     onChange={() => toggle(optionId)}
                   />
                   <span className="final-exam__letter">{LETTERS[optionIndex]}</span>
@@ -182,20 +208,37 @@ export function FinalExamRunner({
               )
             })}
           </div>
+          {revealed && (
+            <p
+              className={`final-exam__verdict${
+                sameIdSet(selected, current.question.correctOptionIds) ? ' is-right' : ' is-wrong'
+              }`}
+            >
+              {sameIdSet(selected, current.question.correctOptionIds) ? 'Правильно' : 'Неправильно'}
+            </p>
+          )}
           <button
             type="button"
             className="btn btn--primary final-exam__next"
-            disabled={selected.length === 0}
+            disabled={!revealed && selected.length === 0}
             onClick={advance}
           >
-            {index + 1 === paper.length ? 'Завершити іспит' : 'Далі'}
+            {!revealed
+              ? 'Підтвердити'
+              : index + 1 === paper.length
+                ? 'Завершити іспит'
+                : 'Далі'}
           </button>
         </section>
       )}
 
       {phase === 'result' && grade && (
-        <section className="panel final-exam__card">
-          <h2>{grade.passed ? 'Іспит складено' : 'Іспит не складено'}</h2>
+        <section
+          className={`panel final-exam__card final-exam__card--result${grade.passed ? ' is-pass' : ' is-fail'}`}
+        >
+          <h2 className={grade.passed ? 'is-pass' : 'is-fail'}>
+            {grade.passed ? 'Іспит складено' : 'Іспит не складено'}
+          </h2>
           <p className="final-exam__score">
             Правильних відповідей: {grade.correctCount} із {grade.total} ({formatPercent(grade.percent)}%).
             Помилок: {grade.total - grade.correctCount}.
@@ -215,8 +258,10 @@ export function FinalExamRunner({
           <ul className="final-exam__topics">
             {grade.byModule.map((topic) => {
               const courseModule = getModuleByOrder(topic.moduleOrder)
+              const tone =
+                topic.correct === topic.total ? 'is-full' : topic.correct === 0 ? 'is-none' : 'is-partial'
               return (
-                <li key={topic.moduleOrder}>
+                <li key={topic.moduleOrder} className={tone}>
                   <span>
                     {String(topic.moduleOrder).padStart(2, '0')} · {courseModule?.titleUk}
                   </span>
@@ -238,15 +283,26 @@ export function FinalExamRunner({
                 <li key={item.question.id} className={graded.correct ? 'is-correct' : 'is-wrong'}>
                   <p className="final-exam__prompt">{item.question.question}</p>
                   <p>
-                    <span className="final-exam__mark">{graded.correct ? 'Правильно' : 'Помилка'}</span>
+                    <span className={`final-exam__mark${graded.correct ? ' is-right' : ' is-wrong'}`}>
+                      {graded.correct ? 'Правильно' : 'Помилка'}
+                    </span>
                   </p>
-                  <p>Ваша відповідь: {chosen.join('; ') || '—'}</p>
-                  <p>Правильна відповідь: {correctLabels.join('; ')}</p>
+                  <p>
+                    <span className="final-exam__tag">Ваша відповідь:</span> {chosen.join('; ') || '—'}
+                  </p>
+                  <p>
+                    <span className="final-exam__tag is-answer">Правильна відповідь:</span>{' '}
+                    {correctLabels.join('; ')}
+                  </p>
                   {!graded.correct && item.question.type === 'M' && graded.missedIds.length > 0 && (
-                    <p>Пропущені правильні: {labelsInOrder(item, graded.missedIds).join('; ')}</p>
+                    <p className="final-exam__gap">
+                      Пропущені правильні: {labelsInOrder(item, graded.missedIds).join('; ')}
+                    </p>
                   )}
                   {!graded.correct && item.question.type === 'M' && graded.extraIds.length > 0 && (
-                    <p>Зайві варіанти: {labelsInOrder(item, graded.extraIds).join('; ')}</p>
+                    <p className="final-exam__gap">
+                      Зайві варіанти: {labelsInOrder(item, graded.extraIds).join('; ')}
+                    </p>
                   )}
                   <p className="final-exam__why">{item.question.explanation}</p>
                   {courseModule && (
@@ -262,7 +318,7 @@ export function FinalExamRunner({
               )
             })}
           </ol>
-          <p className="final-exam__note">{t(scenario.disclaimerKey)}</p>
+          <p className="final-exam__note final-exam__note--warn">{t(scenario.disclaimerKey)}</p>
           <button type="button" className="btn btn--primary final-exam__next" onClick={begin}>
             Пройти ще раз
           </button>

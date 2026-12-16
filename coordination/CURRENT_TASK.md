@@ -9,16 +9,16 @@
 
 Независимая **визуальная** инспекция и правка графических недостатков M08 специалистом **Codex** в отдельной рабочей ветке от зафиксированного базового commit.
 
-Параллельно **Cursor** завершил этап функциональной/логической инспекции (код на этапе инспекции не правился после handoff; правки — только по отдельному заданию после возврата Codex).
+Параллельно **Cursor** завершил функциональную инспекцию / recheck на 1366×768 (см. `CURSOR_REPORT.md`, `docs/qa/module-08/func-inspect/RECHECK-2026-12-15.md`). Product-код после handoff не правился; правки — только по отдельному заданию после возврата Codex.
 
 ## Базовый commit для ветки Codex
 
 **Product base (код M08):** `3f1e0b48cdb348eba8ca7a78829f9215dba7a339` (`3f1e0b4`)  
 `fix(m08): graphic revision and idle sidebar cleanup for Codex handoff`
 
-**Handoff docs tip:** будет зафиксирован следующим коммитом `docs(coordination): handoff M08 to Codex` — **от него** Codex создаёт рабочую ветку (включает `coordination/*` + evidence).
+**Handoff docs tip:** `54ccdb7a17386083811209f354a65a759976d72a` (`54ccdb7`) — `docs(coordination): handoff M08 to Codex for visual inspection`. **От него** Codex создаёт рабочую ветку (включает `coordination/*` + evidence).
 
-Codex: от tip handoff-коммита: `git switch -c codex/m08-visual`
+Codex: `git switch -c codex/m08-visual` от tip `54ccdb7`
 
 ## Зоны ответственности
 
