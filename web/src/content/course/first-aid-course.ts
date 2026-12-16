@@ -229,13 +229,13 @@ export const firstAidCourse = {
       id: 'comprehensive-exam',
       block: 'V',
       blockTitleUk: 'Підсумковий контроль',
-      titleUk: 'Комплексний ситуаційний іспит',
+      titleUk: 'Підсумковий іспит',
       kind: 'interactive',
-      status: 'planned',
+      status: 'in-progress',
       scenarioId: 'comprehensive-exam',
       awardId: 'badge-first-aid-course',
       summaryUk:
-        'Перевірите рішення в ситуаційному кейсі: безпека місця, пріоритети та базова допомога.',
+        '30 запитань за модулями 01–15. Іспит складено за 24 правильних відповідей із 30. Результат не є свідоцтвом про кваліфікацію.',
     },
   ] satisfies CourseModule[],
 }

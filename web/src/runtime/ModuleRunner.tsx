@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import type { AttemptResult, Scenario } from '../engine/types'
 import { AedTrainer } from '../modules/aed/AedTrainer'
+import { FinalExamRunner } from '../modules/final-exam/FinalExamRunner'
 import type { ProgressStore } from '../progress/localStore'
 import { M09ModuleRunner } from '../modules/m09/M09ModuleRunner'
 import { M11ModuleRunner } from '../modules/m11/M11ModuleRunner'
@@ -20,6 +21,8 @@ export interface ModuleRunnerProps {
   /** Open next course module after acknowledge / successful practice */
   onContinueCourse?: () => void
   hasNextModule?: boolean
+  /** Open a course module from the final-exam review */
+  onOpenModule?: (moduleId: string) => void
 }
 
 /**
@@ -45,6 +48,9 @@ export function ModuleRunner(props: ModuleRunnerProps) {
   }
   if (scenario.id === 'fractures-immobilization') {
     return <M13ModuleRunner {...props} />
+  }
+  if (scenario.id === 'comprehensive-exam') {
+    return <FinalExamRunner {...props} />
   }
   if (scenario.kind === 'informational') {
     return <InformationalViewer {...props} />

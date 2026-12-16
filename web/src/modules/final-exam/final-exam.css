@@ -1,0 +1,114 @@
+.trainer--exam {
+  max-width: 820px;
+}
+
+.final-exam__card {
+  padding: 18px 18px 20px;
+}
+
+.final-exam__card h2,
+.final-exam__card h3 {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+}
+
+.final-exam__card h3 {
+  margin-top: 18px;
+  font-size: 1.05rem;
+}
+
+.final-exam__rules,
+.final-exam__topics,
+.final-exam__review {
+  margin: 0;
+  padding-left: 1.15rem;
+}
+
+.final-exam__rules li,
+.final-exam__review li {
+  margin: 0 0 8px;
+}
+
+.final-exam__topics {
+  list-style: none;
+  padding: 0;
+}
+
+.final-exam__topics li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.final-exam__progress {
+  margin: 0 0 8px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.final-exam__prompt {
+  margin: 0 0 8px;
+  font-weight: 700;
+}
+
+.final-exam__hint,
+.final-exam__note,
+.final-exam__score,
+.final-exam__why {
+  color: var(--ink-soft);
+}
+
+.final-exam__option {
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: start;
+}
+
+.final-exam__letter {
+  font-weight: 700;
+}
+
+.final-exam__next {
+  width: auto;
+  min-width: 180px;
+}
+
+.final-exam__review {
+  display: grid;
+  gap: 12px;
+  padding-left: 1.2rem;
+}
+
+.final-exam__review li {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f7fafa;
+}
+
+.final-exam__review li.is-correct {
+  border-color: #b7ddd4;
+}
+
+.final-exam__review li.is-wrong {
+  border-color: #efd0cc;
+}
+
+.final-exam__mark {
+  font-weight: 700;
+}
+
+.final-exam__module-link {
+  margin-top: 4px;
+}
+
+@media (max-width: 720px) {
+  .final-exam__card {
+    padding: 14px;
+  }
+
+  .final-exam__next {
+    width: 100%;
+  }
+}

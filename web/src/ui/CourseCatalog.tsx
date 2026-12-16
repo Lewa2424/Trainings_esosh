@@ -76,7 +76,9 @@ export function CourseCatalog({ onOpenModule }: Props) {
                       </span>
                       <div>
                         <div className="course__title">{mod.titleUk}</div>
-                        <div className="course__kind">{kindLabel[mod.kind]}</div>
+                        <div className="course__kind">
+                          {mod.id === 'comprehensive-exam' ? 'Іспит' : kindLabel[mod.kind]}
+                        </div>
                         <div className="course__note">{mod.summaryUk}</div>
                       </div>
                     </div>

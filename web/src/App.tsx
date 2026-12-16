@@ -46,6 +46,10 @@ function App() {
           onBack={goCatalog}
           onContinueCourse={next ? goNext : undefined}
           hasNextModule={Boolean(next)}
+          onOpenModule={(moduleId) => {
+            const related = getModuleById(moduleId)
+            if (related) openModule(related)
+          }}
         />
       )
     }
