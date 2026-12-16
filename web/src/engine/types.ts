@@ -62,6 +62,8 @@ export interface ImageSelectOption {
   assetId: string
   /** Optional i18n key for accessible / visible option label */
   labelKey?: string
+  /** Train-mode / review explanation when this incorrect option is chosen */
+  wrongExplainKey?: string
 }
 
 export interface StepBase {

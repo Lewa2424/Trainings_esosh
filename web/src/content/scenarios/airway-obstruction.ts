@@ -191,11 +191,13 @@ export const airwayObstructionScenario: Scenario = {
           id: 'on-ribs',
           assetId: 'abd-hands-ribs',
           labelKey: 'm07.hands.opt.ribs',
+          wrongExplainKey: 'm07.hands.why.ribs',
         },
         {
           id: 'too-low',
           assetId: 'abd-hands-low',
           labelKey: 'm07.hands.opt.low',
+          wrongExplainKey: 'm07.hands.why.low',
         },
       ],
       correctOptionId: 'correct',

@@ -64,11 +64,13 @@ export const cprCompressionsScenario: Scenario = {
           id: 'flat',
           assetId: 'm08-hand-ribs',
           labelKey: 'cpr.hands.opt.flat',
+          wrongExplainKey: 'cpr.hands.why.flat',
         },
         {
           id: 'abdomen',
           assetId: 'm08-hand-low',
           labelKey: 'cpr.hands.opt.abdomen',
+          wrongExplainKey: 'cpr.hands.why.abdomen',
         },
       ],
       correctOptionId: 'correct',

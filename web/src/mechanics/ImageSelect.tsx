@@ -66,6 +66,9 @@ export function ImageSelect({
             >
               <img src={resolveAssetSrc(opt.assetId)} alt="" draggable={false} />
               <span className="image-select__label">{label}</span>
+              {showMark && !isCorrect && opt.wrongExplainKey ? (
+                <span className="choice-select__why">{t(opt.wrongExplainKey)}</span>
+              ) : null}
             </button>
           )
         })}

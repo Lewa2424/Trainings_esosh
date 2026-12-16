@@ -51,21 +51,25 @@ const kitOptions = KIT_HAS_HEMOSTATIC
         id: 'pads',
         assetId: 'gauze-pads',
         labelKey: 'm06.equip.pads',
+        wrongExplainKey: 'm06.material.why.pads',
       },
       {
         id: 'tq',
         assetId: 'tourniquet',
         labelKey: 'm06.equip.tq',
+        wrongExplainKey: 'm06.material.why.tq',
       },
       {
         id: 'shears',
         assetId: 'trauma-shears',
         labelKey: 'm06.equip.shears',
+        wrongExplainKey: 'm06.material.why.shears',
       },
       {
         id: 'gloves',
         assetId: 'gloves-pair',
         labelKey: 'm06.equip.gloves',
+        wrongExplainKey: 'm06.material.why.gloves',
       },
     ]
   : [
@@ -78,21 +82,25 @@ const kitOptions = KIT_HAS_HEMOSTATIC
         id: 'pads',
         assetId: 'gauze-pads',
         labelKey: 'm06.equip.pads',
+        wrongExplainKey: 'm06.material.why.pads',
       },
       {
         id: 'tq',
         assetId: 'tourniquet',
         labelKey: 'm06.equip.tq',
+        wrongExplainKey: 'm06.material.why.tq',
       },
       {
         id: 'shears',
         assetId: 'trauma-shears',
         labelKey: 'm06.equip.shears',
+        wrongExplainKey: 'm06.material.why.shears',
       },
       {
         id: 'gloves',
         assetId: 'gloves-pair',
         labelKey: 'm06.equip.gloves',
+        wrongExplainKey: 'm06.material.why.gloves',
       },
     ]
 

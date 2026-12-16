@@ -480,6 +480,10 @@ body {
   border-color: var(--bad);
 }
 
+.image-select__option .choice-select__why {
+  text-align: left;
+}
+
 .hotspot-scene {
   display: grid;
   place-items: center;

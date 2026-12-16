@@ -192,8 +192,10 @@ function resolvePackingChoiceStep(
 function errorExplanation(
   scenario: Scenario,
   stepResult: StepResult,
+  attemptSteps: StepResult[] = [],
 ): string | null {
   if (stepResult.passed) return null
+  // Keep module-specific review copy that was tuned with the customer.
   if (scenario.id === 'primary-survey') {
     if (stepResult.stepId === 'assess-breathing') {
       return t('m02.result.err.breathing')
@@ -213,14 +215,29 @@ function errorExplanation(
         return t('m02.result.err.cprWrong')
       }
     }
-    return t('m02.result.err.generic')
   }
+
   const stepDef = scenario.steps.find((x) => x.id === stepResult.stepId)
-  if (scenario.id === 'electrical-injury' && stepDef?.mechanic === 'choice-select') {
-    const selected = stepDef.options.find((o) => o.id === stepResult.metrics.optionId)
+  if (!stepDef) return stepResult.stepId
+
+  const optionId = String(stepResult.metrics.optionId ?? '')
+  if (optionId && stepDef.mechanic === 'choice-select') {
+    const orderIdx = attemptSteps.findIndex((s) => s.stepId === stepResult.stepId)
+    const prior = orderIdx >= 0 ? attemptSteps.slice(0, orderIdx) : attemptSteps
+    const resolved = resolvePackingChoiceStep(stepDef, prior)
+    const selected = resolved.options.find((o) => o.id === optionId)
     if (selected?.wrongExplainKey) return t(selected.wrongExplainKey)
   }
-  return stepDef ? t(stepDef.titleKey) : stepResult.stepId
+  if (optionId && stepDef.mechanic === 'image-select') {
+    const selected = stepDef.options.find((o) => o.id === optionId)
+    if (selected?.wrongExplainKey) return t(selected.wrongExplainKey)
+  }
+
+  if (scenario.id === 'primary-survey') {
+    return t('m02.result.err.generic')
+  }
+
+  return t('feedback.wrongExplain.generic')
 }
 
 export function ScenarioRunner({
@@ -619,7 +636,8 @@ export function ScenarioRunner({
     }
     setStatusTone('bad')
     const wrongExplain =
-      mechanic === 'choice-select' && step.mechanic === 'choice-select'
+      (mechanic === 'choice-select' && step.mechanic === 'choice-select') ||
+      (mechanic === 'image-select' && step.mechanic === 'image-select')
         ? step.options.find((o) => o.id === optionId)?.wrongExplainKey
         : undefined
     // Full why-text lives under the option; sidebar stays short (no duplicate)
@@ -1200,7 +1218,7 @@ export function ScenarioRunner({
                       {!s.passed ? (
                         <small>
                           {isElectrical && <strong>{t('m15.review')}: </strong>}
-                          {errorExplanation(scenario, s)}
+                          {errorExplanation(scenario, s, result.steps)}
                         </small>
                       ) : null}
                     </li>
@@ -1582,7 +1600,8 @@ export function ScenarioRunner({
               !choiceReveal &&
               statusTone === 'bad' &&
               !(
-                step.mechanic === 'choice-select' &&
+                (step.mechanic === 'choice-select' ||
+                  step.mechanic === 'image-select') &&
                 selectedOption &&
                 step.options.find((o) => o.id === selectedOption)?.wrongExplainKey
               ) ? (
