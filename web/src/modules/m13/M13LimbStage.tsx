@@ -217,6 +217,11 @@ export function M13LimbStage({ limb, layers, trainMode, tap, place, locked, onEv
               />
             ))
           : null}
+        {trainMode && tap && !locked
+          ? tap.correct.map((z) => (
+              <span key={z.id} className="m13-target" style={hotspotStyle(z)} aria-hidden />
+            ))
+          : null}
         {tapMark ? (
           <span
             className={`m13-tap-mark${tapMark.ok ? ' is-ok' : ' is-bad'}`}
